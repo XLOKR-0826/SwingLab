@@ -146,7 +146,7 @@
         const A = P(p), B = P(q); ctx.beginPath(); ctx.moveTo(A[0], A[1]); ctx.lineTo(B[0], B[1]); ctx.stroke();
       });
       // 척추 문제는 어깨 중심-골반 중심 선으로
-      if (i.id === 'posture_loss' && inWin && ok(11) && ok(12) && ok(23) && ok(24)) {
+      if (['posture_loss', 'spine_too_bent', 'spine_upright'].includes(i.id) && inWin && ok(11) && ok(12) && ok(23) && ok(24)) {
         const s = [(lm[11][0] + lm[12][0]) / 2 * W, (lm[11][1] + lm[12][1]) / 2 * H], h = [(lm[23][0] + lm[24][0]) / 2 * W, (lm[23][1] + lm[24][1]) / 2 * H];
         ctx.strokeStyle = col; ctx.lineWidth = 5 * dpr; ctx.shadowColor = col; ctx.shadowBlur = 10 * dpr; ctx.beginPath(); ctx.moveTo(s[0], s[1]); ctx.lineTo(h[0], h[1]); ctx.stroke();
       }

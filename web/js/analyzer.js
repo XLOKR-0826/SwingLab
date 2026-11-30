@@ -236,11 +236,38 @@
       // 6) 척추각 유지
       const sp = (key) => { const s = shMid(key), h = hipMid(key); return s && h ? deg(Math.atan2(Math.abs(s[0] - h[0]), h[1] - s[1])) : null; };
       const a0 = sp('address'), a1 = sp('impact');
+      // 어드레스 자세: 척추 기울기(수직 기준)와 무릎 각도
+      if (a0 != null) {
+        measured.spineAddr = Math.round(a0);
+        if (a0 > 55) add({ id: 'spine_too_bent', phase: 'address', severity: a0 > 62 ? 2 : 1, short: `척추 ${Math.round(a0)}° 숙임`,
+          title: '어드레스 때 상체를 너무 많이 숙였어요', detail: `척추 기울기가 수직 기준 약 ${Math.round(a0)}°예요(보통 25~45°). 팔이 매달리듯 늘어지고 회전이 막히기 쉬워요.`, miss: ['fat', 'shank'] });
+        else if (a0 < 22) add({ id: 'spine_upright', phase: 'address', severity: a0 < 15 ? 2 : 1, short: `척추 ${Math.round(a0)}° 세움`,
+          title: '어드레스 때 상체가 너무 서 있어요', detail: `척추 기울기가 수직 기준 약 ${Math.round(a0)}°예요(보통 25~45°). 스윙이 평평해지고 공과의 거리가 불안정해져요.`, miss: ['thin', 'hook'] });
+      }
+      const knee = (hp, kn, an) => { const a = at('address', hp), b = at('address', kn), c = at('address', an); return a && b && c && Math.min(a[2], b[2], c[2]) > 0.4 ? angleAt(a, b, c) : null; };
+      const kk = [knee(23, 25, 27), knee(24, 26, 28)].filter(v => v != null);
+      if (kk.length) {
+        const ka = kk.reduce((p, q) => p + q, 0) / kk.length; measured.kneeAddr = Math.round(ka);
+        if (ka < 138) add({ id: 'knee_bend', phase: 'address', severity: ka < 125 ? 2 : 1, short: `무릎 ${Math.round(ka)}°`,
+          title: '어드레스 때 무릎을 너무 많이 굽혔어요', detail: `무릎 각도가 약 ${Math.round(ka)}°예요(보통 150~165°). 앉은 자세가 되어 상체가 세워지고 하체 회전이 둔해져요.`, miss: ['thin', 'push'] });
+      }
       if (a0 != null && a1 != null) {
         const ch = a0 - a1; measured.spineChange = Math.round(ch);
         if (ch > 8) add({ id: 'posture_loss', phase: 'downswing', severity: ch > 14 ? 2 : 1, short: `척추각 -${Math.round(ch)}°`,
           title: '다운스윙에서 상체가 일어나요', detail: `척추 기울기가 어드레스 ${Math.round(a0)}° → 임팩트 ${Math.round(a1)}°로 줄었어요.`, miss: ['thin', 'push'] });
         else notes.address.text = `척추 기울기 ${Math.round(a0)}°`;
+      }
+      // 테이크백 때 손·클럽헤드가 안쪽(몸 쪽)으로 빠지는지
+      {
+        const fa = frames[ph.idx.address].lm, ft = frames[ph.idx.takeaway];
+        if (fa && ft && ft.lm) {
+          const ha = handsOf(fa, ar), ht = handsOf(ft.lm, ar);
+          let v = (ha[0] - ht[0]) * facing / T * 0.6;                       // 손이 몸 쪽으로 들어온 정도
+          if (ft.club) v = Math.max(v, (ht[0] - ft.club[0] * ar) * facing / T);  // 클럽헤드가 손보다 안쪽(β)
+          measured.takeawayInside = +v.toFixed(2);
+          if (v > 0.15) add({ id: 'inside_takeaway', phase: 'takeaway', severity: v > 0.35 ? 2 : 1, short: '테이크백 안으로',
+            title: '테이크백 때 클럽이 안쪽으로 빠져요', detail: '테이크백 초반에 손과 클럽이 몸 쪽으로 감기듯 들어갔어요(추정). 백스윙이 평평해지고 탑에서 팔꿈치가 벌어지기 쉬워요.', miss: ['hook', 'push'] });
+        }
       }
       // 7) 다운스윙 경로 (오버더탑 / 과한 인-아웃)
       const hd = hands('downswing');
@@ -346,6 +373,10 @@
       casting: ['lagAngle', 155, 170, ['leadForearm', 'trailForearm'], [L.wr], ['top', 'impact']],
       flying_elbow: ['trailElbowOut', 0.3, 0.5, ['trailArm'], [R.el], ['backswing', 'downswing']],
       over_swing: ['overSwing', 12, 30, ['leadArm', 'trailArm'], [L.wr], ['backswing', 'downswing']],
+      spine_too_bent: ['spineAddr', 55, 62, ['spine'], [], ['address', 'takeaway']],
+      spine_upright: ['spineAddr', 22, 15, ['spine'], [], ['address', 'takeaway']],
+      knee_bend: ['kneeAddr', 138, 125, ['leadLeg', 'trailLeg'], [L.kn, R.kn], ['address', 'takeaway']],
+      inside_takeaway: ['takeawayInside', 0.15, 0.35, ['leadArm', 'trailArm'], [L.wr], ['address', 'backswing']],
     };
     issues.forEach(i => {
       const m = META[i.id]; if (!m) return;
@@ -374,6 +405,7 @@
     posture_loss: ['spineChange', 8, 14], over_top: ['pathShift', 0.15, 0.28], inside_out: ['pathShift', -0.3, -0.45],
     sway: ['sway', 0.25, 0.4], short_turn: ['shoulderTurn', 0.8, 0.9], hang_back: ['finishWeight', 0.45, 0.7],
     casting: ['lagAngle', 155, 170], flying_elbow: ['trailElbowOut', 0.3, 0.5], over_swing: ['overSwing', 12, 30],
+    spine_too_bent: ['spineAddr', 55, 62], spine_upright: ['spineAddr', 22, 15], knee_bend: ['kneeAddr', 138, 125], inside_takeaway: ['takeawayInside', 0.15, 0.35],
   };
   // 점수: 경고 기준 = 70점, 심한 기준 = 20점. 기준보다 좋으면 80~100점
   A.scoreOf = (id, v) => {

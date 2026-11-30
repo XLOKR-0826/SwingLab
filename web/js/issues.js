@@ -6,6 +6,7 @@
     address: { head: [124, 66], neck: [113, 86], sh: [110, 92], hip: [80, 150], kn: [96, 198], an: [88, 246], elL: [122, 128], wrL: [130, 160], elR: [118, 126], wrR: [128, 158], club: [174, 236] },
     top: { head: [124, 66], neck: [113, 86], sh: [110, 92], hip: [80, 150], kn: [96, 198], an: [88, 246], elL: [98, 84], wrL: [86, 56], elR: [92, 108], wrR: [86, 58], club: [146, 38] },
     down: { head: [124, 68], neck: [113, 88], sh: [110, 94], hip: [84, 150], kn: [100, 198], an: [88, 246], elL: [114, 116], wrL: [108, 138], elR: [100, 122], wrR: [106, 138], club: [70, 86] },
+    takeaway: { head: [124, 66], neck: [113, 86], sh: [110, 92], hip: [80, 150], kn: [96, 198], an: [88, 246], elL: [112, 126], wrL: [110, 152], elR: [104, 124], wrR: [108, 150], club: [150, 206] },
     impact: { head: [124, 68], neck: [113, 88], sh: [110, 94], hip: [86, 150], kn: [102, 198], an: [88, 246], elL: [124, 128], wrL: [128, 160], elR: [118, 130], wrR: [126, 160], club: [172, 238] },
   };
   // 정면 기본 자세 — 타겟은 왼쪽
@@ -211,21 +212,53 @@
     fix: ['백-다운을 멈추지 않고 3번 이어서 휘두르는 펌프 드릴을 해요.', '3:1 메트로놈 리듬에 맞춰 연속 스윙해요.'],
     ill: () => [tempoPanel(0.84, 0.28, true), tempoPanel(1.4, 0.28, false)] };
 
+  T.spine_too_bent = {
+    name: '어드레스 척추 과하게 숙임', desc: '어드레스에서 상체를 너무 많이 숙여 등이 공 쪽으로 쏟아진 자세예요.',
+    cause: ['공에 가까이 서거나 클럽에 맞춰 상체만 숙이면 등이 둥글게 말려요.', '팔이 매달리듯 늘어져 회전이 막히고, 다운스윙에서 몸이 일어나며 생크·뒷땅이 나기 쉬워요.'],
+    fix: ['클럽을 등에 대고 머리·등·엉덩이 세 점이 닿은 채 고관절에서 숙여요.', '팔은 어깨 아래로 자연스럽게 떨어지는 위치에서 그립해요.'],
+    ill: () => [side('address', {}, mark.line([113, 86], [80, 150], GOOD, true, 3), true),
+      side('address', { head: [138, 98], neck: [126, 110], sh: [122, 114], elL: [130, 146], wrL: [134, 170], elR: [126, 144], wrR: [132, 168], club: [176, 238] }, mark.line([126, 110], [80, 150], BAD, true, 3), false)] };
+  T.spine_upright = {
+    name: '어드레스 척추 너무 세움', desc: '어드레스에서 상체가 너무 서 있어 고관절 숙임이 부족한 자세예요.',
+    cause: ['공에서 멀리 서거나 무릎만 굽히고 상체를 세우면 생겨요.', '스윙이 평평해져 클럽이 몸 뒤로 감기고, 공과의 거리가 매번 달라져 탑볼·훅이 나기 쉬워요.'],
+    fix: ['엉덩이를 뒤로 빼며 고관절에서 상체를 숙이는 연습을 거울 앞에서 해요.', '척추가 수직에서 약 30~45° 기울어진 느낌을 기준으로 잡아요.'],
+    ill: () => [side('address', {}, mark.line([113, 86], [80, 150], GOOD, true, 3), true),
+      side('address', { head: [108, 54], neck: [100, 74], sh: [98, 80], elL: [106, 118], wrL: [114, 152], elR: [102, 116], wrR: [112, 150], club: [170, 236] }, mark.line([100, 74], [80, 150], BAD, true, 3), false)] };
+  T.knee_bend = {
+    name: '어드레스 무릎 과하게 굽힘', desc: '어드레스에서 무릎을 너무 많이 굽혀 의자에 앉은 듯한 자세예요.',
+    cause: ['상체를 숙이는 대신 무릎으로 높이를 맞추면 생겨요.', '상체가 세워지고 하체 회전이 둔해져 체중 이동이 막히고 탑볼·푸시가 나기 쉬워요.'],
+    fix: ['무릎은 살짝만 굽히고(약 20°) 고관절에서 숙여 높이를 맞춰요.', '정강이가 거의 수직에 가깝게 서 있는지 측면 영상으로 확인해요.'],
+    ill: () => [side('address', {}, mark.line([80, 150], [96, 198], GOOD, true, 3) + mark.line([96, 198], [88, 246], GOOD, true, 3), true),
+      side('address', { hip: [74, 168], kn: [112, 204], neck: [106, 100], head: [116, 80], sh: [104, 104], elL: [116, 138], wrL: [122, 166], elR: [112, 136], wrR: [120, 164] }, mark.line([74, 168], [112, 204], BAD, true, 3) + mark.line([112, 204], [88, 246], BAD, true, 3), false)] };
+  T.inside_takeaway = {
+    name: '테이크백 클럽 헤드 안으로 빠짐', desc: '테이크백 초반에 클럽 헤드가 정상 궤도보다 몸 안쪽으로 빠지는 동작이에요.',
+    cause: ['어드레스 때 그립 끝과 몸 사이 공간을 유지하지 못하고 손으로 클럽을 돌리면 생겨요.', '탑에서 팔꿈치가 벌어지는 플라잉 엘보·크로스오버로 이어지고, 다운스윙에서 클럽이 몸 뒤에 걸려 푸시·훅이 나기 쉬워요.'],
+    fix: ['테이크백 때 손이 허리 높이까지 올 때 클럽 헤드가 손보다 바깥(공 쪽)에 있게 해요.', '정렬봉을 발끝 라인과 나란히 두고 헤드가 그 선을 따라 빠지게 연습해요.'],
+    ill: () => [side('takeaway', {}, mark.line([180, 236], [60, 130], GOOD, false, 2.5), true),
+      side('takeaway', { wrL: [104, 150], wrR: [102, 148], club: [44, 136] }, mark.line([180, 236], [60, 130], GOOD, true, 1.5) + mark.line([104, 150], [30, 140], BAD, true, 2.5), false)] };
+
   const GRADE = (s) => s >= 80 ? { t: '좋아요', c: 'g' } : s >= 50 ? { t: '아쉬워요', c: 'o' } : { t: '더 노력해요', c: 'r' };
-  // 직접 만든 그림이 있으면 그걸 사용: web/img/issues/<문제id>_good.png, <문제id>_bad.png
-  // (파일이 없으면 위에서 그린 기본 그림 유지)
-  const useImages = (box, id) => {
+  // 직접 만든 그림이 있으면 그걸 사용 (없으면 위에서 그린 기본 그림 유지)
+  //  ① 한 장짜리(좋은 예|나쁜 예 나란히): img/issues/<문제id>.jpg 또는 .png
+  //  ② 두 장짜리: img/issues/<문제id>_good.png, <문제id>_bad.png
+  const NEED_BADGE = new Set(['head_move']);   // 그림 안에 ✓/✕가 없는 한 장짜리 그림
+  const load = (src) => new Promise((res) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = src + '?v=' + (SL.VERSION || ''); });
+  const useImages = async (box, id) => {
     if (!box) return;
-    ['good', 'bad'].forEach((kind, n) => {
-      const img = new Image();
-      img.onload = () => {
-        const old = box.children[n]; if (!old || box.dataset.ill !== id) return;
-        const wrap = document.createElement('div'); wrap.className = 'ill-img';
-        wrap.innerHTML = `<span class="ill-badge ${kind}">${kind === 'good' ? '✓' : '✕'}</span>`;
-        img.alt = kind === 'good' ? '좋은 예' : '나쁜 예'; wrap.prepend(img);
-        old.replaceWith(wrap);
-      };
-      img.src = `img/issues/${id}_${kind}.png?v=${SL.VERSION || ''}`;
+    const one = (await load(`img/issues/${id}.jpg`)) || (await load(`img/issues/${id}.png`));
+    if (box.dataset.ill !== id) return;                 // 그 사이 다른 문제로 넘어갔으면 중단
+    if (one) {
+      one.alt = '좋은 예와 나쁜 예'; box.classList.add('one');
+      box.innerHTML = ''; box.appendChild(one);
+      if (NEED_BADGE.has(id)) box.insertAdjacentHTML('beforeend', '<span class="ill-badge good" style="right:calc(50% + 8px)">✓</span><span class="ill-badge bad">✕</span>');
+      return;
+    }
+    ['good', 'bad'].forEach(async (kind, n) => {
+      const img = await load(`img/issues/${id}_${kind}.png`);
+      const old = box.children[n]; if (!img || !old || box.dataset.ill !== id) return;
+      const wrap = document.createElement('div'); wrap.className = 'ill-img';
+      wrap.innerHTML = `<span class="ill-badge ${kind}">${kind === 'good' ? '✓' : '✕'}</span>`;
+      img.alt = kind === 'good' ? '좋은 예' : '나쁜 예'; wrap.prepend(img); old.replaceWith(wrap);
     });
   };
   SL.issueLib = { T, GRADE, get: (id) => T[id] || null, useImages };

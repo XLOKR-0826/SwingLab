@@ -408,6 +408,9 @@ table.t td{padding:9px 4px;border-bottom:1px solid var(--line);font-variant-nume
 .ill-img img{width:100%;height:100%;object-fit:contain;display:block}
 .ill-badge{position:absolute;right:8px;top:8px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:900;font-size:16px}
 .ill-badge.good{background:#34C759}.ill-badge.bad{background:#FF453A}
+.ill.one{display:block;position:relative;background:#F6F7F9}
+.ill.one img{width:100%;height:auto;display:block}
+.ill.one .ill-badge{top:10px;right:10px;width:34px;height:34px}
 
 </style>
 </head>
@@ -550,7 +553,7 @@ window.SL = window.SL || {};
   };
 
   // 새 버전 감지: 서버의 version.json이 지금 실행 중인 버전과 다르면 한 번 새로고침
-  SL.VERSION = '0.7.1';
+  SL.VERSION = '0.7.2';
   SL.checkUpdate = async () => {
     try {
       const r = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' });
@@ -1158,11 +1161,38 @@ window.SL = window.SL || {};
       // 6) 척추각 유지
       const sp = (key) => { const s = shMid(key), h = hipMid(key); return s && h ? deg(Math.atan2(Math.abs(s[0] - h[0]), h[1] - s[1])) : null; };
       const a0 = sp('address'), a1 = sp('impact');
+      // 어드레스 자세: 척추 기울기(수직 기준)와 무릎 각도
+      if (a0 != null) {
+        measured.spineAddr = Math.round(a0);
+        if (a0 > 55) add({ id: 'spine_too_bent', phase: 'address', severity: a0 > 62 ? 2 : 1, short: `척추 ${Math.round(a0)}° 숙임`,
+          title: '어드레스 때 상체를 너무 많이 숙였어요', detail: `척추 기울기가 수직 기준 약 ${Math.round(a0)}°예요(보통 25~45°). 팔이 매달리듯 늘어지고 회전이 막히기 쉬워요.`, miss: ['fat', 'shank'] });
+        else if (a0 < 22) add({ id: 'spine_upright', phase: 'address', severity: a0 < 15 ? 2 : 1, short: `척추 ${Math.round(a0)}° 세움`,
+          title: '어드레스 때 상체가 너무 서 있어요', detail: `척추 기울기가 수직 기준 약 ${Math.round(a0)}°예요(보통 25~45°). 스윙이 평평해지고 공과의 거리가 불안정해져요.`, miss: ['thin', 'hook'] });
+      }
+      const knee = (hp, kn, an) => { const a = at('address', hp), b = at('address', kn), c = at('address', an); return a && b && c && Math.min(a[2], b[2], c[2]) > 0.4 ? angleAt(a, b, c) : null; };
+      const kk = [knee(23, 25, 27), knee(24, 26, 28)].filter(v => v != null);
+      if (kk.length) {
+        const ka = kk.reduce((p, q) => p + q, 0) / kk.length; measured.kneeAddr = Math.round(ka);
+        if (ka < 138) add({ id: 'knee_bend', phase: 'address', severity: ka < 125 ? 2 : 1, short: `무릎 ${Math.round(ka)}°`,
+          title: '어드레스 때 무릎을 너무 많이 굽혔어요', detail: `무릎 각도가 약 ${Math.round(ka)}°예요(보통 150~165°). 앉은 자세가 되어 상체가 세워지고 하체 회전이 둔해져요.`, miss: ['thin', 'push'] });
+      }
       if (a0 != null && a1 != null) {
         const ch = a0 - a1; measured.spineChange = Math.round(ch);
         if (ch > 8) add({ id: 'posture_loss', phase: 'downswing', severity: ch > 14 ? 2 : 1, short: `척추각 -${Math.round(ch)}°`,
           title: '다운스윙에서 상체가 일어나요', detail: `척추 기울기가 어드레스 ${Math.round(a0)}° → 임팩트 ${Math.round(a1)}°로 줄었어요.`, miss: ['thin', 'push'] });
         else notes.address.text = `척추 기울기 ${Math.round(a0)}°`;
+      }
+      // 테이크백 때 손·클럽헤드가 안쪽(몸 쪽)으로 빠지는지
+      {
+        const fa = frames[ph.idx.address].lm, ft = frames[ph.idx.takeaway];
+        if (fa && ft && ft.lm) {
+          const ha = handsOf(fa, ar), ht = handsOf(ft.lm, ar);
+          let v = (ha[0] - ht[0]) * facing / T * 0.6;                       // 손이 몸 쪽으로 들어온 정도
+          if (ft.club) v = Math.max(v, (ht[0] - ft.club[0] * ar) * facing / T);  // 클럽헤드가 손보다 안쪽(β)
+          measured.takeawayInside = +v.toFixed(2);
+          if (v > 0.15) add({ id: 'inside_takeaway', phase: 'takeaway', severity: v > 0.35 ? 2 : 1, short: '테이크백 안으로',
+            title: '테이크백 때 클럽이 안쪽으로 빠져요', detail: '테이크백 초반에 손과 클럽이 몸 쪽으로 감기듯 들어갔어요(추정). 백스윙이 평평해지고 탑에서 팔꿈치가 벌어지기 쉬워요.', miss: ['hook', 'push'] });
+        }
       }
       // 7) 다운스윙 경로 (오버더탑 / 과한 인-아웃)
       const hd = hands('downswing');
@@ -1268,6 +1298,10 @@ window.SL = window.SL || {};
       casting: ['lagAngle', 155, 170, ['leadForearm', 'trailForearm'], [L.wr], ['top', 'impact']],
       flying_elbow: ['trailElbowOut', 0.3, 0.5, ['trailArm'], [R.el], ['backswing', 'downswing']],
       over_swing: ['overSwing', 12, 30, ['leadArm', 'trailArm'], [L.wr], ['backswing', 'downswing']],
+      spine_too_bent: ['spineAddr', 55, 62, ['spine'], [], ['address', 'takeaway']],
+      spine_upright: ['spineAddr', 22, 15, ['spine'], [], ['address', 'takeaway']],
+      knee_bend: ['kneeAddr', 138, 125, ['leadLeg', 'trailLeg'], [L.kn, R.kn], ['address', 'takeaway']],
+      inside_takeaway: ['takeawayInside', 0.15, 0.35, ['leadArm', 'trailArm'], [L.wr], ['address', 'backswing']],
     };
     issues.forEach(i => {
       const m = META[i.id]; if (!m) return;
@@ -1296,6 +1330,7 @@ window.SL = window.SL || {};
     posture_loss: ['spineChange', 8, 14], over_top: ['pathShift', 0.15, 0.28], inside_out: ['pathShift', -0.3, -0.45],
     sway: ['sway', 0.25, 0.4], short_turn: ['shoulderTurn', 0.8, 0.9], hang_back: ['finishWeight', 0.45, 0.7],
     casting: ['lagAngle', 155, 170], flying_elbow: ['trailElbowOut', 0.3, 0.5], over_swing: ['overSwing', 12, 30],
+    spine_too_bent: ['spineAddr', 55, 62], spine_upright: ['spineAddr', 22, 15], knee_bend: ['kneeAddr', 138, 125], inside_takeaway: ['takeawayInside', 0.15, 0.35],
   };
   // 점수: 경고 기준 = 70점, 심한 기준 = 20점. 기준보다 좋으면 80~100점
   A.scoreOf = (id, v) => {
@@ -1354,6 +1389,7 @@ window.SL = window.SL || {};
     address: { head: [124, 66], neck: [113, 86], sh: [110, 92], hip: [80, 150], kn: [96, 198], an: [88, 246], elL: [122, 128], wrL: [130, 160], elR: [118, 126], wrR: [128, 158], club: [174, 236] },
     top: { head: [124, 66], neck: [113, 86], sh: [110, 92], hip: [80, 150], kn: [96, 198], an: [88, 246], elL: [98, 84], wrL: [86, 56], elR: [92, 108], wrR: [86, 58], club: [146, 38] },
     down: { head: [124, 68], neck: [113, 88], sh: [110, 94], hip: [84, 150], kn: [100, 198], an: [88, 246], elL: [114, 116], wrL: [108, 138], elR: [100, 122], wrR: [106, 138], club: [70, 86] },
+    takeaway: { head: [124, 66], neck: [113, 86], sh: [110, 92], hip: [80, 150], kn: [96, 198], an: [88, 246], elL: [112, 126], wrL: [110, 152], elR: [104, 124], wrR: [108, 150], club: [150, 206] },
     impact: { head: [124, 68], neck: [113, 88], sh: [110, 94], hip: [86, 150], kn: [102, 198], an: [88, 246], elL: [124, 128], wrL: [128, 160], elR: [118, 130], wrR: [126, 160], club: [172, 238] },
   };
   // 정면 기본 자세 — 타겟은 왼쪽
@@ -1559,21 +1595,53 @@ window.SL = window.SL || {};
     fix: ['백-다운을 멈추지 않고 3번 이어서 휘두르는 펌프 드릴을 해요.', '3:1 메트로놈 리듬에 맞춰 연속 스윙해요.'],
     ill: () => [tempoPanel(0.84, 0.28, true), tempoPanel(1.4, 0.28, false)] };
 
+  T.spine_too_bent = {
+    name: '어드레스 척추 과하게 숙임', desc: '어드레스에서 상체를 너무 많이 숙여 등이 공 쪽으로 쏟아진 자세예요.',
+    cause: ['공에 가까이 서거나 클럽에 맞춰 상체만 숙이면 등이 둥글게 말려요.', '팔이 매달리듯 늘어져 회전이 막히고, 다운스윙에서 몸이 일어나며 생크·뒷땅이 나기 쉬워요.'],
+    fix: ['클럽을 등에 대고 머리·등·엉덩이 세 점이 닿은 채 고관절에서 숙여요.', '팔은 어깨 아래로 자연스럽게 떨어지는 위치에서 그립해요.'],
+    ill: () => [side('address', {}, mark.line([113, 86], [80, 150], GOOD, true, 3), true),
+      side('address', { head: [138, 98], neck: [126, 110], sh: [122, 114], elL: [130, 146], wrL: [134, 170], elR: [126, 144], wrR: [132, 168], club: [176, 238] }, mark.line([126, 110], [80, 150], BAD, true, 3), false)] };
+  T.spine_upright = {
+    name: '어드레스 척추 너무 세움', desc: '어드레스에서 상체가 너무 서 있어 고관절 숙임이 부족한 자세예요.',
+    cause: ['공에서 멀리 서거나 무릎만 굽히고 상체를 세우면 생겨요.', '스윙이 평평해져 클럽이 몸 뒤로 감기고, 공과의 거리가 매번 달라져 탑볼·훅이 나기 쉬워요.'],
+    fix: ['엉덩이를 뒤로 빼며 고관절에서 상체를 숙이는 연습을 거울 앞에서 해요.', '척추가 수직에서 약 30~45° 기울어진 느낌을 기준으로 잡아요.'],
+    ill: () => [side('address', {}, mark.line([113, 86], [80, 150], GOOD, true, 3), true),
+      side('address', { head: [108, 54], neck: [100, 74], sh: [98, 80], elL: [106, 118], wrL: [114, 152], elR: [102, 116], wrR: [112, 150], club: [170, 236] }, mark.line([100, 74], [80, 150], BAD, true, 3), false)] };
+  T.knee_bend = {
+    name: '어드레스 무릎 과하게 굽힘', desc: '어드레스에서 무릎을 너무 많이 굽혀 의자에 앉은 듯한 자세예요.',
+    cause: ['상체를 숙이는 대신 무릎으로 높이를 맞추면 생겨요.', '상체가 세워지고 하체 회전이 둔해져 체중 이동이 막히고 탑볼·푸시가 나기 쉬워요.'],
+    fix: ['무릎은 살짝만 굽히고(약 20°) 고관절에서 숙여 높이를 맞춰요.', '정강이가 거의 수직에 가깝게 서 있는지 측면 영상으로 확인해요.'],
+    ill: () => [side('address', {}, mark.line([80, 150], [96, 198], GOOD, true, 3) + mark.line([96, 198], [88, 246], GOOD, true, 3), true),
+      side('address', { hip: [74, 168], kn: [112, 204], neck: [106, 100], head: [116, 80], sh: [104, 104], elL: [116, 138], wrL: [122, 166], elR: [112, 136], wrR: [120, 164] }, mark.line([74, 168], [112, 204], BAD, true, 3) + mark.line([112, 204], [88, 246], BAD, true, 3), false)] };
+  T.inside_takeaway = {
+    name: '테이크백 클럽 헤드 안으로 빠짐', desc: '테이크백 초반에 클럽 헤드가 정상 궤도보다 몸 안쪽으로 빠지는 동작이에요.',
+    cause: ['어드레스 때 그립 끝과 몸 사이 공간을 유지하지 못하고 손으로 클럽을 돌리면 생겨요.', '탑에서 팔꿈치가 벌어지는 플라잉 엘보·크로스오버로 이어지고, 다운스윙에서 클럽이 몸 뒤에 걸려 푸시·훅이 나기 쉬워요.'],
+    fix: ['테이크백 때 손이 허리 높이까지 올 때 클럽 헤드가 손보다 바깥(공 쪽)에 있게 해요.', '정렬봉을 발끝 라인과 나란히 두고 헤드가 그 선을 따라 빠지게 연습해요.'],
+    ill: () => [side('takeaway', {}, mark.line([180, 236], [60, 130], GOOD, false, 2.5), true),
+      side('takeaway', { wrL: [104, 150], wrR: [102, 148], club: [44, 136] }, mark.line([180, 236], [60, 130], GOOD, true, 1.5) + mark.line([104, 150], [30, 140], BAD, true, 2.5), false)] };
+
   const GRADE = (s) => s >= 80 ? { t: '좋아요', c: 'g' } : s >= 50 ? { t: '아쉬워요', c: 'o' } : { t: '더 노력해요', c: 'r' };
-  // 직접 만든 그림이 있으면 그걸 사용: web/img/issues/<문제id>_good.png, <문제id>_bad.png
-  // (파일이 없으면 위에서 그린 기본 그림 유지)
-  const useImages = (box, id) => {
+  // 직접 만든 그림이 있으면 그걸 사용 (없으면 위에서 그린 기본 그림 유지)
+  //  ① 한 장짜리(좋은 예|나쁜 예 나란히): img/issues/<문제id>.jpg 또는 .png
+  //  ② 두 장짜리: img/issues/<문제id>_good.png, <문제id>_bad.png
+  const NEED_BADGE = new Set(['head_move']);   // 그림 안에 ✓/✕가 없는 한 장짜리 그림
+  const load = (src) => new Promise((res) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = src + '?v=' + (SL.VERSION || ''); });
+  const useImages = async (box, id) => {
     if (!box) return;
-    ['good', 'bad'].forEach((kind, n) => {
-      const img = new Image();
-      img.onload = () => {
-        const old = box.children[n]; if (!old || box.dataset.ill !== id) return;
-        const wrap = document.createElement('div'); wrap.className = 'ill-img';
-        wrap.innerHTML = `<span class="ill-badge ${kind}">${kind === 'good' ? '✓' : '✕'}</span>`;
-        img.alt = kind === 'good' ? '좋은 예' : '나쁜 예'; wrap.prepend(img);
-        old.replaceWith(wrap);
-      };
-      img.src = `img/issues/${id}_${kind}.png?v=${SL.VERSION || ''}`;
+    const one = (await load(`img/issues/${id}.jpg`)) || (await load(`img/issues/${id}.png`));
+    if (box.dataset.ill !== id) return;                 // 그 사이 다른 문제로 넘어갔으면 중단
+    if (one) {
+      one.alt = '좋은 예와 나쁜 예'; box.classList.add('one');
+      box.innerHTML = ''; box.appendChild(one);
+      if (NEED_BADGE.has(id)) box.insertAdjacentHTML('beforeend', '<span class="ill-badge good" style="right:calc(50% + 8px)">✓</span><span class="ill-badge bad">✕</span>');
+      return;
+    }
+    ['good', 'bad'].forEach(async (kind, n) => {
+      const img = await load(`img/issues/${id}_${kind}.png`);
+      const old = box.children[n]; if (!img || !old || box.dataset.ill !== id) return;
+      const wrap = document.createElement('div'); wrap.className = 'ill-img';
+      wrap.innerHTML = `<span class="ill-badge ${kind}">${kind === 'good' ? '✓' : '✕'}</span>`;
+      img.alt = kind === 'good' ? '좋은 예' : '나쁜 예'; wrap.prepend(img); old.replaceWith(wrap);
     });
   };
   SL.issueLib = { T, GRADE, get: (id) => T[id] || null, useImages };
@@ -1608,6 +1676,11 @@ window.SL = window.SL || {};
       D('등이 타겟 보기 드릴', '탑에서 등이 목표 방향을 보게 몸통 회전', 5, '골프 백스윙 꼬임 드릴', 230)],
     hang_back: [D('스텝 스루 드릴', '피니시에서 오른발을 앞으로 한 발 내딛기', 10, '골프 체중이동 스텝 드릴', 100),
       D('왼발 피니시 3초 유지', '피니시를 왼발 위에서 3초 동안 유지', 5, '골프 피니시 밸런스 드릴', 110)],
+    spine_too_bent: [D('클럽 등에 대고 셋업', '머리·등·엉덩이 세 점이 클럽에 닿게 고관절에서 숙이기', 5, '골프 어드레스 척추각 셋업', 240)],
+    spine_upright: [D('고관절 힌지 셋업 드릴', '엉덩이를 뒤로 빼며 상체 숙이는 감각 익히기', 5, '골프 힙힌지 어드레스 드릴', 250)],
+    knee_bend: [D('무릎 살짝 셋업 점검', '무릎은 살짝, 높이는 고관절 숙임으로 맞추기', 5, '골프 어드레스 무릎 각도', 170)],
+    inside_takeaway: [D('정렬봉 테이크백 드릴', '발끝 라인과 나란한 정렬봉을 따라 헤드 빼기', 10, '골프 테이크백 인사이드 교정 드릴', 200),
+      D('허리 높이 헤드 위치 점검', '손이 허리 높이일 때 헤드가 손보다 바깥에 있는지 확인', 5, '골프 테이크백 클럽헤드 위치', 210)],
     casting: [D('펌프 드릴 (래깅)', '탑→허리 높이까지 내려오며 손목 각 유지, 3번 반복 후 스윙', 10, '골프 래깅 펌프 드릴 캐스팅 교정', 300),
       D('오른손 손등 각 유지', '다운스윙 중간까지 오른손목 각을 유지', 5, '골프 캐스팅 교정 손목 드릴', 310)],
   };
@@ -2906,7 +2979,7 @@ window.SL = window.SL || {};
         const A = P(p), B = P(q); ctx.beginPath(); ctx.moveTo(A[0], A[1]); ctx.lineTo(B[0], B[1]); ctx.stroke();
       });
       // 척추 문제는 어깨 중심-골반 중심 선으로
-      if (i.id === 'posture_loss' && inWin && ok(11) && ok(12) && ok(23) && ok(24)) {
+      if (['posture_loss', 'spine_too_bent', 'spine_upright'].includes(i.id) && inWin && ok(11) && ok(12) && ok(23) && ok(24)) {
         const s = [(lm[11][0] + lm[12][0]) / 2 * W, (lm[11][1] + lm[12][1]) / 2 * H], h = [(lm[23][0] + lm[24][0]) / 2 * W, (lm[23][1] + lm[24][1]) / 2 * H];
         ctx.strokeStyle = col; ctx.lineWidth = 5 * dpr; ctx.shadowColor = col; ctx.shadowBlur = 10 * dpr; ctx.beginPath(); ctx.moveTo(s[0], s[1]); ctx.lineTo(h[0], h[1]); ctx.stroke();
       }
