@@ -204,9 +204,9 @@
         (d && d.issues || []).forEach(is => {
           if (!is.win || i < is.win[0] || i > is.win[1]) return;
           const col = ph2 && Math.abs(i - ph2.idx[is.phase]) <= 3 ? '#FF3B30' : '#FF8A1F';
-          ctx.strokeStyle = col; ctx.lineWidth = 5 * dpr; ctx.lineCap = 'round'; ctx.shadowColor = col; ctx.shadowBlur = 10 * dpr;
+          ctx.globalAlpha = 0.8; ctx.strokeStyle = col; ctx.lineWidth = 4 * dpr; ctx.lineCap = 'round'; ctx.shadowColor = col; ctx.shadowBlur = 8 * dpr;
           (is.hl || []).forEach(([a, b]) => { if (!lm[a] || !lm[b] || lm[a][2] < 0.3 || lm[b][2] < 0.3) return; ctx.beginPath(); ctx.moveTo(lm[a][0] * W, lm[a][1] * H); ctx.lineTo(lm[b][0] * W, lm[b][1] * H); ctx.stroke(); });
-          ctx.shadowBlur = 0;
+          ctx.shadowBlur = 0; ctx.globalAlpha = 1;
         });
       }
       if (this.showPosture && this._post) SL.posture.draw(ctx, this._post, fi, W, H, dpr);
@@ -239,16 +239,18 @@
       return (this._paths[src] = out);
     }
 
-    static skeleton(ctx, lm, W, H, dpr = 1, col = COL_SKEL) {
-      ctx.strokeStyle = col; ctx.lineWidth = 2.5 * dpr; ctx.lineCap = 'round';
+    static skeleton(ctx, lm, W, H, dpr = 1, col = COL_SKEL, alpha = 0.5) {
+      ctx.save(); ctx.globalAlpha = alpha;              // 몸이 잘 보이도록 반투명
+      ctx.strokeStyle = col; ctx.lineWidth = 2 * dpr; ctx.lineCap = 'round';
       SL.pose.EDGES.forEach(([a, b]) => {
         if (!lm[a] || !lm[b] || lm[a][2] < 0.3 || lm[b][2] < 0.3) return;
         ctx.beginPath(); ctx.moveTo(lm[a][0] * W, lm[a][1] * H); ctx.lineTo(lm[b][0] * W, lm[b][1] * H); ctx.stroke();
       });
       ctx.fillStyle = '#fff';
       [0, 11, 12, 13, 14, 15, 16, 23, 24, 25, 26, 27, 28].forEach(k => {
-        if (!lm[k] || lm[k][2] < 0.3) return; ctx.beginPath(); ctx.arc(lm[k][0] * W, lm[k][1] * H, 3.2 * dpr, 0, 7); ctx.fill();
+        if (!lm[k] || lm[k][2] < 0.3) return; ctx.beginPath(); ctx.arc(lm[k][0] * W, lm[k][1] * H, 2.6 * dpr, 0, 7); ctx.fill();
       });
+      ctx.restore();
     }
 
     // ---------- 보조선 ----------

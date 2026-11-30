@@ -101,11 +101,14 @@
     constructor(root, rec, url) {
       this.rec = rec; this.issue = null;
       this.el = SL.h(`<div class="iv"><div class="iv-stage"><video muted playsinline webkit-playsinline preload="auto" loop></video><canvas></canvas>
-        <span class="iv-tag"></span><button class="iv-play">${SL.icon('pause')}</button></div></div>`);
+        <span class="iv-tag"></span><div class="iv-spd"><button data-sp="0.5" class="on">0.5x</button><button data-sp="0.25">0.25x</button></div>
+        <button class="iv-play">${SL.icon('pause')}</button></div></div>`);
       root.appendChild(this.el);
       this.v = SL.$('video', this.el); this.cv = SL.$('canvas', this.el); this.ctx = this.cv.getContext('2d');
-      this.ready = SL.loadVideo(this.v, url).then(() => { this.v.playbackRate = 0.5; this.fit(); });
+      this.ready = SL.loadVideo(this.v, url).then(() => { this.v.playbackRate = this.speed || 0.5; this.fit(); });
       this.ro = new ResizeObserver(() => this.fit()); this.ro.observe(this.el);
+      this.speed = 0.5;
+      SL.$('.iv-spd', this.el).onclick = (e) => { const b = e.target.closest('[data-sp]'); if (!b) return; this.speed = +b.dataset.sp; this.v.playbackRate = this.speed; SL.$$('.iv-spd button', this.el).forEach(x => x.classList.toggle('on', x === b)); this.tag(); };
       SL.$('.iv-play', this.el).onclick = () => { this.v.paused ? this.v.play().catch(() => {}) : this.v.pause(); };
       this.v.addEventListener('play', () => SL.$('.iv-play', this.el).innerHTML = SL.icon('pause'));
       this.v.addEventListener('pause', () => SL.$('.iv-play', this.el).innerHTML = SL.icon('play'));
@@ -124,9 +127,10 @@
       const fr = this.rec.frames, fps = this.rec.fps || 30;
       const [a, b] = issue.win || [0, fr.length - 1];
       this.seg = [Math.max(0, a / fps - 0.35), Math.min(this.v.duration - 0.05, b / fps + 0.35)];
-      SL.$('.iv-tag', this.el).textContent = SL.phaseName(issue.phase) + ' 구간 · 0.5x';
+      this.tag(); this.v.playbackRate = this.speed;
       this.v.currentTime = this.seg[0]; this.v.play().catch(() => {});
     }
+    tag() { if (this.issue) SL.$('.iv-tag', this.el).textContent = SL.phaseName(this.issue.phase) + ' 구간'; }
     paint() {
       const ctx = this.ctx, W = this.cv.width, H = this.cv.height, dpr = window.devicePixelRatio || 1;
       ctx.clearRect(0, 0, W, H);
@@ -141,21 +145,24 @@
       SL.pose.EDGES.forEach(([p, q]) => {
         if (!ok(p) || !ok(q)) return;
         const on = inWin && (hl.has(p + '-' + q) || hl.has(q + '-' + p));
-        ctx.strokeStyle = on ? col : 'rgba(255,255,255,.85)'; ctx.lineWidth = (on ? 5 : 3) * dpr;
-        ctx.shadowColor = on ? col : 'rgba(0,0,0,.4)'; ctx.shadowBlur = (on ? 10 : 2) * dpr;
+        ctx.globalAlpha = on ? 0.8 : 0.45;
+        ctx.strokeStyle = on ? col : '#fff'; ctx.lineWidth = (on ? 4 : 2) * dpr;
+        ctx.shadowColor = on ? col : 'transparent'; ctx.shadowBlur = (on ? 8 : 0) * dpr;
         const A = P(p), B = P(q); ctx.beginPath(); ctx.moveTo(A[0], A[1]); ctx.lineTo(B[0], B[1]); ctx.stroke();
       });
       // 척추 문제는 어깨 중심-골반 중심 선으로
       if (['posture_loss', 'spine_too_bent', 'spine_upright'].includes(i.id) && inWin && ok(11) && ok(12) && ok(23) && ok(24)) {
         const s = [(lm[11][0] + lm[12][0]) / 2 * W, (lm[11][1] + lm[12][1]) / 2 * H], h = [(lm[23][0] + lm[24][0]) / 2 * W, (lm[23][1] + lm[24][1]) / 2 * H];
-        ctx.strokeStyle = col; ctx.lineWidth = 5 * dpr; ctx.shadowColor = col; ctx.shadowBlur = 10 * dpr; ctx.beginPath(); ctx.moveTo(s[0], s[1]); ctx.lineTo(h[0], h[1]); ctx.stroke();
+        ctx.globalAlpha = 0.8; ctx.strokeStyle = col; ctx.lineWidth = 4 * dpr; ctx.shadowColor = col; ctx.shadowBlur = 8 * dpr; ctx.beginPath(); ctx.moveTo(s[0], s[1]); ctx.lineTo(h[0], h[1]); ctx.stroke(); ctx.globalAlpha = 1;
       }
       ctx.shadowBlur = 0;
       [0, 11, 12, 13, 14, 15, 16, 23, 24, 25, 26, 27, 28].forEach(k => {
         if (!ok(k)) return; const p = P(k), red = inWin && (i.hlJ || []).includes(k);
-        ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(p[0], p[1], (red ? 5 : 3.5) * dpr, 0, 7); ctx.fill();
-        if (red) { ctx.strokeStyle = col; ctx.lineWidth = 2.5 * dpr; ctx.beginPath(); ctx.arc(p[0], p[1], 9 * dpr, 0, 7); ctx.stroke(); }
+        ctx.globalAlpha = red ? 0.9 : 0.55;
+        ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(p[0], p[1], (red ? 4 : 2.6) * dpr, 0, 7); ctx.fill();
+        if (red) { ctx.strokeStyle = col; ctx.lineWidth = 2 * dpr; ctx.beginPath(); ctx.arc(p[0], p[1], 8 * dpr, 0, 7); ctx.stroke(); }
       });
+      ctx.globalAlpha = 1;
       if (i.id === 'head_move' && ok(0)) {     // 머리 이동: 어드레스 위치(점선) vs 지금
         const a0 = fr[this.rec.phases ? this.rec.phases.idx.address : 0].lm, r = 0.045 * H;
         if (a0) { ctx.setLineDash([4 * dpr, 4 * dpr]); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2 * dpr; ctx.beginPath(); ctx.arc(a0[0][0] * W, a0[0][1] * H, r, 0, 7); ctx.stroke(); ctx.setLineDash([]); }
@@ -163,6 +170,31 @@
       }
     }
     destroy() { cancelAnimationFrame(this.raf); this.ro.disconnect(); this.v.pause(); this.v.removeAttribute('src'); this.v.load(); }
+  }
+
+  const TEMPO = new Set(['tempo_fast', 'tempo_slow']);
+  let demoUrls = [];
+  // 템포 문제: 그림 대신 좋은 템포 영상 — ① 내 기록 중 3:1에 가장 가까운 스윙 ② 유튜브 투어 프로 템포 영상
+  async function tempoDemo(box, rec) {
+    demoUrls.forEach(u => URL.revokeObjectURL(u)); demoUrls = [];
+    const mine = (await SL.db.all()).filter(r => r.id !== rec.id && r.blob && r.tempo && r.tempo.ratio >= 2.6 && r.tempo.ratio <= 3.4)
+      .sort((a, b) => Math.abs(a.tempo.ratio - 3) - Math.abs(b.tempo.ratio - 3))[0];
+    const q = '투어 프로 드라이버 스윙 템포 슬로우모션';
+    box.innerHTML = `<h3 class="is-h">좋은 템포 영상</h3>
+      <div class="tempo-cmp"><div><span class="tiny muted">이번 스윙</span><b class="bad">${rec.tempo ? rec.tempo.ratio : '-'} : 1</b></div><div><span class="tiny muted">목표</span><b class="good">3 : 1</b></div></div>
+      ${mine ? `<div class="demo-vid"><video muted playsinline webkit-playsinline loop autoplay></video><span class="iv-tag">내 기록 · 템포 ${mine.tempo.ratio}:1 · ${SL.fmtDate(mine.createdAt).slice(5, 10)}</span></div>` : ''}
+      <div class="yt-demo"></div>`;
+    if (mine) { const u = URL.createObjectURL(mine.blob); demoUrls.push(u); const v = SL.$('video', box); SL.loadVideo(v, u).then(() => v.play().catch(() => {})).catch(() => {}); }
+    const yt = SL.$('.yt-demo', box);
+    let v = null;
+    if (SL.yt.hasKey()) { try { v = await SL.yt.search(q); } catch (e) {} }
+    if (v && /^[\w-]{11}$/.test(v.id)) {
+      yt.innerHTML = `<div class="yt-frame"><iframe src="https://www.youtube.com/embed/${v.id}?playsinline=1&rel=0" title="${SL.esc(v.title)}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>
+        <div class="tiny muted" style="margin-top:6px">${SL.esc(v.channel)} · ${SL.esc(v.title)}</div>`;
+    } else {
+      yt.innerHTML = `<a class="btn light block" style="margin-top:10px" href="${SL.drills.yt(q)}" target="_blank" rel="noopener">${SL.icon('youtube')}투어 프로 템포 영상 보기</a>
+        ${mine ? '' : '<div class="tiny dim" style="margin-top:6px">템포 3:1에 가까운 내 스윙이 기록되면 여기에서 함께 보여 드려요</div>'}`;
+    }
   }
 
   SL.renderIssueDetail = async (root, rec) => {
@@ -186,17 +218,17 @@
           <div class="is-title">${SL.esc(t.name)}</div>
           <span class="grade ${i.severity >= 2 ? 'r' : 'o'}">${i.severity >= 2 ? '교정이 필요해요' : '조금 아쉬워요'}</span>
         </div>`;
-      const [good, bad] = t.ill();
       const drills = (SL.drills.BY_ISSUE[i.id] || []).map(SL.drills.card).join('');
       SL.$('.is-body', root).innerHTML = `
         <h3 class="is-h">문제점 설명</h3><p class="is-p">${SL.esc(t.desc)}</p>
         <p class="is-p small muted">이번 스윙: ${SL.esc(i.detail || '')}</p>
-        <div class="ill" data-ill="${i.id}">${good}${bad}</div>
+        ${TEMPO.has(i.id) ? '<div class="tempo-demo"></div>' : `<div class="ill one" data-ill="${i.id}" hidden></div>`}
         <h3 class="is-h">문제점 원인과 스윙에 미치는 영향</h3><ul class="is-ul">${t.cause.map(c => `<li>${SL.esc(c)}</li>`).join('')}</ul>
         <h3 class="is-h">문제점 해결을 위한 솔루션</h3><ul class="is-ul">${t.fix.map(c => `<li>${SL.esc(c)}</li>`).join('')}</ul>
         ${drills ? `<div class="small muted" style="margin:10px 0 2px">이 문제에 맞는 드릴</div>${drills}` : ''}`;
       SL.yt.enhance(SL.$('.is-body', root));
-      SL.issueLib.useImages(SL.$('.ill', root), i.id);
+      if (TEMPO.has(i.id)) tempoDemo(SL.$('.tempo-demo', root), rec);
+      else SL.issueLib.useImages(SL.$('.ill', root), i.id);
       if (viewer) viewer.show(i);
     };
     root.addEventListener('click', e => { const b = e.target.closest('[data-ik]'); if (!b) return; k = SL.clamp(k + +b.dataset.ik, 0, issues.length - 1); draw(); });
@@ -204,6 +236,6 @@
     c.addEventListener('pointerdown', e => { x0 = e.clientX; });
     c.addEventListener('pointerup', e => { if (x0 == null) return; const dx = e.clientX - x0; x0 = null; if (Math.abs(dx) > 35) { k = SL.clamp(k + (dx < 0 ? 1 : -1), 0, issues.length - 1); draw(); } });
     draw();
-    return () => { viewer && viewer.destroy(); url && URL.revokeObjectURL(url); };
+    return () => { viewer && viewer.destroy(); url && URL.revokeObjectURL(url); demoUrls.forEach(u => URL.revokeObjectURL(u)); demoUrls = []; };
   };
 })(window.SL);
