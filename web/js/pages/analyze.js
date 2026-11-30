@@ -74,6 +74,7 @@
     if (!params.id) { uploadView(view); return; }
     const rec = await SL.db.get(params.id);
     if (!rec) { view.innerHTML = SL.pageHead('스윙분석') + '<div class="empty">기록을 찾을 수 없어요</div>'; return; }
+    await SL.analyzer.ensureDiag(rec);
     const url = SL.blobUrl(rec);
     view.innerHTML = SL.pageHead('스윙분석', { right: `<button class="icon-btn" id="del">${SL.icon('trash')}</button>` });
     const player = new SL.SwingPlayer(view, rec, url);

@@ -294,13 +294,70 @@
           title: '다운스윙 초반에 손목 각이 빨리 풀려요 (캐스팅)', detail: `다운스윙 중간 손목-샤프트 각이 ${Math.round(a)}°예요(추정). 래깅이 빨리 풀리면 힘이 새고 뒷땅·슬라이스가 생겨요.`, miss: ['fat', 'slice'] });
       }
     }
-    // 12) 피니시 유지
+    // 12) 탑 플라잉 엘보 (측면): 탑에서 뒷팔 팔꿈치가 어깨보다 뒤·위로 들림
+    if (view === 'side') {
+      const trail = hand === 'right' ? { sh: 12, el: 14 } : { sh: 11, el: 13 };
+      const f0 = frames[ph.idx.address].lm;
+      const fc = f0 ? (((f0[31][0] - f0[29][0]) + (f0[32][0] - f0[30][0])) >= 0 ? 1 : -1) : 1;
+      const ts = at('top', trail.sh), te = at('top', trail.el);
+      if (ts && te && Math.min(ts[2], te[2]) > 0.4) {
+        const out = Math.max(0, (ts[0] - te[0]) * fc / T) + 0.5 * Math.max(0, (ts[1] - te[1]) / T);
+        measured.trailElbowOut = +out.toFixed(2);
+        if (out > 0.3) add({ id: 'flying_elbow', phase: 'top', severity: out > 0.5 ? 2 : 1, short: '플라잉 엘보',
+          title: '탑에서 오른 팔꿈치가 들려요 (플라잉 엘보)', detail: '탑에서 뒷팔 팔꿈치가 몸에서 멀어지며 위로 들렸어요. 다운스윙 궤도가 가팔라지고 클럽이 바깥에서 들어오기 쉬워요.', miss: ['slice', 'pull'] });
+      }
+    }
+    // 13) 오버스윙 (클럽헤드 추정값이 탑에서 잡힐 때만, 베타)
+    const ftop = frames[ph.idx.top];
+    if (ftop && ftop.club && ftop.lm) {
+      const hnd = handsOf(ftop.lm, ar), c = [ftop.club[0] * ar, ftop.club[1]];
+      const deg = Math.atan2(c[1] - hnd[1], Math.abs(c[0] - hnd[0]) || 1e-6) * 180 / Math.PI;   // +면 헤드가 손보다 아래 = 평행을 넘음
+      measured.overSwing = Math.round(deg);
+      if (deg > 12) add({ id: 'over_swing', phase: 'top', severity: deg > 30 ? 2 : 1, short: '오버스윙',
+        title: '탑에서 클럽이 지면과 평행을 넘어가요 (오버스윙)', detail: `탑에서 클럽헤드가 손보다 약 ${Math.round(deg)}° 아래로 처졌어요(추정). 전환이 늦어지고 손으로 끌어내리기 쉬워요.`, miss: ['slice', 'hook'] });
+    }
+    // 14) 피니시 유지
     if (!ph.finishStable) { notes.finish.status = notes.finish.status === 'good' ? 'na' : notes.finish.status; notes.finish.text = notes.finish.text || '피니시 자세가 끝까지 촬영되지 않았어요'; }
 
     const DEF = { address: '셋업 자세 확인됨', takeaway: '테이크백 확인됨', backswing: '백스윙 확인됨', top: '탑 포지션 확인됨', downswing: '전환 확인됨', impact: '임팩트 확인됨', follow: '팔로우스루 확인됨', finish: '피니시 확인됨' };
     for (const k in notes) if (!notes[k].text) notes[k].text = DEF[k];
 
-    issues.sort((a, b) => b.severity - a.severity);
+    // 문제별 점수(0~100)·강조할 관절·보여줄 구간
+    const L = hand === 'right' ? { sh: 11, el: 13, wr: 15, hip: 23, kn: 25, an: 27 } : { sh: 12, el: 14, wr: 16, hip: 24, kn: 26, an: 28 };
+    const R = hand === 'right' ? { sh: 12, el: 14, wr: 16, hip: 24, kn: 26, an: 28 } : { sh: 11, el: 13, wr: 15, hip: 23, kn: 25, an: 27 };
+    const SEG = {
+      leadArm: [[L.sh, L.el], [L.el, L.wr]], trailArm: [[R.sh, R.el], [R.el, R.wr]],
+      leadForearm: [[L.el, L.wr]], trailForearm: [[R.el, R.wr]], shoulders: [[11, 12]], pelvis: [[23, 24]],
+      spine: [[11, 23], [12, 24]], leadLeg: [[L.hip, L.kn], [L.kn, L.an]], trailLeg: [[R.hip, R.kn], [R.kn, R.an]],
+    };
+    const META = {
+      head_move: ['headMove', 0.3, 0.45, [], [0], ['top', 'finish']],
+      tempo_fast: ['tempo', 2.2, 1.5, ['leadArm', 'trailArm'], [], ['address', 'top']],
+      tempo_slow: ['tempo', 4.2, 5.5, ['leadArm', 'trailArm'], [], ['backswing', 'downswing']],
+      lead_arm_bent: ['leadArmTop', 160, 140, ['leadArm'], [L.el], ['backswing', 'downswing']],
+      hands_high: ['handsUp', 0.2, 0.32, ['leadArm', 'trailArm'], [L.wr, R.wr], ['downswing', 'follow']],
+      early_ext: ['hipToBall', 0.1, 0.18, ['pelvis', 'leadLeg', 'trailLeg'], [L.hip, R.hip], ['downswing', 'follow']],
+      posture_loss: ['spineChange', 8, 14, ['spine'], [], ['downswing', 'follow']],
+      over_top: ['pathShift', 0.15, 0.28, ['trailArm', 'leadArm'], [R.el], ['top', 'impact']],
+      inside_out: ['pathShift', -0.3, -0.45, ['trailArm', 'leadArm'], [R.el], ['top', 'impact']],
+      sway: ['sway', 0.25, 0.4, ['pelvis', 'trailLeg'], [R.hip], ['takeaway', 'top']],
+      short_turn: ['shoulderTurn', 0.8, 0.9, ['shoulders'], [11, 12], ['backswing', 'downswing']],
+      hang_back: ['finishWeight', 0.45, 0.7, ['pelvis', 'leadLeg'], [L.hip], ['follow', 'finish']],
+      casting: ['lagAngle', 155, 170, ['leadForearm', 'trailForearm'], [L.wr], ['top', 'impact']],
+      flying_elbow: ['trailElbowOut', 0.3, 0.5, ['trailArm'], [R.el], ['backswing', 'downswing']],
+      over_swing: ['overSwing', 12, 30, ['leadArm', 'trailArm'], [L.wr], ['backswing', 'downswing']],
+    };
+    issues.forEach(i => {
+      const m = META[i.id]; if (!m) return;
+      const [key, warn, bad, segs, joints, win] = m, v = measured[key];
+      i.metric = key; i.value = v;
+      // 기준선(warn)에서 70점, 심한 기준(bad)에서 20점 — 그 사이를 직선으로
+      if (v != null) i.score = A.scoreOf(i.id, v);
+      else i.score = i.severity >= 2 ? 30 : 60;
+      i.hl = segs.flatMap(k => SEG[k]); i.hlJ = joints;
+      i.win = [ph.idx[win[0]], ph.idx[win[1]]];
+    });
+    issues.sort((a, b) => b.severity - a.severity || a.score - b.score);
     const score = {};
     issues.forEach(i => (i.miss || []).forEach((m, j) => score[m] = (score[m] || 0) + i.severity * (j === 0 ? 1.5 : 1)));
     const miss = Object.keys(score).sort((a, b) => score[b] - score[a])[0] || null;
@@ -310,6 +367,22 @@
     return { issues, notes, headline, sub, miss, measured, score: SL.clamp(good, 40, 100) };
   };
 
+  // 문제별 기준값: [측정 키, 경고 기준, 심한 기준]
+  A.ISSUE_META = {
+    head_move: ['headMove', 0.3, 0.45], tempo_fast: ['tempo', 2.2, 1.5], tempo_slow: ['tempo', 4.2, 5.5],
+    lead_arm_bent: ['leadArmTop', 160, 140], hands_high: ['handsUp', 0.2, 0.32], early_ext: ['hipToBall', 0.1, 0.18],
+    posture_loss: ['spineChange', 8, 14], over_top: ['pathShift', 0.15, 0.28], inside_out: ['pathShift', -0.3, -0.45],
+    sway: ['sway', 0.25, 0.4], short_turn: ['shoulderTurn', 0.8, 0.9], hang_back: ['finishWeight', 0.45, 0.7],
+    casting: ['lagAngle', 155, 170], flying_elbow: ['trailElbowOut', 0.3, 0.5], over_swing: ['overSwing', 12, 30],
+  };
+  // 점수: 경고 기준 = 70점, 심한 기준 = 20점. 기준보다 좋으면 80~100점
+  A.scoreOf = (id, v) => {
+    const m = A.ISSUE_META[id]; if (!m || v == null || !isFinite(v)) return null;
+    const t = (v - m[1]) / (m[2] - m[1]);
+    if (t < 0) return Math.round(SL.clamp(80 - t * 40, 80, 100));
+    return Math.round(SL.clamp(70 - 50 * t, 3, 79));
+  };
+
   // ---------------- 4. 한 번에 분석 ----------------
   A.analyzeRecord = async (rec, video, onProgress) => {
     const fps = SL.settings.analysisFps || 30;
@@ -317,9 +390,19 @@
     Object.assign(rec, { frames: r.frames, fps: r.fps, ar: r.ar, width: r.width, height: r.height });
     rec.phases = A.detectPhases(rec.frames, rec.fps, rec.ar);
     rec.tempo = A.tempo(rec.phases, rec.fps, rec.slow || 1);
-    rec.diagnosis = A.diagnose(rec);
+    rec.diagnosis = A.diagnose(rec); rec.diagVer = 2;
     delete rec.guides;   // 다시 분석하면 보조선도 새로 계산
     rec.analyzed = true;
+    return rec;
+  };
+
+  // 예전 버전으로 분석한 기록: 저장된 관절 데이터로 진단만 다시 계산 (영상 재분석 불필요)
+  A.ensureDiag = async (rec) => {
+    if (!rec || !rec.frames || !rec.phases || !rec.diagnosis) return rec;
+    if (rec.diagVer === 2) return rec;
+    const keep = rec.userMiss;
+    rec.diagnosis = A.diagnose(rec); rec.diagVer = 2; if (keep) rec.userMiss = keep;
+    try { await SL.db.put(rec); } catch (e) {}
     return rec;
   };
 

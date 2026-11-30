@@ -197,7 +197,18 @@
         const p = at(fi);
         if (p) { ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(p[0] * W, p[1] * H, 5 * dpr, 0, 7); ctx.fill(); }
       }
-      if (this.showSkel && fr[i] && fr[i].lm) SwingPlayer.skeleton(ctx, fr[i].lm, W, H, dpr);
+      if (this.showSkel && fr[i] && fr[i].lm) {
+        SwingPlayer.skeleton(ctx, fr[i].lm, W, H, dpr);
+        // 진단된 문제 부위: 해당 구간에서 주황 → 문제 장면 근처에서 빨강
+        const lm = fr[i].lm, d = this.rec.diagnosis, ph2 = this.rec.phases;
+        (d && d.issues || []).forEach(is => {
+          if (!is.win || i < is.win[0] || i > is.win[1]) return;
+          const col = ph2 && Math.abs(i - ph2.idx[is.phase]) <= 3 ? '#FF3B30' : '#FF8A1F';
+          ctx.strokeStyle = col; ctx.lineWidth = 5 * dpr; ctx.lineCap = 'round'; ctx.shadowColor = col; ctx.shadowBlur = 10 * dpr;
+          (is.hl || []).forEach(([a, b]) => { if (!lm[a] || !lm[b] || lm[a][2] < 0.3 || lm[b][2] < 0.3) return; ctx.beginPath(); ctx.moveTo(lm[a][0] * W, lm[a][1] * H); ctx.lineTo(lm[b][0] * W, lm[b][1] * H); ctx.stroke(); });
+          ctx.shadowBlur = 0;
+        });
+      }
       if (this.showPosture && this._post) SL.posture.draw(ctx, this._post, fi, W, H, dpr);
     }
 
