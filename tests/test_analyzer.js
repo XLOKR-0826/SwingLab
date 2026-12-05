@@ -86,5 +86,20 @@ ok(A.missMessage('slice', 'left').includes('좌측'), '왼손잡이 방향 반�
   ok(ph2 && Math.abs(ph2.t.impact - (10 + 1 + 4.8)) < 0.25, `슬로모션 임팩트 시간(절대) ${ph2 && ph2.t.impact}`);
 }
 
+// 곡선 맞춤: 떨림 + 튀는 점이 섞여도 원래 곡선을 되찾는지
+{
+  const C = [[0.5, 0.7], [-0.2, 0.4], [0.2, 0.1], [0.15, 0.3]];
+  let seed = 3; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647 - 0.5);
+  const pts = [];
+  for (let j = 0; j <= 40; j++) { const s = j / 40, p = A.bezierAt(C, s); pts.push([s, p[0] + rnd() * 0.02, p[1] + rnd() * 0.02]); }
+  [5, 12, 30].forEach(j => { pts[j][1] = 0.9; pts[j][2] = 0.9; });       // 엉뚱한 검출 3개
+  const c = A.fitBezier(pts, C[0], C[3]);
+  const err = Math.max(...[0.25, 0.5, 0.75].map(s => { const a = A.bezierAt(C, s), b = A.bezierAt(c, s); return Math.hypot(a[0] - b[0], a[1] - b[1]); }));
+  ok(err < 0.03, `튀는 점 섞인 곡선 맞춤 오차 ${err.toFixed(3)}`);
+  const rec = { frames: s.frames, fps: 30, ar: s.ar, phases: ph };
+  const tr = A.fitTrace(rec, 'hands');
+  ok(tr && tr.length === 3 && tr[0].a === ph.idx.address && tr[1].b === ph.idx.impact, '손 궤적: 백스윙·다운스윙·팔로스루 곡선 3개');
+}
+
 console.log(fail ? `\n${fail}개 실패` : '\n모두 통과');
 process.exit(fail ? 1 : 0);
