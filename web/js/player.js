@@ -50,7 +50,11 @@
       SL.drawToolbar(this.layer, SL.$('.draw-tools', this.el));
       this.range = SL.$('input[type=range]', this.el); this.tEl = SL.$('.t', this.el);
       this.bind(); this.bindPhaseSwipe(); if (rec.phases) this.showPhase(0);
-      this.ready = SL.loadVideo(this.v, url).then(() => { this.v.playbackRate = this.speed; this.fit(); });
+      this.ready = SL.loadVideo(this.v, url).then(() => {
+        this.v.playbackRate = this.speed; this.fit();
+        // 긴 영상은 스윙 시작 1초 전부터 보여줌
+        const r = this.rec; if (r.t0 > 0.5) this.v.currentTime = Math.max(r.t0, r.phases ? r.phases.t.address - 1 : r.t0);
+      });
       this.ro = new ResizeObserver(() => this.fit()); this.ro.observe(SL.$('.sp-stagewrap', this.el));
       const loop = () => { this.paint(); this.raf = requestAnimationFrame(loop); }; loop();
     }
@@ -69,7 +73,7 @@
         if (a === 'skel') { this.showSkel = !this.showSkel; b.classList.toggle('on', this.showSkel); }
         if (a === 'guide') this.toggleGuides(b);
         if (a === 'posture') {
-          if (!this._post) this._post = SL.posture.build(this.rec.frames, this.rec.phases ? this.rec.phases.idx.address : null);
+          if (!this._post) this._post = SL.posture.build(this.rec.frames, this.rec.phases ? this.rec.phases.idx.address : null, this.rec.slow || 1);
           this.showPosture = !this.showPosture; b.classList.toggle('on', this.showPosture);
           if (this.showPosture && !this._postTip) { this._postTip = 1; SL.toast('점선 = 어드레스 때 위치 · 실선 = 지금 위치'); }
         }
@@ -142,7 +146,7 @@
       c.addEventListener('pointerup', end); c.addEventListener('pointercancel', () => { x0 = null; c.style.transform = ''; });
       c.addEventListener('dblclick', e => e.preventDefault());
     }
-    get idx() { const f = this.rec.frames; if (!f) return 0; return SL.clamp(Math.round(this.v.currentTime * (this.rec.fps || 30)), 0, f.length - 1); }
+    get idx() { const f = this.rec.frames; if (!f) return 0; return SL.clamp(Math.round(SL.fi(this.rec, this.v.currentTime)), 0, f.length - 1); }
 
     paint() {
       const v = this.v, d = v.duration || 0;
@@ -162,7 +166,7 @@
         if (!v.paused || document.activeElement === this.range) this.showPhase(ci);   // 재생·탐색 중엔 지금 구간을 따라감
       }
       if (this.showGuide && this.rec.guides) SL.guides.draw(ctx, this.rec.guides, W, H, dpr, !this.layer.tool);
-      const path = this.path(this.source), fi = SL.clamp(v.currentTime * (this.rec.fps || 30), 0, fr.length - 1);
+      const path = this.path(this.source), fi = SL.clamp(SL.fi(this.rec, v.currentTime), 0, fr.length - 1);
       const at = (x) => { // 프레임 사이 위치까지 보간 → 슬로모에서도 끊기지 않게
         const i0 = Math.floor(x), i1 = Math.min(fr.length - 1, i0 + 1), f = x - i0, p0 = path[i0], p1 = path[i1];
         if (p0 && p1) return [p0[0] + (p1[0] - p0[0]) * f, p0[1] + (p1[1] - p0[1]) * f];
@@ -180,10 +184,15 @@
           let run = [];
           const flush = () => {
             if (run.length > 1) {
-              const P = run.map(p => [p[0] * W, p[1] * H]);
+              // 너무 가까운 점은 건너뛰고(떨림 제거) Catmull-Rom 스플라인으로 잇기
+              const P = []; const minD = 2.5 * dpr;
+              run.forEach((p, k) => { const q = [p[0] * W, p[1] * H], l = P[P.length - 1]; if (!l || k === run.length - 1 || Math.hypot(q[0] - l[0], q[1] - l[1]) >= minD) P.push(q); });
               ctx.beginPath(); ctx.moveTo(P[0][0], P[0][1]);
-              for (let k = 1; k < P.length - 1; k++) { const m = [(P[k][0] + P[k + 1][0]) / 2, (P[k][1] + P[k + 1][1]) / 2]; ctx.quadraticCurveTo(P[k][0], P[k][1], m[0], m[1]); }
-              const L = P[P.length - 1]; ctx.lineTo(L[0], L[1]); ctx.stroke();
+              for (let k = 0; k < P.length - 1; k++) {
+                const p0 = P[Math.max(0, k - 1)], p1 = P[k], p2 = P[k + 1], p3 = P[Math.min(P.length - 1, k + 2)];
+                ctx.bezierCurveTo(p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6, p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6, p2[0], p2[1]);
+              }
+              ctx.stroke();
             }
             run = [];
           };
@@ -229,7 +238,18 @@
         if (i > 0 && j < raw.length && j - i <= 4) for (let k = i; k < j; k++) { const r = (k - i + 1) / (j - i + 1); raw[k] = [raw[i - 1][0] + (raw[j][0] - raw[i - 1][0]) * r, raw[i - 1][1] + (raw[j][1] - raw[i - 1][1]) * r]; }
         i = j;
       }
-      const sigma = src === 'club' ? 1.8 : 1.2, R = Math.ceil(sigma * 2.5);
+      // 한두 프레임만 튀는 오검출은 중앙값으로 제거 (촘촘한 영상일수록 창을 넓게)
+      const mr = (this.rec.slow || 1) > 1 ? 2 : 1, med = raw.map(p => p && p.slice());
+      for (let i = 0; i < raw.length; i++) {
+        if (!raw[i]) continue;
+        const win = []; for (let k = -mr; k <= mr; k++) if (raw[i + k]) win.push(raw[i + k]);
+        if (win.length < 3) continue;
+        for (const c of [0, 1]) { const v = win.map(q => q[c]).sort((a, b) => a - b); med[i][c] = v[v.length >> 1]; }
+      }
+      raw.splice(0, raw.length, ...med);
+      // 슬로모션은 프레임이 촘촘해 프레임당 떨림 비중이 커지므로 보정 폭을 배율에 맞춰 넓힘
+      const dens = Math.sqrt(SL.clamp(this.rec.slow || 1, 1, 8));
+      const sigma = (src === 'club' ? 1.8 : 1.3) * dens, R = Math.ceil(sigma * 2.5);
       const out = raw.map((p, i) => {
         if (!p) return null;
         let sx = 0, sy = 0, sw = 0;

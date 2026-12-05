@@ -69,5 +69,22 @@ ok(c.score > c2.score && c.score >= 80, '일관된 세션 점수가 더 높음')
 
 ok(A.detectPhases(s.frames.map(f => ({ ...f, lm: null })), 30, s.ar) === null, '관절 없으면 null');
 ok(A.missMessage('slice', 'left').includes('좌측'), '왼손잡이 방향 반전');
+// 슬로모션(×4) + 앞뒤로 긴 정지 + 관절 떨림: 스윙 구간 찾기와 구간 검출
+{
+  const base = makeSwing({ back: 3.6, down: 1.2, fps: 30 });
+  let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647 - 0.5);
+  const still = base.frames[0], pad = [];
+  for (let i = 0; i < 300; i++) pad.push({ ...still, lm: still.lm.map(p => p.slice()) });
+  const all = pad.concat(base.frames).concat(pad.map(f => ({ ...f, lm: base.frames[base.frames.length - 1].lm.map(p => p.slice()) })));
+  all.forEach((f, i) => { f.t = i / 30; f.lm = f.lm.map(p => [p[0] + rnd() * 0.004, p[1] + rnd() * 0.004, p[2]]); });
+  if (all[700]) all[700].lm[15] = [0.2, 0.9, 0.2];               // 한 프레임 튐
+  const w = A.findSwingWindow(all.filter((_, i) => i % 5 === 0), base.ar);
+  ok(w && w.t0 - 1.2 <= 11.1 && w.t0 > 9 && w.t1 + 1.5 >= 16.2 && w.t1 < 17, `긴 영상에서 스윙 구간 찾음 ${w && w.t0}~${w && w.t1}`);
+  const sub = all.filter(f => f.t >= w.t0 - 1.2 && f.t < w.t1 + 1.5);
+  const ph2 = A.detectPhases(sub, 30, base.ar);
+  ok(ph2 && Math.abs(ph2.t.top - (10 + 1 + 3.6)) < 0.25, `슬로모션 탑 시간(절대) ${ph2 && ph2.t.top}`);
+  ok(ph2 && Math.abs(ph2.t.impact - (10 + 1 + 4.8)) < 0.25, `슬로모션 임팩트 시간(절대) ${ph2 && ph2.t.impact}`);
+}
+
 console.log(fail ? `\n${fail}개 실패` : '\n모두 통과');
 process.exit(fail ? 1 : 0);

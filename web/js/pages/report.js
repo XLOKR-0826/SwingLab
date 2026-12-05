@@ -126,7 +126,7 @@
       this.issue = issue; await this.ready;
       const fr = this.rec.frames, fps = this.rec.fps || 30;
       const [a, b] = issue.win || [0, fr.length - 1];
-      this.seg = [Math.max(0, a / fps - 0.35), Math.min(this.v.duration - 0.05, b / fps + 0.35)];
+      this.seg = [Math.max(0, SL.ft(this.rec, a) - 0.35 * (this.rec.slow || 1)), Math.min(this.v.duration - 0.05, SL.ft(this.rec, b) + 0.35 * (this.rec.slow || 1))];
       this.tag(); this.v.playbackRate = this.speed;
       this.v.currentTime = this.seg[0]; this.v.play().catch(() => {});
     }
@@ -135,7 +135,7 @@
       const ctx = this.ctx, W = this.cv.width, H = this.cv.height, dpr = window.devicePixelRatio || 1;
       ctx.clearRect(0, 0, W, H);
       const fr = this.rec.frames, i = this.issue; if (!fr || !i) return;
-      const fi = SL.clamp(Math.round(this.v.currentTime * (this.rec.fps || 30)), 0, fr.length - 1), lm = fr[fi] && fr[fi].lm;
+      const fi = SL.clamp(Math.round(SL.fi(this.rec, this.v.currentTime)), 0, fr.length - 1), lm = fr[fi] && fr[fi].lm;
       if (!lm) return;
       const [a, b] = i.win || [0, 0], peak = this.rec.phases ? this.rec.phases.idx[i.phase] : a;
       const inWin = fi >= a && fi <= b, col = Math.abs(fi - peak) <= 3 ? RED : ORANGE;

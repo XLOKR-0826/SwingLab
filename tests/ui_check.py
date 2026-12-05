@@ -12,6 +12,7 @@ async def main():
         errs = []
         pg.on('pageerror', lambda e: errs.append(str(e)))
         pg.on('console', lambda m: m.type == 'error' and errs.append(m.text))
+        pg.on('response', lambda r: r.status == 404 and print('404', r.url))
         await pg.goto('http://localhost:8765/index.html#/home'); await pg.wait_for_timeout(800)
         await pg.screenshot(path=f'{OUT}/0_home_empty.png')
         await pg.evaluate('''async ([rec, bytes]) => {

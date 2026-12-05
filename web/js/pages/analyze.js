@@ -19,13 +19,13 @@
     const url = URL.createObjectURL(rec.blob);
     try {
       await SL.loadVideo(v, url);
-      if (v.duration > 15) SL.toast('앞 15초까지만 분석해요. 스윙 구간만 잘라서 올리면 더 정확해요', 3500);
       ov.set(0.02, 'AI 자세 인식 모델 불러오는 중…');
       await SL.pose.get('full');
-      await SL.analyzer.analyzeRecord(rec, v, p => ov.set(0.05 + p * 0.9, `프레임 분석 ${Math.round(p * 100)}%`));
+      await SL.analyzer.analyzeRecord(rec, v, (p, msg) => ov.set(0.05 + p * 0.9, `${msg || '프레임 분석'} ${Math.round(p * 100)}%`));
       ov.set(0.97, '진단 정리 중…');
       const tt = rec.phases ? rec.phases.t.top : v.duration / 2;
       await SL.seek(v, tt); rec.thumb = SL.thumbOf(v) || rec.thumb;
+      if (rec.slowAuto) SL.toast(`슬로모션 영상으로 보고 템포를 ×${rec.slow} 보정했어요`, 3500);
       if (!rec.phases) SL.toast('스윙 구간을 찾지 못했어요 — 전신이 보이게 다시 촬영해 보세요', 3500);
     } catch (e) {
       console.error(e);

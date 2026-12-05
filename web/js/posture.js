@@ -6,7 +6,7 @@
   P.TORSO_CM = 48;            // 어깨 중심~골반 중심 평균 길이(성인) — 화면 거리를 cm로 바꿀 때 기준
 
   // 관절별 좌표를 프레임 축으로 다듬기 (짧은 공백 보간 + 가우시안)
-  P.build = (frames, addrIdx) => {
+  P.build = (frames, addrIdx, slow = 1) => {
     const S = {};
     KEYS.forEach(k => {
       const raw = frames.map(f => f.lm && f.lm[k] && f.lm[k][2] > 0.2 ? [f.lm[k][0], f.lm[k][1]] : null);
@@ -16,7 +16,7 @@
         if (i > 0 && j < raw.length && j - i <= 4) for (let q = i; q < j; q++) { const r = (q - i + 1) / (j - i + 1); raw[q] = [raw[i - 1][0] + (raw[j][0] - raw[i - 1][0]) * r, raw[i - 1][1] + (raw[j][1] - raw[i - 1][1]) * r]; }
         i = j;
       }
-      const sg = 1.2, R = 3;
+      const sg = 1.2 * Math.sqrt(Math.max(1, Math.min(8, slow))), R = Math.ceil(sg * 2.5);
       S[k] = raw.map((p, i) => {
         if (!p) return null;
         let sx = 0, sy = 0, sw = 0;

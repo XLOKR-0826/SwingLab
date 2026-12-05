@@ -123,7 +123,7 @@ window.SL = window.SL || {};
   };
 
   // 새 버전 감지: 서버의 version.json이 지금 실행 중인 버전과 다르면 한 번 새로고침
-  SL.VERSION = '0.7.4';
+  SL.VERSION = '0.8.0';
   SL.checkUpdate = async () => {
     try {
       const r = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' });
@@ -195,6 +195,10 @@ window.SL = window.SL || {};
     onMount && onMount(bg.querySelector('.sheet'), close);
     return close;
   };
+
+  // 분석 프레임 번호 ↔ 영상 시간 (긴 영상은 스윙 구간부터 분석해서 t0만큼 밀려 있음)
+  SL.fi = (rec, time) => (time - ((rec && rec.t0) || 0)) * ((rec && rec.fps) || 30);
+  SL.ft = (rec, i) => ((rec && rec.t0) || 0) + i / ((rec && rec.fps) || 30);
 
   SL.CLUBS = ['드라이버', '우드', '유틸', '아이언', '웨지'];
   SL.PHASES = [

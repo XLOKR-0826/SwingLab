@@ -19,36 +19,84 @@
   A.handsOf = handsOf; A.torsoOf = torsoOf; A.P = P;
 
   // ---------------- 1. 프레임 추출 ----------------
-  A.extract = async (video, { fps = 30, maxSec = 15, onProgress = () => {} } = {}) => {
-    const lm = await SL.pose.get('full');
-    const vw = video.videoWidth, vh = video.videoHeight, ar = vw / vh;
-    const dur = Math.min(video.duration, maxSec);
-    const n = Math.max(2, Math.floor(dur * fps));
+  // 프레임 한 장: 회색조(클럽 추정용) + 관절
+  const grabber = (video, ar) => {
     const W = 160, H = Math.round(160 / ar);
     const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
     const ctx = cv.getContext('2d', { willReadFrequently: true });
-    let prev = null; const frames = [];
-    for (let i = 0; i < n; i++) {
-      const t = i / fps;
-      await SL.seek(video, Math.min(t + 0.001, video.duration - 0.01));
+    return { W, H, gray() {
       ctx.drawImage(video, 0, 0, W, H);
-      const d = ctx.getImageData(0, 0, W, H).data;
-      const g = new Uint8Array(W * H);
+      const d = ctx.getImageData(0, 0, W, H).data, g = new Uint8Array(W * H);
       for (let p = 0, q = 0; p < g.length; p++, q += 4) g[p] = (d[q] * 77 + d[q + 1] * 150 + d[q + 2] * 29) >> 8;
+      return g;
+    } };
+  };
+
+  // 긴 영상(슬로모션 등)에서 실제 스윙이 있는 구간 찾기: 손이 가장 크게 오르내린 움직임 덩어리
+  A.findSwingWindow = (frames, ar) => {
+    const T = median(frames.map(f => torsoOf(f.lm, ar))) || 0.2;
+    const raw = frames.map(f => (f.lm ? handsOf(f.lm, ar) : null));
+    // 한 장만 튀는 오검출은 앞뒤와 비교해 걸러냄
+    const md = (a, b, c) => Math.max(Math.min(a, b), Math.min(Math.max(a, b), c));
+    const pts = raw.map((p, i) => { const a = raw[i - 1], c = raw[i + 1]; return p && a && c ? [md(a[0], p[0], c[0]), md(a[1], p[1], c[1])] : p; });
+    const mv = pts.map((p, i) => { const q = pts[i - 1]; return p && q ? dist(p, q) / T : 0; });
+    const peak = Math.max(...mv);
+    if (!(peak > 0)) return null;
+    const on = mv.map(v => v > Math.max(0.05, peak * 0.12));
+    // 움직임이 있는 프레임을 1초 이내 공백은 이어서 덩어리로
+    const gap = Math.max(2, Math.round(1 / Math.max(1e-3, (frames[1] ? frames[1].t - frames[0].t : 0.2))));
+    const runs = []; let cur = null, last = -1e9;
+    on.forEach((v, i) => { if (!v) return; if (cur && i - last <= gap) cur[1] = i; else { cur = [i, i]; runs.push(cur); } last = i; });
+    if (!runs.length) return null;
+    const travel = ([a, b]) => { const ys = pts.slice(Math.max(0, a - 1), b + 2).filter(Boolean).map(p => p[1]); return ys.length ? Math.max(...ys) - Math.min(...ys) : 0; };
+    const best = runs.reduce((x, y) => (travel(y) > travel(x) ? y : x));
+    // 느린 테이크어웨이는 움직임 기준에 안 걸리므로, 손이 어드레스 높이로 내려올 때까지 앞으로 넓힘
+    const ys = pts.slice(best[0], best[1] + 1).filter(Boolean).map(p => p[1]);
+    const low = Math.max(...ys), tr = low - Math.min(...ys);
+    while (best[0] > 0 && pts[best[0] - 1] && pts[best[0] - 1][1] < low - 0.08 * tr) best[0]--;
+    return { t0: frames[Math.max(0, best[0] - 1)].t, t1: frames[Math.min(frames.length - 1, best[1] + 1)].t };
+  };
+
+  A.extract = async (video, { fps = 30, onProgress = () => {} } = {}) => {
+    const lm = await SL.pose.get('full');
+    const vw = video.videoWidth, vh = video.videoHeight, ar = vw / vh, dur = video.duration;
+    const gr = grabber(video, ar);
+    // ① 6초보다 길면 초당 6장으로 훑어서 스윙 구간을 먼저 찾음
+    let t0 = 0, t1 = dur, scanned = false;
+    if (dur > 6) {
+      const sf = 6, n = Math.floor(dur * sf), scan = [];
+      for (let i = 0; i < n; i++) {
+        const t = i / sf;
+        await SL.seek(video, Math.min(t + 0.001, dur - 0.01));
+        let pose = null; try { pose = SL.pose.detect(lm, video); } catch (e) {}
+        scan.push({ t, lm: pose });
+        onProgress(0.25 * (i + 1) / n, '스윙 구간 찾는 중');
+      }
+      const w = A.findSwingWindow(scan, ar);
+      if (w) { t0 = Math.max(0, w.t0 - 1.2); t1 = Math.min(dur, w.t1 + 1.5); scanned = true; }
+      if (t1 - t0 > 24) t1 = t0 + 24;                       // 너무 길면 앞쪽 24초까지만
+    }
+    // ② 스윙 구간만 촘촘하게 (슬로모션이면 실제 시간 기준으로 훨씬 촘촘해짐)
+    const n = Math.max(2, Math.floor((t1 - t0) * fps)), frames = [], base = scanned ? 0.25 : 0;
+    let prev = null;
+    for (let i = 0; i < n; i++) {
+      const t = t0 + i / fps;
+      await SL.seek(video, Math.min(t + 0.001, dur - 0.01));
+      const g = gr.gray();
       let pose = null;
       try { pose = SL.pose.detect(lm, video); } catch (e) { console.warn(e); }
       let club = null;
       if (prev && pose) {
-        const mask = new Uint8Array(W * H);
+        const mask = new Uint8Array(gr.W * gr.H);
         for (let p = 0; p < g.length; p++) mask[p] = Math.abs(g[p] - prev[p]) > 28 ? 1 : 0;
-        club = A.estimateClub(pose, mask, W, H, ar);
+        club = A.estimateClub(pose, mask, gr.W, gr.H, ar);
       }
       prev = g;
       frames.push({ t: +t.toFixed(3), lm: pose, club });
-      onProgress((i + 1) / n);
+      onProgress(base + (1 - base) * (i + 1) / n, '프레임 분석');
     }
     A.cleanClub(frames, ar);
-    return { frames, fps, ar, width: vw, height: vh };
+    return { frames, fps, ar, width: vw, height: vh, t0: +t0.toFixed(3) };
   };
 
   // 움직임(프레임 차분) 중 손에서 '클럽 길이' 범위 안의 가장 먼 점 = 클럽헤드 추정 (베타)
@@ -105,8 +153,11 @@
       if (a < 0) H[i] = H[b]; else if (b >= H.length) H[i] = H[a];
       else { const r = (i - a) / (b - a); H[i] = [H[a][0] + (H[b][0] - H[a][0]) * r, H[a][1] + (H[b][1] - H[a][1]) * r, 0]; }
     }
-    const S = H.map((_, i) => { // 3프레임 이동평균
-      const w = [H[i - 1], H[i], H[i + 1]].filter(Boolean);
+    // 한 프레임만 튀는 값(관절 오검출)은 중앙값으로 먼저 걸러냄
+    const md = (a, b, c) => Math.max(Math.min(a, b), Math.min(Math.max(a, b), c));
+    const M = H.map((p, i) => { const a = H[i - 1] || p, c = H[i + 1] || p; return [md(a[0], p[0], c[0]), md(a[1], p[1], c[1])]; });
+    const S = M.map((_, i) => { // 3프레임 이동평균
+      const w = [M[i - 1], M[i], M[i + 1]].filter(Boolean);
       return [w.reduce((s, p) => s + p[0], 0) / w.length, w.reduce((s, p) => s + p[1], 0) / w.length];
     });
     const T = median(frames.map(f => torsoOf(f.lm, ar))) || 0.2;
@@ -117,17 +168,25 @@
   A.detectPhases = (frames, fps, ar) => {
     const s = A.series(frames, ar); if (!s) return null;
     const { H, sp } = s, n = H.length, y = H.map(p => p[1]);
-    const thr = 0.02 * (30 / fps);
     const spS = sp.map((_, i) => (sp[Math.max(0, i - 1)] + sp[i] + sp[Math.min(n - 1, i + 1)]) / 3);
     let peak = 0; for (let i = 1; i < n; i++) if (spS[i] > spS[peak]) peak = i;
-    const w = Math.max(2, Math.round(0.1 * fps));
-    let impact = Math.max(1, peak - w);
-    for (let i = Math.max(1, peak - w); i <= Math.min(n - 1, peak + w); i++) if (y[i] > y[impact]) impact = i;
-    let top = 0; for (let i = 1; i < impact; i++) if (y[i] < y[top]) top = i;
+    // '멈춤' 기준: 프레임당 이동이 최고 속도의 6% 미만 (슬로모션은 프레임당 움직임이 작아서 고정값이면 안 됨)
+    const thr = Math.min(0.02 * (30 / fps), 0.06 * spS[peak]);
+    const slowK = Math.max(1, (0.02 * (30 / fps)) / Math.max(thr, 1e-6));   // 슬로모션 배율 추정
+    // 탑: 가장 빠른 순간 이전에서 손이 가장 높은 곳
+    let top = 0; for (let i = 1; i <= peak; i++) if (y[i] < y[top]) top = i;
+    // 임팩트: 탑 이후 손이 가장 낮아지는 곳 (다시 올라가기 시작하면 멈춤)
+    let impact = top + 1, yMax = -1;
+    for (let i = top + 1; i < n; i++) {
+      if (y[i] > yMax) { yMax = y[i]; impact = i; }
+      if (i > peak && y[i] < yMax - 0.3 * (yMax - y[top])) break;
+    }
     if (top >= impact - 1) return null;
-    let start = top;
+    // 어드레스: 탑에서 거꾸로 가며, 손이 어드레스 높이 근처에서 멈춰 있던 마지막 지점
+    let base = y[top]; for (let i = 0; i < top; i++) base = Math.max(base, y[i]);
     const still = (i) => i >= 2 && spS[i] < thr && spS[i - 1] < thr && spS[i - 2] < thr;
-    while (start > 0 && !still(start)) start--;
+    let start = top;
+    while (start > 0 && !(still(start) && y[start] >= y[top] + 0.8 * (base - y[top]))) start--;
     const address = start;
     const travel = y[address] - y[top];
     if (travel < 0.4 * s.T) return null; // 백스윙으로 보기 어려움
@@ -135,10 +194,10 @@
     const takeaway = first(address + 1, top, i => y[i] <= y[address] - 0.2 * travel, Math.round((address + top) / 2));
     const backswing = first(takeaway, top, i => y[i] <= y[address] - 0.65 * travel, Math.round((takeaway + top) / 2));
     const downswing = first(top + 1, impact, i => y[i] >= y[top] + 0.5 * (y[impact] - y[top]), Math.round((top + impact) / 2));
-    const follow = first(impact + 1, n - 1, i => y[i] <= y[impact] - 0.6 * (y[impact] - y[top]), Math.min(n - 1, impact + Math.round(0.25 * fps)));
+    const follow = first(impact + 1, n - 1, i => y[i] <= y[impact] - 0.6 * (y[impact] - y[top]), Math.min(n - 1, impact + Math.round(0.25 * fps * slowK)));
     let finish = first(follow + 2, n - 1, i => i + 2 < n && spS[i] < thr * 1.5 && spS[i + 1] < thr * 1.5 && spS[i + 2] < thr * 1.5, n - 1);
     const idx = { address, takeaway, backswing, top, downswing, impact, follow, finish };
-    const t = {}; for (const k in idx) t[k] = +(idx[k] / fps).toFixed(3);
+    const t = {}; for (const k in idx) t[k] = +((frames[idx[k]] && frames[idx[k]].t != null ? frames[idx[k]].t : idx[k] / fps)).toFixed(3);
     return { idx, t, finishStable: finish < n - 1 };
   };
 
@@ -419,8 +478,13 @@
   A.analyzeRecord = async (rec, video, onProgress) => {
     const fps = SL.settings.analysisFps || 30;
     const r = await A.extract(video, { fps, onProgress });
-    Object.assign(rec, { frames: r.frames, fps: r.fps, ar: r.ar, width: r.width, height: r.height });
+    Object.assign(rec, { frames: r.frames, fps: r.fps, ar: r.ar, width: r.width, height: r.height, t0: r.t0 || 0 });
     rec.phases = A.detectPhases(rec.frames, rec.fps, rec.ar);
+    // '일반 속도'로 올렸는데 백스윙이 2.2초 넘게 걸리면 슬로모션 영상으로 보고 자동 보정
+    if ((rec.slow || 1) === 1 && rec.phases) {
+      const back = (rec.phases.idx.top - rec.phases.idx.address) / rec.fps;
+      if (back > 2.2) { rec.slow = back > 4.5 ? 8 : 4; rec.slowAuto = true; }
+    }
     rec.tempo = A.tempo(rec.phases, rec.fps, rec.slow || 1);
     rec.diagnosis = A.diagnose(rec); rec.diagVer = 2;
     delete rec.guides;   // 다시 분석하면 보조선도 새로 계산
