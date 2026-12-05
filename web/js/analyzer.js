@@ -19,19 +19,6 @@
   A.handsOf = handsOf; A.torsoOf = torsoOf; A.P = P;
 
   // ---------------- 1. 프레임 추출 ----------------
-  // 프레임 한 장: 회색조(클럽 추정용) + 관절
-  const grabber = (video, ar) => {
-    const W = 192, H = Math.round(192 / ar);
-    const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
-    const ctx = cv.getContext('2d', { willReadFrequently: true });
-    return { W, H, gray() {
-      ctx.drawImage(video, 0, 0, W, H);
-      const d = ctx.getImageData(0, 0, W, H).data, g = new Uint8Array(W * H);
-      for (let p = 0, q = 0; p < g.length; p++, q += 4) g[p] = (d[q] * 77 + d[q + 1] * 150 + d[q + 2] * 29) >> 8;
-      return g;
-    } };
-  };
-
   // 긴 영상(슬로모션 등)에서 실제 스윙이 있는 구간 찾기: 손이 가장 크게 오르내린 움직임 덩어리
   A.findSwingWindow = (frames, ar) => {
     const T = median(frames.map(f => torsoOf(f.lm, ar))) || 0.2;
@@ -60,7 +47,6 @@
   A.extract = async (video, { fps = 30, onProgress = () => {} } = {}) => {
     const lm = await SL.pose.get('full');
     const vw = video.videoWidth, vh = video.videoHeight, ar = vw / vh, dur = video.duration;
-    const gr = grabber(video, ar);
     // ① 6초보다 길면 초당 6장으로 훑어서 스윙 구간을 먼저 찾음
     let t0 = 0, t1 = dur, scanned = false;
     if (dur > 6) {
@@ -77,122 +63,66 @@
       if (t1 - t0 > 24) t1 = t0 + 24;                       // 너무 길면 앞쪽 24초까지만
     }
     // ② 스윙 구간만 촘촘하게 (슬로모션이면 실제 시간 기준으로 훨씬 촘촘해짐)
-    const n = Math.max(2, Math.floor((t1 - t0) * fps)), frames = [], grays = [], base = scanned ? 0.25 : 0;
+    const n = Math.max(2, Math.floor((t1 - t0) * fps)), frames = [], base = scanned ? 0.25 : 0;
     for (let i = 0; i < n; i++) {
       const t = t0 + i / fps;
       await SL.seek(video, Math.min(t + 0.001, dur - 0.01));
-      grays.push(i < 900 ? gr.gray() : null);
       let pose = null;
       try { pose = SL.pose.detect(lm, video); } catch (e) { console.warn(e); }
       frames.push({ t: +t.toFixed(3), lm: pose, club: null });
       onProgress(base + (1 - base) * (i + 1) / n, '프레임 분석');
     }
-    return { frames, fps, ar, width: vw, height: vh, t0: +t0.toFixed(3), grays, gw: gr.W, gh: gr.H };
+    return { frames, fps, ar, width: vw, height: vh, t0: +t0.toFixed(3) };
   };
 
-  // 클럽헤드 찾기: 앞뒤 k프레임과 모두 달라진 픽셀(지금 프레임에만 있는 움직임) 중
-  // 손에서 뻗어 나간 '선'이 가장 뚜렷한 방향을 샤프트로 보고 그 끝을 헤드로 잡음
-  A.findClubs = (frames, grays, W, H, ar, k = 1) => {
-    const T = median(frames.map(f => torsoOf(f.lm, ar))) || 0.2;
-    const m = new Uint8Array(W * H);
-    frames.forEach((f, i) => {
-      f.club = null;
-      const a = grays[i - k], b = grays[i], c = grays[i + k];
-      if (!a || !b || !c || !f.lm) return;
-      for (let p = 0; p < m.length; p++) m[p] = Math.abs(b[p] - a[p]) > 25 && Math.abs(b[p] - c[p]) > 25 ? 1 : 0;
-      const h = handsOf(f.lm, ar), maxS = Math.round(3.2 * T * H);
-      const hit = (x, y) => {
-        for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
-          const xx = x + dx, yy = y + dy; if (xx >= 0 && yy >= 0 && xx < W && yy < H && m[yy * W + xx]) return true;
-        }
-        return false;
-      };
-      let best = null;
-      for (let deg = 0; deg < 360; deg += 3) {
-        const th = deg * Math.PI / 180, cx = Math.cos(th), cy = Math.sin(th);
-        let cnt = 0, far = 0, miss = 0;
-        for (let st = 6; st < maxS; st++) {
-          const r = st / H, x = Math.floor((h[0] + r * cx) / ar * W), y = Math.floor((h[1] + r * cy) * H);
-          if (x < 0 || y < 0 || x >= W || y >= H) break;
-          if (hit(x, y)) { cnt++; far = r; miss = 0; } else if (++miss > 6 && far) break;
-        }
-        if (far > 0.8 * T && (!best || cnt > best[0])) best = [cnt, th, far];
+  // ---------------- 클럽헤드 위치 (SwingTrace 방식) ----------------
+  // 모델이 찾은 상자 → 헤드 좌표: 헤드 상자가 있으면 그 중심, 없으면 손을 품은 샤프트 상자에서 손과 가장 먼 모서리
+  A.clubPoint = (boxes, lm, ar) => {
+    const T = torsoOf(lm, ar) || 0.2;
+    let h = handsOf(lm, ar);
+    const best = (k, ok = () => true) => boxes.filter(b => b[0] === k && b[1] >= 0.3 && ok(b)).sort((a, b) => b[1] - a[1])[0];
+    const hb = best(2); if (hb) h = [(hb[2] + hb[4]) / 2 * ar, (hb[3] + hb[5]) / 2];
+    if (!h) return null;
+    const head = best(1, b => dist([(b[2] + b[4]) / 2 * ar, (b[3] + b[5]) / 2], h) < 3.2 * T);
+    if (head) return { p: [(head[2] + head[4]) / 2, (head[3] + head[5]) / 2], src: 'head' };
+    const m = 0.06;   // 손 주변 여유
+    const sh = best(0, b => b[2] * ar - m <= h[0] && h[0] <= b[4] * ar + m && b[3] - m <= h[1] && h[1] <= b[5] + m);
+    if (!sh) return null;
+    const cs = [[sh[2], sh[3]], [sh[4], sh[3]], [sh[2], sh[5]], [sh[4], sh[5]]];
+    const c = cs.reduce((a, b) => (dist([b[0] * ar, b[1]], h) > dist([a[0] * ar, a[1]], h) ? b : a));
+    return dist([c[0] * ar, c[1]], h) > 0.8 * T ? { p: c, src: 'shaft' } : null;
+  };
+
+  // 스윙 구간 프레임만 골라 모델을 돌림 (폰에서 1장 약 1초라 최대 60장 정도로 간격을 둠)
+  A.findClubs = async (rec, video, onProgress = () => {}) => {
+    const fr = rec.frames, ph = rec.phases; if (!fr || !ph) return 0;
+    const a = Math.max(0, ph.idx.address - 3), b = Math.min(fr.length - 1, ph.idx.finish);
+    const step = Math.max(1, Math.ceil((b - a + 1) / 60));
+    await SL.clubnet.load(p => onProgress(0.15 * p, '클럽 인식 모델 받는 중 (처음 한 번, 20MB)'));
+    fr.forEach(f => { f.club = null; delete f.clubSrc; });
+    const idx = []; for (let i = a; i <= b; i += step) idx.push(i); if (idx[idx.length - 1] !== b) idx.push(b);
+    for (let j = 0; j < idx.length; j++) {
+      const f = fr[idx[j]];
+      await SL.seek(video, Math.min(f.t + 0.001, video.duration - 0.01));
+      if (f.lm) {
+        let boxes = [];
+        try { boxes = await SL.clubnet.detect(video, video.videoWidth, video.videoHeight); } catch (e) { console.warn(e); }
+        const c = A.clubPoint(boxes, f.lm, rec.ar);
+        if (c) { f.club = [+c.p[0].toFixed(4), +c.p[1].toFixed(4)]; f.clubSrc = c.src; }
       }
-      if (!best || best[0] < 8) return;
-      const x = (h[0] + best[2] * Math.cos(best[1])) / ar, y = h[1] + best[2] * Math.sin(best[1]);
-      // 화면 가장자리(헤드가 화면 밖)·몸통 위(정지한 몸의 오검출)는 버림
-      if (x < 0.04 || x > 0.96 || y < 0.03 || y > 0.97) return;
-      const sh = mid(P(f.lm, 11, ar), P(f.lm, 12, ar)), hp = mid(P(f.lm, 23, ar), P(f.lm, 24, ar)), q = [x * ar, y];
-      const ab = [hp[0] - sh[0], hp[1] - sh[1]], tt = SL.clamp(((q[0] - sh[0]) * ab[0] + (q[1] - sh[1]) * ab[1]) / (ab[0] ** 2 + ab[1] ** 2), 0, 1);
-      if (dist(q, [sh[0] + ab[0] * tt, sh[1] + ab[1] * tt]) < 0.38 * T) return;
-      f.club = [+x.toFixed(4), +y.toFixed(4)];
-    });
-  };
-
-  // ---------------- 궤적: 구간별 3차 베지어 곡선 ----------------
-  // 프레임마다 찍힌 점을 그대로 잇지 않고, 백스윙/다운스윙/팔로스루를 각각 매끈한 곡선 하나로 맞춤
-  const bern = s => [(1 - s) ** 3, 3 * (1 - s) ** 2 * s, 3 * (1 - s) * s * s, s ** 3];
-  const solve = (M, v) => {           // 작은 연립방정식 (가우스 소거)
-    const n = v.length, A = M.map((r, i) => [...r, v[i]]);
-    for (let c = 0; c < n; c++) {
-      let piv = c; for (let r = c + 1; r < n; r++) if (Math.abs(A[r][c]) > Math.abs(A[piv][c])) piv = r;
-      [A[c], A[piv]] = [A[piv], A[c]];
-      if (Math.abs(A[c][c]) < 1e-9) return null;
-      for (let r = 0; r < n; r++) if (r !== c) { const f = A[r][c] / A[c][c]; for (let k = c; k <= n; k++) A[r][k] -= f * A[c][k]; }
+      onProgress(0.15 + 0.85 * (j + 1) / idx.length, '클럽헤드 찾는 중');
     }
-    return A.map((r, i) => r[n] / r[i]);
-  };
-  // pts: [[s, x, y]], P0 고정, P3는 주면 고정·안 주면 함께 맞춤. 튀는 점은 반복 가중치로 무시
-  A.fitBezier = (pts, P0, P3, ar = 1) => {
-    if (pts.length < 4) return null;
-    const free = P3 ? [1, 2] : [1, 2, 3];
-    let w = pts.map(() => 1), ctrl = null;
-    for (let it = 0; it < 10; it++) {
-      const n = free.length, M = Array.from({ length: n }, () => new Array(n).fill(0)), vx = new Array(n).fill(0), vy = new Array(n).fill(0);
-      pts.forEach(([s, x, y], j) => {
-        const B = bern(s);
-        let rx = x - B[0] * P0[0], ry = y - B[0] * P0[1];
-        if (P3) { rx -= B[3] * P3[0]; ry -= B[3] * P3[1]; }
-        free.forEach((a, r) => { vx[r] += w[j] * B[a] * rx; vy[r] += w[j] * B[a] * ry; free.forEach((b, c) => { M[r][c] += w[j] * B[a] * B[b]; }); });
-      });
-      for (let r = 0; r < n; r++) M[r][r] += 1e-6;
-      const cx = solve(M, vx), cy = solve(M, vy); if (!cx || !cy) return ctrl;
-      ctrl = [P0, [cx[0], cy[0]], [cx[1], cy[1]], P3 || [cx[2], cy[2]]];
-      const res = pts.map(([s, x, y]) => { const B = bern(s); return Math.hypot((B.reduce((a, b, k) => a + b * ctrl[k][0], 0) - x) * ar, B.reduce((a, b, k) => a + b * ctrl[k][1], 0) - y); });
-      const c = Math.max(0.05, 3 * median(res));
-      w = res.map(r => (r < c ? (1 - (r / c) ** 2) ** 2 : 0));
+    // 건너뛴 프레임은 앞뒤 검출이 가까울 때만 직선으로 채움 (멀면 비워 둠 — 없는 위치는 만들지 않음)
+    const got = fr.map((f, i) => (f.club ? i : -1)).filter(i => i >= 0), maxGap = Math.max(3, 3 * step);
+    for (let k = 1; k < got.length; k++) {
+      const i0 = got[k - 1], i1 = got[k]; if (i1 - i0 > maxGap) continue;
+      for (let i = i0 + 1; i < i1; i++) {
+        const r = (i - i0) / (i1 - i0), p0 = fr[i0].club, p1 = fr[i1].club;
+        fr[i].club = [+(p0[0] + (p1[0] - p0[0]) * r).toFixed(4), +(p0[1] + (p1[1] - p0[1]) * r).toFixed(4)]; fr[i].clubSrc = 'fill';
+      }
     }
-    return ctrl;
-  };
-  A.bezierAt = (c, s) => { const B = bern(s); return [B[0] * c[0][0] + B[1] * c[1][0] + B[2] * c[2][0] + B[3] * c[3][0], B[0] * c[0][1] + B[1] * c[1][1] + B[2] * c[2][1] + B[3] * c[3][1]]; };
-
-  A.fitTrace = (rec, src) => {
-    const fr = rec.frames, ph = rec.phases, ar = rec.ar || 9 / 16;
-    if (!fr || !ph) return null;
-    const I = ph.idx, ptOf = f => (src === 'club' ? f.club : f.lm ? [(f.lm[15][0] + f.lm[16][0]) / 2, (f.lm[15][1] + f.lm[16][1]) / 2] : null);
-    const pts = fr.map((f, i) => { const p = ptOf(f); return p ? [i, p[0], p[1]] : null; }).filter(Boolean);
-    const near = (a, b) => { const q = pts.filter(p => p[0] >= a && p[0] <= b); return q.length ? [median(q.map(p => p[1])), median(q.map(p => p[2]))] : null; };
-    const backF = I.top - I.address, downF = I.impact - I.top;
-    let start, top, hit;
-    if (src === 'club') {
-      hit = near(I.impact - Math.max(2, 0.15 * downF), I.impact + Math.max(2, 0.1 * downF));
-      start = hit;
-      top = near(I.top - 0.15 * backF, I.top + 0.35 * downF);
-    } else {
-      start = near(I.address - 2, I.address + 1); top = near(I.top - 2, I.top + 2); hit = near(I.impact - 1, I.impact + 1);
-    }
-    if (!start || !top || !hit) return null;
-    const segOf = (a, b, P0, P3) => {
-      const q = pts.filter(p => p[0] >= a && p[0] <= b).map(p => [(p[0] - a) / Math.max(1, b - a), p[1], p[2]]);
-      const c = A.fitBezier(q, P0, P3, ar) || (P3 ? [P0, [P0[0] + (P3[0] - P0[0]) / 3, P0[1] + (P3[1] - P0[1]) / 3], [P0[0] + 2 * (P3[0] - P0[0]) / 3, P0[1] + 2 * (P3[1] - P0[1]) / 3], P3] : null);
-      if (!c || c.some(p => !isFinite(p[0]) || Math.abs(p[0] - 0.5) > 1.5 || Math.abs(p[1] - 0.5) > 1.5)) return null;
-      return { a, b, c: c.map(p => [+p[0].toFixed(4), +p[1].toFixed(4)]) };
-    };
-    // 팔로스루: 클럽은 피니쉬에서 멈춰 잘 안 잡히므로 '팔로스루' 지점까지만, 끝점은 그 근처 검출값으로 고정
-    const folF = I.follow - I.impact, fol = src === 'club' ? near(I.follow - 0.3 * folF, I.follow + 0.3 * folF) : near(I.finish - 1, I.finish + 1);
-    const endI = src === 'club' ? I.follow : I.finish;
-    const segs = [segOf(I.address, I.top, start, top), segOf(I.top, I.impact, top, hit), fol ? segOf(I.impact, endI, hit, fol) : null];
-    return segs[0] && segs[1] ? segs.filter(Boolean) : null;
+    rec.clubVer = 1;
+    return got.length;
   };
 
   // ---------------- 2. 구간(포지션) 검출 ----------------
@@ -531,7 +461,7 @@
   // ---------------- 4. 한 번에 분석 ----------------
   A.analyzeRecord = async (rec, video, onProgress) => {
     const fps = SL.settings.analysisFps || 30;
-    const r = await A.extract(video, { fps, onProgress });
+    const r = await A.extract(video, { fps, onProgress: (p, msg) => onProgress(0.75 * p, msg) });
     Object.assign(rec, { frames: r.frames, fps: r.fps, ar: r.ar, width: r.width, height: r.height, t0: r.t0 || 0 });
     rec.phases = A.detectPhases(rec.frames, rec.fps, rec.ar);
     // '일반 속도'로 올렸는데 백스윙이 2.2초 넘게 걸리면 슬로모션 영상으로 보고 자동 보정
@@ -540,10 +470,11 @@
       if (back > 2.2) { rec.slow = back > 4.5 ? 8 : 4; rec.slowAuto = true; }
     }
     rec.tempo = A.tempo(rec.phases, rec.fps, rec.slow || 1);
-    // 슬로모션은 프레임 사이 움직임이 작아서 몇 프레임 떨어진 장면과 비교
-    const k = (rec.slow || 1) >= 8 ? 4 : (rec.slow || 1) >= 4 ? 3 : (rec.slow || 1) >= 2 ? 2 : 1;
-    A.findClubs(rec.frames, r.grays, r.gw, r.gh, rec.ar, k);
-    rec.trace = rec.phases ? { club: A.fitTrace(rec, 'club'), hands: A.fitTrace(rec, 'hands') } : null;
+    // 클럽헤드: 인식 모델을 못 불러오면(오프라인 등) 손 경로만 씀
+    if (rec.phases) {
+      try { await A.findClubs(rec, video, (p, msg) => onProgress(0.75 + 0.25 * p, msg)); }
+      catch (e) { console.warn('club', e); rec.clubErr = String(e.message || e); }
+    }
     rec.diagnosis = A.diagnose(rec); rec.diagVer = 2;
     delete rec.guides;   // 다시 분석하면 보조선도 새로 계산
     rec.analyzed = true;

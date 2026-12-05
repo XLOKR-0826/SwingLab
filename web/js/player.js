@@ -6,7 +6,7 @@
     constructor(root, rec, url) {
       this.rec = rec; this.url = url; this.speed = 0.5;
       this.showTracer = true; this.showSkel = false; this.showGuide = false;
-      this.source = rec.trace && rec.trace.club ? 'club' : 'hands';
+      this.source = SwingPlayer.hasClub(rec) ? 'club' : 'hands';
       const ph = rec.phases;
       this.el = SL.h(`<div class="sp">
         <div class="sp-stagewrap"><div class="sp-stage">
@@ -78,7 +78,7 @@
           if (this.showPosture && !this._postTip) { this._postTip = 1; SL.toast('점선 = 어드레스 때 위치 · 실선 = 지금 위치'); }
         }
         if (a === 'src') {
-          if (!(this.rec.trace && this.rec.trace.club)) { SL.toast(this.rec.trace ? '클럽헤드를 찾지 못한 영상이에요 — 손 경로로 표시해요' : '예전에 분석한 영상이에요. 다시 올리면 클럽헤드 곡선이 나와요'); return; }
+          if (!SwingPlayer.hasClub(this.rec)) { SL.toast(this.rec.clubVer ? '클럽헤드를 찾지 못한 영상이에요 — 손 경로로 표시해요' : '예전에 분석한 영상이에요. 다시 올리면 클럽헤드 궤적이 나와요'); return; }
           this.source = this.source === 'club' ? 'hands' : 'club'; b.textContent = this.source === 'club' ? '클럽헤드 β' : '손 경로';
         }
       });
@@ -199,23 +199,7 @@
           pts.forEach(p => { if (p) run.push(p); else flush(); }); flush();
           ctx.shadowBlur = 0;
         };
-        const tr = this.trace(this.source);
-        if (tr) {
-          // 구간마다 맞춘 곡선을 지금 시점까지만 그림 (백스윙 노랑 → 다운스윙·팔로스루 빨강)
-          let cur = null;
-          tr.forEach((sg, k) => {
-            if (fi <= sg.a) return;
-            const e = Math.min(1, (fi - sg.a) / Math.max(1, sg.b - sg.a)), n = Math.max(2, Math.ceil(64 * e));
-            const col = k === 0 ? COL_BACK : COL_DOWN;
-            ctx.strokeStyle = col; ctx.lineWidth = 5 * dpr; ctx.lineJoin = ctx.lineCap = 'round';
-            ctx.shadowColor = col; ctx.shadowBlur = 12 * dpr;
-            ctx.beginPath();
-            for (let j = 0; j <= n; j++) { const q = SL.analyzer.bezierAt(sg.c, e * j / n); j ? ctx.lineTo(q[0] * W, q[1] * H) : ctx.moveTo(q[0] * W, q[1] * H); }
-            ctx.stroke(); ctx.shadowBlur = 0;
-            cur = SL.analyzer.bezierAt(sg.c, e);
-          });
-          if (cur) { ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(cur[0] * W, cur[1] * H, 5 * dpr, 0, 7); ctx.fill(); }
-        } else {
+        {
           if (ph) {
             seg(ph.idx.address, Math.min(fi, ph.idx.top), COL_BACK);
             if (fi > ph.idx.top) seg(ph.idx.top, Math.min(fi, ph.idx.finish), COL_DOWN);
@@ -237,17 +221,6 @@
         });
       }
       if (this.showPosture && this._post) SL.posture.draw(ctx, this._post, fi, W, H, dpr);
-    }
-
-    // 구간별 곡선 궤적 (분석 때 저장한 값, 없으면 저장된 좌표로 계산)
-    trace(src) {
-      this._tr = this._tr || {};
-      if (!(src in this._tr)) {
-        const t = this.rec.trace && this.rec.trace[src];
-        // 예전 버전 기록의 클럽 좌표는 오검출이 많아 손 곡선만 다시 계산
-        this._tr[src] = this.rec.trace ? (t || null) : src === 'hands' && SL.analyzer.fitTrace ? SL.analyzer.fitTrace(this.rec, 'hands') : null;
-      }
-      return this._tr[src];
     }
 
     // 손/클럽헤드 좌표를 가우시안으로 다듬은 경로 (정규화 좌표, 없는 프레임은 null)
@@ -287,6 +260,9 @@
       });
       return (this._paths[src] = out);
     }
+
+    // 클럽 인식 모델(v0.9~)로 찾은 기록만 클럽헤드 궤적을 씀 (예전 방식 좌표는 오검출이 많음)
+    static hasClub(rec) { return !!(rec.clubVer && rec.frames && rec.frames.filter(f => f.club).length >= 6); }
 
     static skeleton(ctx, lm, W, H, dpr = 1, col = COL_SKEL, alpha = 0.5) {
       ctx.save(); ctx.globalAlpha = alpha;              // 몸이 잘 보이도록 반투명

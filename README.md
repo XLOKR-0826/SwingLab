@@ -62,3 +62,12 @@ web/js/pages/*.js       화면별 코드
 - 정면: 스웨이, 어깨 회전량, 피니시 체중 이동
 - 공통: 머리 이동, 탑 왼팔 각도, 임팩트 손 높이, 캐스팅(클럽헤드 β)
 - 임계값은 `diagnose()` 안의 숫자로 조절할 수 있어요.
+
+## 클럽헤드 인식 모델 (v0.9~)
+
+- 모델: [SwingTrace](https://github.com/nishsm/golf-club-detection-swingtrace) — YOLO11m, 샤프트·헤드·손 3가지 검출. 라이선스 **AGPL-3.0**
+- 학습 데이터: Roboflow Universe `golf-club-tracking` (CC BY 4.0)
+- `web/models/swingtrace-w8.onnx`: 원본 가중치를 ONNX로 바꾸고 가중치만 int8로 줄인 파일(약 20MB). 실행할 때 실수로 풀어 쓰므로 검출 결과는 원본과 같음
+- 브라우저에서 onnxruntime-web(jsDelivr CDN)으로 실행. 처음 한 번 모델을 받은 뒤에는 브라우저 저장소에 보관
+- 헤드 상자가 있으면 그 중심, 없으면 손을 품은 샤프트 상자에서 손과 가장 먼 모서리를 헤드로 봄. 검출이 없는 구간은 선을 잇지 않음
+- 이 모델을 포함하므로 SwingLab 소스도 AGPL-3.0 조건(소스 공개, 출처 표시)을 따름
