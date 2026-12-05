@@ -41,7 +41,7 @@
     const n = name.replace(/\s*\(.*\)$/, '');
     const sponsor = sponsors.find(([label]) => n.toLowerCase().includes(label.toLowerCase()));
     const im = getImg('ev', n) || eventImages.get(name) || '';
-    return `<span class="emb ${tag || ''}" style="position:relative;overflow:hidden"><span>${SL.esc(mono(name))}</span>${im ? `<img class="event-logo" src="${SL.esc(im)}" alt="" loading="lazy" onerror="this.remove()">` : ''}</span>`;
+    return `<span class="emb ${tag || ''}" style="position:relative;overflow:hidden"><span>${im?'': '—'}</span>${im ? `<img class="event-logo" src="${SL.esc(im)}" alt="" loading="lazy" onerror="this.remove()">` : ''}</span>`;
   };
 
   // ---------- ESPN 공개 스코어 데이터 (PGA·LPGA) ----------
@@ -59,7 +59,7 @@
     const players = (comp.competitors || []).map(c => {
       const a = c.athlete || {}, rounds = (c.linescores || []).map(l => ({
         r: l.period, strokes: l.value || null, rel: l.displayValue || '',
-        holes: (l.linescores || []).map(h => ({ h: h.period, s: h.value, rel: num(h.scoreType && h.scoreType.displayValue) })),
+        holes: (l.linescores || l.holes || []).map(h => ({ h: Number(h.period), s: h.value, rel: num(h.scoreType && h.scoreType.displayValue) })),
       }));
       const cur = rounds.find(x => x.r === round);
       return { id: String(c.id || ''), order: c.order || 999, name: a.shortName || a.displayName || '', full: a.displayName || a.fullName || '',
@@ -160,7 +160,7 @@
     let season = '2026', schedules = {}, live = {}, picked = null, timer = null, showAll = false;
     view.innerHTML = `${SL.pageHead('대회 LIVE')}
       <div class="seg light" id="tours">${Object.keys(SL.TOURS).map(t => `<button data-t="${t}">${t}</button>`).join('')}</div>
-      <div class="seg light" id="seasons"><button data-year="2026" class="on">2026</button><button data-year="2027">2027</button></div><div id="tlive"></div><div id="tbody"></div>`;
+      <div id="tlive"></div><div id="tbody"></div>`;
     const body = SL.$('#tbody', view), liveEl = SL.$('#tlive', view);
     const L = () => (picked && picked.key === key ? picked.data : live[key]);
 
@@ -222,7 +222,7 @@
       const list = schedules[key + season];
       body.innerHTML = `<div class="utabs" id="utab"><button data-u="all" class="${tab==='all'?'on':''}">전체</button><button data-u="up" class="${tab==='up'?'on':''}">예정</button><button data-u="done" class="${tab==='done'?'on':''}">완료</button></div>` + (list === undefined ? '<div class="lbempty">일정 불러오는 중…</div>' : list === false ? '<div class="lbempty">일정 요청 실패 · 시즌을 다시 선택해 주세요.</div>' : (() => {
         const shown = list.filter(c => tab === 'all' || (tab === 'done' ? c.endDate < now : c.endDate >= now));
-        return `<p class="small muted">${season} ${key} · ${shown.length}개 대회</p>` + (shown.length ? shown.map(c => `<div class="ev" ${c.endDate < now && key!=='KLPGA' ? `data-done="${SL.esc(c.gid || ymd(c.startDate))}"` : ''}>${emblem(c.label)}<div class="evm"><span class="evdate">${fmtD(c.startDate)} ~ ${fmtD(c.endDate)}</span><b>${SL.esc(c.label)}</b><span>${SL.esc(c.course || '')}</span>${c.winner ? `<span class="winner-line">${c.winnerPhoto ? `<img src="${SL.esc(c.winnerPhoto)}" loading="lazy" onerror="this.remove()" alt="">` : ""}🏆 ${SL.esc(c.winner)}</span>` : ''}${c.prize ? `<span>총상금 ${Number(c.prize).toLocaleString('ko-KR')}원</span>` : ''}</div></div>`).join('') : '<div class="lbempty">해당 시즌에 표시할 대회가 없어요.</div>') + `<a class="btn block" href="${T.site}" target="_blank" rel="noopener">공식 사이트</a>`;
+        return `<p class="small muted">${season} ${key} · ${shown.length}개 대회</p>` + (shown.length ? shown.map(c => `<article class="schedule-row" ${c.endDate < now && key!=='KLPGA' ? `data-done="${SL.esc(c.gid || ymd(c.startDate))}"` : ''}><div class="schedule-info"><span class="schedule-date">${fmtD(c.startDate)} – ${fmtD(c.endDate)}</span><b>${SL.esc(c.label)}${c.endDate < now && key!=='KLPGA'?' ›':''}</b><span>${SL.esc(c.course || '')}</span>${c.location?`<span>${SL.esc(c.location)}</span>`:''}${key==='KLPGA'?`<a href="${T.site}" target="_blank" rel="noopener">공식 경기 결과 ↗</a>`:''}</div><div class="schedule-logo">${emblem(c.label)}</div><div class="schedule-results"><div><small>PURSE</small><strong>${c.prize? (ESPN[key]?'$':'₩')+Number(c.prize).toLocaleString():'—'}</strong></div><div><small>WINNER</small><strong>${SL.esc(c.winner||'—')}</strong></div></div></article>`).join('') : '<div class="lbempty">해당 시즌에 표시할 대회가 없어요.</div>') + `<a class="btn block" href="${T.site}" target="_blank" rel="noopener">공식 사이트</a>`;
       })());
 
     };
@@ -243,11 +243,16 @@
       if(k===key && y===season) render();
       try { if(k==='KPGA') live[k]=await SL.kpga.board(); else if(ESPN[k]) live[k]=await SL.tourLive(k); else live[k]=null; } catch(e) {live[k]=false;}
       if(k===key && y===season) render();
+      if(k==='KPGA' && live[k]?.players) hydratePhotos(live[k]);
+    };
+    const hydratePhotos = async (board) => {
+      const queue=board.players.filter(p=>!p.photo); let i=0;
+      await Promise.all(Array.from({length:4},async()=>{while(i<queue.length){const p=queue[i++];try{const a=await kj(`/association/player/${encodeURIComponent(p.id)}?`);p.photo=sourceImage(a?.member)||sourceImage(a);if(p.photo && key==='KPGA' && L()===board) renderLive();}catch{}}}));
     };
     const openDone = async (date) => {
       const k = key; picked = { key: k, data: undefined }; renderLive(); window.scrollTo({ top: 0, behavior: 'smooth' });
       try { picked.data = k === 'KPGA' ? await SL.kpga.board(date) : await SL.tourLive(k, date); } catch (e) { picked.data = false; SL.toast('대회 결과를 불러오지 못했어요'); }
-      showAll = false; renderLive();
+      showAll = false; renderLive(); if(k==='KPGA' && picked?.data?.players) hydratePhotos(picked.data);
     };
 
     // ---------- 선수 상세: 스코어카드(라운드·홀별) + 프로필 ----------
@@ -271,7 +276,7 @@
       const D = L(); if (!D || !D.players) return;
       const p = D.players.find(x => x.id === pid); if (!p) return;
       const isK = D.src === 'kpga';
-      const has = (r) => r && (isK ? !!r.strokes : r.holes && r.holes.some(h => h.s != null));
+      const has = (r) => r && (!!r.strokes || (r.holes && r.holes.some(h => h.s != null))); 
       const played = p.rounds.filter(has);
       let rsel = played.length ? played[played.length - 1].r : 1, ptab = 'card', prof = null, loading = false;
       SL.sheet(`<div id="pp"></div>`, (sh) => {
@@ -292,7 +297,7 @@
               <span class="small muted" style="margin-left:auto">${p.rounds.map(r => r.strokes ? `R${r.r} ${r.strokes}` : '').filter(Boolean).join(' · ')}</span></div>`;
             if (isK && rd && rd.strokes && rd.holes == null) {
               b.innerHTML = rbar + '<div class="lbempty">홀별 기록 불러오는 중…</div>';
-              if (!loading) { loading = true; SL.kpga.holes(D.gid, rsel, p.id).then(x => { rd.holes = x ? x.holes : []; rd.stats = x && x.stats; const t = rd.holes.reduce((a, h) => a + (h.rel || 0), 0); rd.rel = sgn(t); })
+              if (!loading) { loading = true; SL.kpga.holes(D.id, rsel, p.id).then(x => { rd.holes = x ? x.holes : []; rd.stats = x && x.stats; const t = rd.holes.reduce((a, h) => a + (h.rel || 0), 0); rd.rel = sgn(t); })
                 .catch(() => { rd.holes = []; }).finally(() => { loading = false; draw(); }); }
               return;
             }
