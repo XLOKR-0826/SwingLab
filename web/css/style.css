@@ -411,7 +411,7 @@ table.t td{padding:9px 4px;border-bottom:1px solid var(--line);font-variant-nume
 .yt-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 /* 비교: 유튜브 프로 영상 칸 */
 .cmp-slot .ytwrap{position:absolute;inset:0}
-.cmp-slot .ytwrap iframe,.cmp-slot .ytp{position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none}
+.cmp-slot .ytwrap iframe,.cmp-slot .ytp{position:absolute;inset:0;width:100%;height:100%;border:0}  /* 광고 '건너뛰기' 등을 직접 누를 수 있게 터치 허용 */
 .cmp-grid.overlay .cmp-slot .ytwrap.b{opacity:var(--op,.5)}
 .cmp-slot .src{position:absolute;left:8px;bottom:8px;background:rgba(0,0,0,.6);padding:2px 7px;border-radius:6px;font-size:10px;color:#ddd;z-index:2;max-width:calc(100% - 16px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cmp-ctrl .mark{width:100%;margin-top:8px;font-size:12px}

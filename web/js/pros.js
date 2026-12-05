@@ -78,15 +78,15 @@
       host.innerHTML = '<div class="ytp"></div>';
       this.ready = ytApi().then(YT => new Promise(ok => {
         this.p = new YT.Player(SL.$('.ytp', host), {
-          videoId: id, width: '100%', height: '100%',
+          host: 'https://www.youtube-nocookie.com', videoId: id, width: '100%', height: '100%',
           playerVars: { playsinline: 1, controls: 0, rel: 0, modestbranding: 1, mute: 1, start: Math.floor(start), disablekb: 1, iv_load_policy: 3 },
           events: {
             onError: e => SL.toast([101, 150].includes(e.data) ? '이 영상은 유튜브 밖에서 재생할 수 없게 막혀 있어요. 다른 영상을 골라 주세요' : '유튜브 영상을 재생하지 못했어요', 3500),
             onReady: () => { this._dur = this.p.getDuration() || 0; this.p.mute(); ok(this); },
             onStateChange: e => {
-              const was = this._paused; this._paused = e.data !== 1;
-              if (e.data === 0) { this.p.seekTo(0, true); this.p.playVideo(); }   // 반복 재생
-              if (was !== this._paused) this.emit(this._paused ? 'pause' : 'play');
+              if (e.data === 0) { this.p.seekTo(0, true); this.p.playVideo(); return; }   // 반복 재생
+              if (e.data === -1 || e.data === 5) return;          // 준비 중 상태는 무시
+              this.setPaused(!(e.data === 1 || e.data === 3));     // 재생 중·불러오는 중 = 재생
               this._dur = this.p.getDuration() || this._dur;
             },
           },
@@ -103,8 +103,9 @@
     set currentTime(t) { this._t = t; if (this.p && this.p.seekTo) this.p.seekTo(Math.max(0, t), true); }
     get playbackRate() { return this._rate; }
     set playbackRate(r) { this._rate = r; if (this.p && this.p.setPlaybackRate) this.p.setPlaybackRate(r); }
-    play() { return this.ready.then(() => { this.p.setPlaybackRate(this._rate); this.p.playVideo(); }); }
-    pause() { if (this.p && this.p.pauseVideo) this.p.pauseVideo(); this._paused = true; }
+    setPaused(v) { if (this._paused === v) return; this._paused = v; this.emit(v ? 'pause' : 'play'); }
+    play() { this.setPaused(false); return this.ready.then(() => { this.p.setPlaybackRate(this._rate); this.p.playVideo(); }); }
+    pause() { if (this.p && this.p.pauseVideo) this.p.pauseVideo(); this.setPaused(true); }
     destroy() { clearInterval(this.timer); try { this.p && this.p.destroy(); } catch (e) {} }
   };
 
