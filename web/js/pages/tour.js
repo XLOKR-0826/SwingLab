@@ -4,7 +4,7 @@
   const getL = (k) => { try { return JSON.parse(localStorage.getItem(k) || '[]'); } catch (e) { return []; } };
   const setL = (k, l) => { try { localStorage.setItem(k, JSON.stringify(l)); } catch (e) {} };
   const API = "https://swinglab-api.king030826.workers.dev/";
-  const api = async (tour, year) => { const u = new URL(API); u.searchParams.set("tour", tour.toLowerCase()); if(year) u.searchParams.set("year", year); const r = await fetch(u); if(!r.ok) throw Error("HTTP " + r.status); return r.json(); };
+  const api = async (tour, year) => { const u = new URL(API); u.searchParams.set("tour", tour.toLowerCase()); if(year) u.searchParams.set("year", year); try { const r = await fetch(u, {signal: AbortSignal.timeout(12000)}); if(!r.ok) throw Error("HTTP " + r.status); return await r.json(); } catch(e) { const saved=window.SL_TOUR_SNAPSHOT?.[tour.toLowerCase()]; if(saved && (!year || year==="2026")) return {...saved, snapshot:true}; throw e; } };
   const DAY = 864e5, W = ['일', '월', '화', '수', '목', '금', '토'];
   const day0 = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
   const fmtD = (d) => `${d.getMonth() + 1}.${d.getDate()}(${W[d.getDay()]})`;
@@ -33,7 +33,7 @@
   };
   const eventImages = new Map();
   const imageURL = (v) => { const u = typeof v === 'string' ? v : v && (v.href || v.url); return typeof u === 'string' && /^https:\/\//i.test(u) ? u : ''; };
-  const sourceImage = (o) => o && [o.headshot, o.logo, o.image, o.profileImageUrl, o.profilePhotoUrl, o.photoUrl, o.logoUrl, o.gameLogoUrl, o.gameLogo, o.profileImage, o.profilePhoto, o.logos && o.logos[0]].map(imageURL).find(Boolean) || '';
+  const sourceImage = (o) => o && [o.imageGameLogo, o.imageMember, o.imagePlayer, o.memberImage, o.memberImg, o.winnerImg, o.imageProfile, o.profileImg,o.headshot, o.logo, o.image, o.profileImageUrl, o.profilePhotoUrl, o.photoUrl, o.logoUrl, o.gameLogoUrl, o.gameLogo, o.profileImage, o.profilePhoto, o.logos && o.logos[0]].map(imageURL).find(Boolean) || '';
   const sponsors = [
     ['American Express','americanexpress.com'],['AT&T','att.com'],['WM Phoenix','wm.com'],['Genesis','genesis.com'],['제네시스','genesis.com'],['Cognizant','cognizant.com'],['Cadillac','cadillac.com'],['Texas Children','texaschildrens.org'],['Valero','valero.com'],['RBC','rbc.com'],['Zurich','zurich.com'],['CJ CUP','cj.net'],['Valspar','valspar.com'],['Truist','truist.com'],['ONEflight','oneflight.net'],['Charles Schwab','schwab.com'],['Travelers','travelers.com'],['John Deere','deere.com'],['ISCO','isco-pipe.com'],['3M Open','3m.com'],['Sompo','sompo-hd.com'],['Raymond James','raymondjames.com'],['FedEx','fedex.com'],['BMW','bmw.com'],['Hilton','hiltongrandvacations.com'],['Honda','honda.com'],['HSBC','hsbc.com'],['Futu','futuholdings.com'],['LOTTE','lotte.co.kr'],['Ford','ford.com'],['Fortinet','fortinet.com'],['JM Eagle','jmeagle.com'],['셰브론','chevron.com'],['Mizuho','mizuhogroup.com'],['ShopRite','shoprite.com'],['Meijer','meijer.com'],['KPMG','kpmg.com'],['에비앙','evian.com'],['AIG','aig.com'],['CPKC','cpkcr.com'],['FM Championship','fm.com'],['Hanwha','hanwha.com'],['The Standard','standard.com'],['Walmart','walmart.com'],['Dow','dow.com'],['Buick','buick.com'],['Maybank','maybank.com'],['CME Group','cmegroup.com'],['마스터스','masters.com'],['PGA 챔피언십','pgachampionship.com'],['US 오픈','usopen.com'],['US 여자오픈','uswomensopen.com'],['디 오픈','theopen.com'],['THE PLAYERS','theplayers.com'],['Arnold Palmer','arnoldpalmerinvitational.com'],['Memorial Tournament','thememorialtournament.com'],['TOUR Championship','tourchampionship.com'],['ANNIKA','theannika.com']
   ];
@@ -71,12 +71,12 @@
       p.pos = p.tv == null ? '-' : (same > 1 ? 'T' : '') + (first + 1);
     });
     const state = st.state || (cst.type && cst.type.state) || (new Date(ev.endDate) < new Date() ? 'post' : 'pre');
-    return { id: ev.id, name: ev.name, start: new Date(ev.date), end: new Date(ev.endDate), state, round, players, calendar: cal, lg };
+    return { id: ev.id, name: ev.name, start: new Date(ev.date), end: new Date(ev.endDate), state, round, players, calendar: cal, lg, snapshot: !!j.snapshot };
   };
   // ---------- KPGA 공식 데이터 (api.kpga.co.kr, KPGA 투어 tourId 11) ----------
   const KP = 'https://api.kpga.co.kr';
   const kj = async (path) => { const r = await fetch(KP + path); if (!r.ok) throw new Error('HTTP ' + r.status); const t = await r.text(); return t ? JSON.parse(t) : null; };
-  const d8 = (x) => (x ? new Date(+x.slice(0, 4), +x.slice(4, 6) - 1, +x.slice(6, 8)) : null);
+  const d8 = (x) => { const a=String(x||'').match(/^(\d{4})[-.]?(\d{2})[-.]?(\d{2})/); return a ? new Date(+a[1],+a[2]-1,+a[3]) : null; };
   const sgn = (v) => (v == null || v === '' ? '' : +v === 0 ? 'E' : (+v > 0 ? '+' : '') + (+v));
   SL.kpga = {
     games: async (year) => (await api("KPGA", year)) || [],
@@ -156,7 +156,7 @@
   const HAS_LIVE = (k) => !!ESPN[k] || k === 'KPGA';
 
   SL.route('tour', (view, params) => {
-    let key = params.t && SL.TOURS[params.t] ? params.t : (SL.settings.tour || 'PGA'), filter = 'all', tab = 'up';
+    let key = params.t && SL.TOURS[params.t] ? params.t : (SL.settings.tour || 'PGA'), filter = 'all', tab = 'all';
     let season = '2026', schedules = {}, live = {}, picked = null, timer = null, showAll = false;
     view.innerHTML = `${SL.pageHead('대회 LIVE')}
       <div class="seg light" id="tours">${Object.keys(SL.TOURS).map(t => `<button data-t="${t}">${t}</button>`).join('')}</div>
@@ -188,29 +188,29 @@
         <span class="pill ${sc(p.total)}">${SL.esc(p.total || '-')}</span><span class="sc ${sc(p.today)}">${SL.esc(p.today)}</span></div>`;
 
     const renderLive = () => {
-      const T = SL.TOURS[key], D = L(), d0 = day0(new Date());
-      const evs = T.events.length ? expand(key) : [];
+      const T = SL.TOURS[key], D = season === "2026" || picked ? L() : null, d0 = day0(new Date());
+      const evs = (schedules[key+season] || []).map(c=>({id:c.gid,n:c.label,st:c.startDate,en:c.endDate,c:c.course||''}));
       const next = evs.find(e => status(e, d0) === 'live') || evs.find(e => status(e, d0) === 'up');
       let h = picked && picked.key === key ? `<button class="btn sm" id="backlive" style="margin-top:12px">‹ 현재 대회로</button>` : '';
       if (D && D.players && D.players.length && D.state !== 'pre') {
         const isLive = D.state === 'in', favs = getL(LS.pl);
         h += hero({ title: D.name, sub: (isLive ? `Round ${D.round}` : `최종 결과 · ${fmtD(D.start)} ~ ${fmtD(D.end)}`) + (D.course ? ` · ${D.course}` : ''),
-          badge: isLive ? '<span class="livebadge">● LIVE</span>' : '<span class="donebadge">종료</span>', play: yt(`${D.name} ${D.start.getFullYear()} ${isLive ? 'live' : 'highlights'}`) });
+          badge: D.snapshot ? '<span class="donebadge">저장 기록</span>' : isLive ? '<span class="livebadge">● LIVE</span>' : '<span class="donebadge">종료</span>', play: yt(`${D.name} ${D.start.getFullYear()} ${isLive ? 'live' : 'highlights'}`) });
         const mine = D.players.filter(p => favs.includes(p.id)), list = showAll ? D.players : D.players.slice(0, 10);
         const headRow = `<div class="lbh"><span></span><span>순위</span><span>선수</span><span>합계</span><span>${isLive ? '오늘' : `R${D.round}`}</span></div>`;
-        h += `<div class="row" style="justify-content:space-between;margin:20px 2px 8px"><b style="font-size:16px">리더보드</b><span class="tiny muted">${isLive ? '1분마다 갱신' : ''} 선수를 누르면 스코어카드</span></div>
+        h += `<div class="row" style="justify-content:space-between;margin:20px 2px 8px"><b style="font-size:16px">리더보드</b><span class="tiny muted">${D.snapshot ? '저장된 기록' : '조회 시점 기록'} 선수를 누르면 스코어카드</span></div>
           <div class="lbt">${headRow}
             ${mine.length ? `<div class="lbsec">My Leaderboard</div>${mine.map(p => row(p, favs, isLive)).join('')}<div class="lbsec">Full Leaderboard</div>` : ''}
             ${list.map(p => row(p, favs, isLive)).join('')}</div>
           ${D.players.length > 10 ? `<button class="btn sm block" id="lball" style="margin-top:8px">${showAll ? '접기' : `전체 ${D.players.length}명 보기`}</button>` : ''}
-          <p class="tiny dim" style="margin-top:6px">스코어: ${D.src === 'kpga' ? 'KPGA 공식 데이터' : 'ESPN 공개 데이터'} · ★ 누른 선수는 맨 위에 고정돼요</p>`;
+          <p class="tiny dim" style="margin-top:6px">★ 누른 선수는 맨 위에 고정돼요</p>`;
       } else if (next) {
         const isLive = status(next, d0) === 'live', dd = Math.round((next.st - d0) / DAY);
         h += hero({ ev: next.id, title: next.n, sub: `${fmtD(next.st)} ~ ${fmtD(next.en)} · ${next.c}`,
           badge: isLive ? '<span class="livebadge">● LIVE</span>' : `<span class="ddbadge">D-${dd}</span>`, play: yt(`${next.n.replace(/\s*\(.*\)$/, '')} highlights`) });
         h += `<div class="lbempty">${HAS_LIVE(key) ? (D === undefined ? '리더보드 불러오는 중…' : D === false ? '리더보드를 불러오지 못했어요. 잠시 후 다시 열어 주세요.' : '대회가 시작되면 여기에 리더보드가 나와요.') : `${T.name} 리더보드는 아직 지원하지 않아요.`}</div>`;
       } else if (!T.events.length) {
-        h += hero({ title: '', sub: '', badge: '', play: yt(`${T.name} highlights`) }).replace('<div class="thinfo">', `<div class="thinfo"><div><b>${T.season} ${T.name}</b><span>시즌 일정 발표 전</span></div>`);
+        h += hero({ title: '', sub: '', badge: '', play: yt(`${T.name} highlights`) }).replace('<div class="thinfo">', `<div class="thinfo"><div><b>${season} ${T.name}</b><span>일정 및 경기 결과는 아래에서 확인</span></div>`);
         if (HAS_LIVE(key)) h += `<div class="lbempty">${D === undefined ? '리더보드 불러오는 중…' : D === false ? '리더보드를 불러오지 못했어요' : '진행 중인 대회가 없어요'}</div>`;
       }
       liveEl.innerHTML = h;
@@ -220,9 +220,9 @@
       SL.$$('#tours button', view).forEach(b => b.classList.toggle('on', b.dataset.t === key));
       const T = SL.TOURS[key], now = day0(new Date()), fv = getL(LS.ev);
       const list = schedules[key + season];
-      body.innerHTML = `<div class="utabs" id="utab"><button data-u="up" class="${tab==='up'?'on':''}">예정</button><button data-u="done" class="${tab==='done'?'on':''}">완료</button></div>` + (list === undefined ? '<div class="lbempty">일정 불러오는 중…</div>' : list === false ? '<div class="lbempty">일정 요청 실패 · 시즌을 다시 선택해 주세요.</div>' : (() => {
-        const shown = list.filter(c => tab === 'done' ? c.endDate < now : c.endDate >= now);
-        return `<p class="small muted">${season} ${key} · ${shown.length}개 대회</p>` + (shown.length ? shown.map(c => `<div class="ev" ${tab==='done' && key!=='KLPGA' ? `data-done="${SL.esc(c.gid || ymd(c.startDate))}"` : ''}>${emblem(c.label)}<div class="evm"><span class="evdate">${fmtD(c.startDate)} ~ ${fmtD(c.endDate)}</span><b>${SL.esc(c.label)}</b><span>${SL.esc(c.course || '')}</span>${c.winner ? `<span>🏆 ${SL.esc(c.winner)}</span>` : ''}${c.prize ? `<span>총상금 ${Number(c.prize).toLocaleString('ko-KR')}원</span>` : ''}</div></div>`).join('') : '<div class="lbempty">해당 시즌에 표시할 대회가 없어요.</div>') + `<p class="tiny dim">출처: ${key==='PGA'||key==='LPGA'?'ESPN':key+' 공식 사이트'} · 로고가 없으면 대회 약칭 표시</p><a class="btn block" href="${T.site}" target="_blank" rel="noopener">공식 사이트</a>`;
+      body.innerHTML = `<div class="utabs" id="utab"><button data-u="all" class="${tab==='all'?'on':''}">전체</button><button data-u="up" class="${tab==='up'?'on':''}">예정</button><button data-u="done" class="${tab==='done'?'on':''}">완료</button></div>` + (list === undefined ? '<div class="lbempty">일정 불러오는 중…</div>' : list === false ? '<div class="lbempty">일정 요청 실패 · 시즌을 다시 선택해 주세요.</div>' : (() => {
+        const shown = list.filter(c => tab === 'all' || (tab === 'done' ? c.endDate < now : c.endDate >= now));
+        return `<p class="small muted">${season} ${key} · ${shown.length}개 대회</p>` + (shown.length ? shown.map(c => `<div class="ev" ${c.endDate < now && key!=='KLPGA' ? `data-done="${SL.esc(c.gid || ymd(c.startDate))}"` : ''}>${emblem(c.label)}<div class="evm"><span class="evdate">${fmtD(c.startDate)} ~ ${fmtD(c.endDate)}</span><b>${SL.esc(c.label)}</b><span>${SL.esc(c.course || '')}</span>${c.winner ? `<span class="winner-line">${c.winnerPhoto ? `<img src="${SL.esc(c.winnerPhoto)}" loading="lazy" onerror="this.remove()" alt="">` : ""}🏆 ${SL.esc(c.winner)}</span>` : ''}${c.prize ? `<span>총상금 ${Number(c.prize).toLocaleString('ko-KR')}원</span>` : ''}</div></div>`).join('') : '<div class="lbempty">해당 시즌에 표시할 대회가 없어요.</div>') + `<a class="btn block" href="${T.site}" target="_blank" rel="noopener">공식 사이트</a>`;
       })());
 
     };
@@ -233,8 +233,10 @@
       try {
         const j = await api(k,y);
         let cal;
-        if(k==='KPGA') cal = j.filter(g=>g.gameCancelYn!=='Y').map(g=>({gid:g.gameId,label:g.gameName||g.enName,startDate:d8(g.gameOpenDate),endDate:d8(g.gameCloseDate),winner:g.winnerName||g.winnerEnName,course:g.gameCourseName||g.gameCourseEnName,prize:g.gamePrize}));
-        else if(k==='KLPGA') cal = j.gameList.map(g=>({gid:g.gameCode,label:g.gameTitle||g.gameEngTitle,startDate:d8(g.startDate),endDate:d8(g.endDate),winner:g.winnerName,course:g.courseText,prize:g.prizeMoney}));
+        const raw = Array.isArray(j) ? j : (j.gameList || j.data || j.leagues?.[0]?.calendar || []);
+        raw.forEach(g=>{const u=[g.imageGameLogo,g.gameLogoUrl,g.gameLogo,g.logo,g.logos?.[0]].map(imageURL).find(Boolean); if(u) eventImages.set(g.gameName||g.gameTitle||g.label||g.enName,u);});
+        if(k==='KPGA') cal = (Array.isArray(j)?j:(j.gameList||j.data||[])).filter(g=>g.gameCancelYn!=='Y').map(g=>({gid:g.gameId,label:g.gameName||g.enName,startDate:d8(g.gameOpenDate),endDate:d8(g.gameCloseDate),winner:g.winnerName||g.winnerEnName,winnerPhoto:sourceImage({winnerImg:g.winnerImg,imageProfile:g.winnerImage,imageMember:g.winnerImageMember}),course:g.gameCourseName||g.gameCourseEnName,prize:g.gamePrize}));
+        else if(k==='KLPGA') cal = (j.gameList||[]).map(g=>({gid:g.gameCode,label:g.gameTitle||g.gameEngTitle,startDate:d8(g.startDate),endDate:d8(g.endDate),winner:g.winnerName,winnerPhoto:sourceImage({winnerImg:g.winnerImg}),course:g.courseText,prize:g.prizeMoney}));
         else cal = (((j.leagues||[])[0]||{}).calendar||[]).map(g=>({label:g.label,startDate:new Date(g.startDate),endDate:new Date(g.endDate)}));
         schedules[cacheKey] = cal.filter(c=>c.startDate && c.endDate && c.startDate.getFullYear()===Number(y)).sort((a,b)=>a.startDate-b.startDate);
       } catch(e) { schedules[cacheKey]=false; }
@@ -364,7 +366,7 @@
 
     view.addEventListener('click', e => {
       const yr = e.target.closest('[data-year]'); if(yr){season=yr.dataset.year; picked=null; SL.$$('#seasons button',view).forEach(b=>b.classList.toggle('on',b===yr)); render(); loadLive(); return;}
-      const t = e.target.closest('#tours button'); if (t) { key = t.dataset.t; filter = 'all'; tab = 'up'; showAll = false; picked = null; SL.settings.tour = key; SL.saveSettings(); render(); loadLive(); return; }
+      const t = e.target.closest('#tours button'); if (t) { key = t.dataset.t; filter = 'all'; tab = 'all'; showAll = false; picked = null; SL.settings.tour = key; SL.saveSettings(); render(); loadLive(); return; }
       if (e.target.closest('#backlive')) { picked = null; showAll = false; renderLive(); return; }
       if (e.target.closest('#lball')) { showAll = !showAll; renderLive(); return; }
       if (e.target.closest('.thplay')) return;
