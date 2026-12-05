@@ -97,5 +97,16 @@ ok(A.missMessage('slice', 'left').includes('좌측'), '왼손잡이 방향 반�
   ok(bag === null, '손과 떨어진 샤프트(골프백 등)는 무시');
 }
 
+// 오토티업기 기둥처럼 가만히 있는 물체를 클럽으로 착각하지 않는지
+{
+  const lm = s.frames[0].lm, ar = s.ar;
+  const pole = [[1, 0.9, 0.86, 0.50, 0.90, 0.54], [0, 0.9, 0.85, 0.50, 0.92, 0.95]];   // 손과 떨어진 둥근 머리 + 막대
+  const pc = A.clubPoint(pole, lm, ar);
+  ok(!pc || pc.loose, '손과 안 붙은 기둥은 확정 클럽이 아님 (앞뒤 프레임 검사 대상)');
+  const samples = Array.from({ length: 20 }, (_, k) => ({ i: k, boxes: pole.map(b => b.slice()).concat(k % 2 ? [[1, 0.6, 0.2 + k * 0.01, 0.3, 0.24 + k * 0.01, 0.34]] : []) }));
+  A.dropStatic(samples, ar);
+  ok(samples.every(x => !x.boxes.some(b => b[2] === 0.86 || b[2] === 0.85)) && samples[1].boxes.length === 1, '스윙 내내 같은 자리 상자는 제외, 움직이는 헤드는 남김');
+}
+
 console.log(fail ? `\n${fail}개 실패` : '\n모두 통과');
 process.exit(fail ? 1 : 0);

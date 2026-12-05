@@ -564,7 +564,7 @@ window.SL = window.SL || {};
   };
 
   // 새 버전 감지: 서버의 version.json이 지금 실행 중인 버전과 다르면 한 번 새로고침
-  SL.VERSION = '0.9.0';
+  SL.VERSION = '0.9.1';
   SL.checkUpdate = async () => {
     try {
       const r = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' });
@@ -1100,17 +1100,59 @@ window.SL = window.SL || {};
   A.clubPoint = (boxes, lm, ar) => {
     const T = torsoOf(lm, ar) || 0.2;
     let h = handsOf(lm, ar);
-    const best = (k, ok = () => true) => boxes.filter(b => b[0] === k && b[1] >= 0.3 && ok(b)).sort((a, b) => b[1] - a[1])[0];
-    const hb = best(2); if (hb) h = [(hb[2] + hb[4]) / 2 * ar, (hb[3] + hb[5]) / 2];
+    const cen = b => [(b[2] + b[4]) / 2 * ar, (b[3] + b[5]) / 2];
+    const hb = boxes.filter(b => b[0] === 2 && b[1] >= 0.3).sort((x, y) => y[1] - x[1])[0];
+    if (hb && (!h || dist(cen(hb), h) < 0.8 * T)) h = cen(hb);
     if (!h) return null;
-    const head = best(1, b => dist([(b[2] + b[4]) / 2 * ar, (b[3] + b[5]) / 2], h) < 3.2 * T);
-    if (head) return { p: [(head[2] + head[4]) / 2, (head[3] + head[5]) / 2], src: 'head' };
-    const m = 0.06;   // 손 주변 여유
-    const sh = best(0, b => b[2] * ar - m <= h[0] && h[0] <= b[4] * ar + m && b[3] - m <= h[1] && h[1] <= b[5] + m);
-    if (!sh) return null;
-    const cs = [[sh[2], sh[3]], [sh[4], sh[3]], [sh[2], sh[5]], [sh[4], sh[5]]];
-    const c = cs.reduce((a, b) => (dist([b[0] * ar, b[1]], h) > dist([a[0] * ar, a[1]], h) ? b : a));
-    return dist([c[0] * ar, c[1]], h) > 0.8 * T ? { p: c, src: 'shaft' } : null;
+    // 손을 품은 샤프트만 진짜 클럽으로 봄 (주변 기둥·골프백 등은 손과 안 붙어 있음)
+    const m = 0.06;
+    const sh = boxes.filter(b => b[0] === 0 && b[1] >= 0.3 && b[2] * ar - m <= h[0] && h[0] <= b[4] * ar + m && b[3] - m <= h[1] && h[1] <= b[5] + m)
+      .sort((x, y) => y[1] - x[1])[0];
+    const heads = boxes.filter(b => b[0] === 1 && b[1] >= 0.3).map(b => ({ b, c: cen(b), d: dist(cen(b), h) }))
+      .filter(o => o.d > 0.5 * T && o.d < 3.2 * T);
+    if (sh) {
+      const cs = [[sh[2], sh[3]], [sh[4], sh[3]], [sh[2], sh[5]], [sh[4], sh[5]]];
+      const far = cs.reduce((x, y) => (dist([y[0] * ar, y[1]], h) > dist([x[0] * ar, x[1]], h) ? y : x));
+      const fp = [far[0] * ar, far[1]];
+      // 샤프트 끝 근처의 헤드 상자가 있으면 그게 헤드
+      const hd = heads.filter(o => dist(o.c, fp) < 0.7 * T).sort((x, y) => y.b[1] - x.b[1])[0];
+      if (hd) return { p: [hd.c[0] / ar, hd.c[1]], src: 'head' };
+      return dist(fp, h) > 0.8 * T ? { p: far, src: 'shaft' } : null;
+    }
+    // 샤프트가 안 보이면 헤드 상자만으로 (흔들림이 큰 경우) — 뒤에서 앞뒤 프레임과 맞는지 다시 거름
+    const hd = heads.sort((x, y) => y.b[1] - x.b[1])[0];
+    return hd && hd.b[1] >= 0.45 ? { p: [hd.c[0] / ar, hd.c[1]], src: 'head', loose: true } : null;
+  };
+
+  // 스윙 내내 같은 자리에 잡히는 상자 = 움직이지 않는 물체(오토티업기 기둥, 거치대 등) → 제외
+  A.dropStatic = (samples, ar) => {
+    const n = samples.length; if (n < 6) return;
+    const cen = b => [(b[2] + b[4]) / 2 * ar, (b[3] + b[5]) / 2];
+    const orig = samples.map(s => s.boxes);   // 판정은 걸러내기 전 원본 기준
+    samples.forEach(s => {
+      s.keep = s.boxes.filter(b => {
+        if (b[0] === 2) return true;
+        const c = cen(b), w = (b[4] - b[2]) * ar, hgt = b[5] - b[3];
+        let same = 0;
+        orig.forEach(ob => { if (ob.some(x => x[0] === b[0] && dist(cen(x), c) < 0.02 && Math.abs((x[4] - x[2]) * ar - w) < 0.03 && Math.abs((x[5] - x[3]) - hgt) < 0.03)) same++; });
+        return same < 0.35 * n;
+      });
+    });
+    samples.forEach(s => { s.boxes = s.keep; delete s.keep; });
+  };
+
+  // 앞뒤 검출과 동떨어진 점(순간 오검출)은 버림
+  A.cleanClubs = (fr, ar) => {
+    const T = median(fr.map(f => torsoOf(f.lm, ar))) || 0.2;
+    const ids = fr.map((f, i) => (f.club ? i : -1)).filter(i => i >= 0);
+    const P = i => [fr[i].club[0] * ar, fr[i].club[1]];
+    const bad = ids.filter((i, k) => {
+      const nb = ids.slice(Math.max(0, k - 3), k + 4).filter(j => j !== i); if (nb.length < 2) return !!fr[i].clubLoose;
+      const m = [median(nb.map(j => P(j)[0])), median(nb.map(j => P(j)[1]))];
+      return dist(P(i), m) > (fr[i].clubLoose ? 0.8 : 1.4) * T;
+    });
+    bad.forEach(i => { fr[i].club = null; delete fr[i].clubSrc; });
+    fr.forEach(f => delete f.clubLoose);
   };
 
   // 스윙 구간 프레임만 골라 모델을 돌림 (폰에서 1장 약 1초라 최대 60장 정도로 간격을 둠)
@@ -1120,18 +1162,22 @@ window.SL = window.SL || {};
     const step = Math.max(1, Math.ceil((b - a + 1) / 60));
     await SL.clubnet.load(p => onProgress(0.15 * p, '클럽 인식 모델 받는 중 (처음 한 번, 20MB)'));
     fr.forEach(f => { f.club = null; delete f.clubSrc; });
-    const idx = []; for (let i = a; i <= b; i += step) idx.push(i); if (idx[idx.length - 1] !== b) idx.push(b);
+    const idx = [], samples = []; for (let i = a; i <= b; i += step) idx.push(i); if (idx[idx.length - 1] !== b) idx.push(b);
     for (let j = 0; j < idx.length; j++) {
       const f = fr[idx[j]];
       await SL.seek(video, Math.min(f.t + 0.001, video.duration - 0.01));
-      if (f.lm) {
-        let boxes = [];
-        try { boxes = await SL.clubnet.detect(video, video.videoWidth, video.videoHeight); } catch (e) { console.warn(e); }
-        const c = A.clubPoint(boxes, f.lm, rec.ar);
-        if (c) { f.club = [+c.p[0].toFixed(4), +c.p[1].toFixed(4)]; f.clubSrc = c.src; }
-      }
+      let boxes = [];
+      if (f.lm) { try { boxes = await SL.clubnet.detect(video, video.videoWidth, video.videoHeight); } catch (e) { console.warn(e); } }
+      samples.push({ i: idx[j], boxes });
       onProgress(0.15 + 0.85 * (j + 1) / idx.length, '클럽헤드 찾는 중');
     }
+    A.dropStatic(samples, rec.ar);
+    samples.forEach(sm => {
+      const f = fr[sm.i]; if (!f.lm) return;
+      const c = A.clubPoint(sm.boxes, f.lm, rec.ar);
+      if (c) { f.club = [+c.p[0].toFixed(4), +c.p[1].toFixed(4)]; f.clubSrc = c.src; if (c.loose) f.clubLoose = true; }
+    });
+    A.cleanClubs(fr, rec.ar);
     // 건너뛴 프레임은 앞뒤 검출이 가까울 때만 직선으로 채움 (멀면 비워 둠 — 없는 위치는 만들지 않음)
     const got = fr.map((f, i) => (f.club ? i : -1)).filter(i => i >= 0), maxGap = Math.max(3, 3 * step);
     for (let k = 1; k < got.length; k++) {
