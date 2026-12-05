@@ -429,6 +429,65 @@ table.t td{padding:9px 4px;border-bottom:1px solid var(--line);font-variant-nume
 .cmp-slot .src{position:absolute;left:8px;bottom:8px;background:rgba(0,0,0,.6);padding:2px 7px;border-radius:6px;font-size:10px;color:#ddd;z-index:2;max-width:calc(100% - 16px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cmp-ctrl .mark{width:100%;margin-top:8px;font-size:12px}
 .cmp-ctrl .mark b{color:var(--accent)}
+/* 대회 */
+.nextev{background:linear-gradient(135deg,var(--accent-soft),var(--card));border-radius:22px;padding:20px;margin-top:14px;cursor:pointer}
+.nextev .tag{display:inline-block;background:var(--accent);color:var(--accent-ink);font-size:12px;font-weight:800;padding:4px 9px;border-radius:8px;margin-bottom:10px}
+.nextev h2{font-size:19px;line-height:1.3}
+.nextev p{color:var(--sub);font-size:13px;margin-top:5px}
+.ev{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:14px;padding:12px;margin-top:8px;cursor:pointer}
+.ev.done{opacity:.5}
+.ev .evd{width:40px;text-align:center;flex:none}
+.ev .evd b{display:block;font-size:19px}
+.ev .evd span{font-size:11px;color:var(--sub)}
+.ev .evm{flex:1;min-width:0}
+.ev .evm b{display:block;font-size:14px;line-height:1.3}
+.ev .evm>span{display:block;font-size:12px;color:var(--sub);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ev .evt{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}
+.tg{font-style:normal;font-size:10.5px;font-weight:700;padding:2px 6px;border-radius:6px;background:var(--card2);color:var(--sub)}
+.tg.major,.tg.players{background:var(--accent);color:var(--accent-ink)}
+.tg.sig{background:var(--accent-soft);color:var(--accent)}
+.tg.playoff{background:#2b3a55;color:#9cc3ff}
+.tg.live{background:#FF3B30;color:#fff}
+.ev .star{background:none;border:0;font-size:20px;color:var(--line);padding:6px;flex:none}
+.ev .star.on{color:#FFD60A}
+/* 스토어 */
+.sitem{display:flex;gap:12px;background:var(--card);border-radius:16px;padding:14px;margin-top:10px}
+.sitem .si{width:44px;height:44px;border-radius:12px;background:var(--card2);display:grid;place-items:center;flex:none;color:var(--accent)}
+.sitem .si svg{width:22px;height:22px}
+.sitem .sm{flex:1;min-width:0}
+.sitem .sm b{font-size:15px}
+.sitem .sm p{font-size:13px;color:var(--sub);margin-top:5px;line-height:1.5}
+.sitem .why{display:block;width:fit-content;margin-top:6px;font-size:12px;font-weight:700;color:var(--accent);background:var(--accent-soft);padding:3px 8px;border-radius:7px}
+.sitem .shop{display:flex;gap:6px;margin-top:10px}
+.sitem .shop a{font-size:12px;font-weight:700;padding:7px 11px;border-radius:9px;background:var(--card2);color:var(--text)}
+/* 대회 LIVE */
+.seg.light button.on{background:#fff;color:#000}
+.thero{position:relative;margin-top:14px;border-radius:18px;overflow:hidden;aspect-ratio:2/1;background:#111;cursor:pointer}
+.thero .thbg{position:absolute;inset:0;width:100%;height:100%}
+.thero .thshade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.15),rgba(0,0,0,.75))}
+.thero .thtop{position:absolute;left:14px;right:14px;top:12px;display:flex;justify-content:space-between;align-items:center}
+.thero .thtour{font-size:11px;font-weight:800;letter-spacing:.06em;color:#fff;opacity:.9}
+.livebadge{background:#FF3B30;color:#fff;font-size:11px;font-weight:800;padding:3px 8px;border-radius:7px}
+.ddbadge{background:var(--accent);color:var(--accent-ink);font-size:11px;font-weight:800;padding:3px 8px;border-radius:7px}
+.donebadge{background:rgba(255,255,255,.2);color:#fff;font-size:11px;font-weight:800;padding:3px 8px;border-radius:7px}
+.thero .thinfo{position:absolute;left:14px;right:70px;bottom:14px}
+.thero .thinfo b{display:block;font-size:17px;line-height:1.3;color:#fff}
+.thero .thinfo span{display:block;font-size:12px;color:#ddd;margin-top:4px}
+.thero .thplay{position:absolute;right:14px;bottom:14px;width:44px;height:44px;border-radius:50%;border:2px solid #fff;display:grid;place-items:center;color:#fff}
+.thero .thplay svg{width:18px;height:18px;margin-left:2px}
+.lbt{background:var(--card);border-radius:16px;padding:4px 14px}
+.lbh,.lbr{display:grid;grid-template-columns:42px 1fr 52px 46px;align-items:center;gap:6px}
+.lbh{font-size:11px;color:var(--sub);padding:10px 0 6px;border-bottom:1px solid var(--line)}
+.lbh span:nth-child(n+3),.lbr .sc{text-align:right}
+.lbr{padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+.lbr:last-child{border-bottom:0}
+.lbr .ps{font-weight:700;color:var(--sub)}
+.lbr .pl{display:flex;align-items:center;gap:8px;min-width:0}
+.lbr .pl img,.lbr .pl i{width:22px;height:22px;border-radius:50%;object-fit:cover;flex:none;background:var(--card2)}
+.lbr .pl b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lbr .sc{font-weight:700;font-variant-numeric:tabular-nums}
+.lbr .sc.under{color:#FF453A}
+.lbempty{background:var(--card);border-radius:16px;padding:22px;text-align:center;color:var(--sub);font-size:13px;margin-top:12px}
 
 </style>
 </head>
@@ -571,7 +630,7 @@ window.SL = window.SL || {};
   };
 
   // 새 버전 감지: 서버의 version.json이 지금 실행 중인 버전과 다르면 한 번 새로고침
-  SL.VERSION = '0.9.5';
+  SL.VERSION = '0.9.7';
   SL.checkUpdate = async () => {
     try {
       const r = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' });
@@ -2071,6 +2130,104 @@ window.SL = window.SL || {};
 
 </script>
 <script>
+// 투어 일정 데이터 — 각 투어 공식 발표(2026년 8월 PGA, 10월 LPGA) 기준. 변경될 수 있으니 상세는 공식 사이트 확인
+// 행: [시작 MM-DD, 끝 MM-DD, 대회명, 코스, 장소, 표시(major/players/sig/playoff/tbd), 총상금]
+(function (SL) {
+  SL.TOURS = {
+    PGA: {
+      name: 'PGA 투어', season: 2027, site: 'https://www.pgatour.com/schedule', cur: '$',
+      note: '2027 시즌(1~8월) 일정. 가을 시리즈 일정은 추후 발표',
+      events: [
+        ['01-21', '01-24', 'The American Express', 'PGA West · La Quinta CC', 'La Quinta, 미국'],
+        ['01-27', '01-30', '토리 파인스 대회 (대회명 발표 전)', 'Torrey Pines GC', 'San Diego, 미국'],
+        ['02-04', '02-07', 'AT&T Pebble Beach Pro-Am', 'Pebble Beach Golf Links', 'Pebble Beach, 미국', 'sig'],
+        ['02-11', '02-14', 'WM Phoenix Open', 'TPC Scottsdale', 'Scottsdale, 미국'],
+        ['02-18', '02-21', 'The Genesis Invitational', 'Riviera CC', 'Pacific Palisades, 미국', 'sig'],
+        ['02-18', '02-21', '대회 미정 (제네시스와 같은 주)', '발표 전', '발표 전', 'tbd'],
+        ['02-25', '02-28', 'Cognizant Classic', 'PGA National (The Champion)', 'Palm Beach Gardens, 미국'],
+        ['03-04', '03-07', 'Cadillac Championship', 'Trump National Doral (Blue Monster)', 'Doral, 미국', 'sig'],
+        ['03-11', '03-14', 'THE PLAYERS Championship', 'TPC Sawgrass', 'Ponte Vedra Beach, 미국', 'players'],
+        ['03-18', '03-21', 'Arnold Palmer Invitational', 'Bay Hill Club & Lodge', 'Orlando, 미국', 'sig'],
+        ['03-25', '03-28', 'Texas Children\'s Houston Open', 'Memorial Park GC', 'Houston, 미국'],
+        ['04-01', '04-04', 'Valero Texas Open', 'TPC San Antonio', 'San Antonio, 미국'],
+        ['04-08', '04-11', '마스터스 (Masters Tournament)', 'Augusta National GC', 'Augusta, 미국', 'major'],
+        ['04-15', '04-18', 'RBC Heritage', 'Harbour Town Golf Links', 'Hilton Head Island, 미국', 'sig'],
+        ['04-22', '04-25', 'Zurich Classic of New Orleans', 'TPC Louisiana', 'Avondale, 미국'],
+        ['04-29', '05-02', 'THE CJ CUP Byron Nelson', 'TPC Craig Ranch', 'McKinney, 미국'],
+        ['05-06', '05-09', 'Valspar Championship', 'Innisbrook (Copperhead)', 'Palm Harbor, 미국'],
+        ['05-13', '05-16', 'Truist Championship', 'Quail Hollow Club', 'Charlotte, 미국', 'sig'],
+        ['05-13', '05-16', 'ONEflight Myrtle Beach Classic', 'The Dunes Golf & Beach Club', 'Myrtle Beach, 미국'],
+        ['05-20', '05-23', 'PGA 챔피언십', 'PGA Frisco', 'Frisco, 미국', 'major'],
+        ['05-27', '05-30', 'Charles Schwab Challenge', 'Colonial CC', 'Fort Worth, 미국'],
+        ['06-03', '06-06', 'the Memorial Tournament', 'Muirfield Village GC', 'Dublin, 미국', 'sig'],
+        ['06-10', '06-13', 'RBC Canadian Open', 'TPC Toronto at Osprey Valley', 'Toronto, 캐나다'],
+        ['06-17', '06-20', 'US 오픈', 'Pebble Beach Golf Links', 'Pebble Beach, 미국', 'major'],
+        ['06-24', '06-27', 'Travelers Championship', 'TPC River Highlands', 'Cromwell, 미국', 'sig'],
+        ['07-01', '07-04', 'John Deere Classic', 'TPC Deere Run', 'Silvis, 미국'],
+        ['07-08', '07-11', 'Genesis Scottish Open', 'The Renaissance Club', 'North Berwick, 스코틀랜드'],
+        ['07-08', '07-11', 'ISCO Championship', 'Hurstbourne CC', 'Louisville, 미국'],
+        ['07-15', '07-18', '디 오픈 (The Open Championship)', 'St Andrews (Old Course)', 'St Andrews, 스코틀랜드', 'major'],
+        ['07-15', '07-18', 'Corales Puntacana Championship', 'Puntacana Resort & Club', 'Punta Cana, 도미니카'],
+        ['07-22', '07-25', '3M Open', 'TPC Twin Cities', 'Blaine, 미국'],
+        ['07-29', '08-01', 'Sompo Championship', 'Silverado Resort (North)', 'Napa, 미국'],
+        ['08-05', '08-08', 'GO by Raymond James', 'Sedgefield CC', 'Greensboro, 미국'],
+        ['08-12', '08-15', 'FedEx St. Jude Championship', 'TPC Southwind', 'Memphis, 미국', 'playoff'],
+        ['08-19', '08-22', 'BMW Championship', 'Bellerive CC', 'St. Louis, 미국', 'playoff'],
+        ['08-26', '08-29', 'TOUR Championship', 'East Lake GC', 'Atlanta, 미국', 'playoff'],
+      ],
+    },
+    LPGA: {
+      name: 'LPGA 투어', season: 2027, site: 'https://www.lpga.com/tournaments', cur: '$',
+      note: '2027 시즌 일정 (총상금 1억 4700만 달러 이상)',
+      events: [
+        ['02-04', '02-07', 'Hilton Grand Vacations Tournament of Champions', 'Lake Nona G&CC', 'Orlando, 미국', '', 2.25e6],
+        ['02-18', '02-21', 'Honda LPGA Thailand', 'Siam CC', 'Pattaya, 태국', '', 2e6],
+        ['02-25', '02-28', 'HSBC Women\'s World Championship', 'Sentosa GC', '싱가포르', '', 3.1e6],
+        ['03-04', '03-07', 'Futu Ladies World Championship', 'Clearwater Bay G&CC', '홍콩', '', 3.4e6],
+        ['03-11', '03-14', 'Nanea Cup', 'Nanea Golf Club', 'Kailua-Kona, 하와이', '', 4e6],
+        ['03-18', '03-21', 'LOTTE Championship', 'Hoakalei CC', 'Ewa Beach, 하와이', '', 3e6],
+        ['03-25', '03-28', 'Ford Championship', 'Whirlwind GC', 'Phoenix, 미국', '', 2.25e6],
+        ['03-29', '04-01', 'Fortinet Founders Cup', 'Sharon Heights G&CC', 'Menlo Park, 미국', '', 3e6],
+        ['04-15', '04-18', 'JM Eagle LA Championship', 'Wilshire CC', 'Los Angeles, 미국', '', 4.75e6],
+        ['04-22', '04-25', '셰브론 챔피언십', 'Memorial Park GC', 'Houston, 미국', 'major', 9e6],
+        ['05-06', '05-09', 'Riviera Maya Open at Mayakoba', 'Mayakoba', 'Playa del Carmen, 멕시코', '', 2.5e6],
+        ['05-13', '05-16', 'Mizuho Americas Open', 'Mountain Ridge CC', 'West Caldwell, 미국', '', 3.25e6],
+        ['05-27', '05-30', 'The Classic', 'Corning CC', 'Corning, 미국', '', 5e6],
+        ['06-03', '06-06', 'US 여자오픈', 'Inverness Club', 'Toledo, 미국', 'major', 12.5e6],
+        ['06-11', '06-13', 'ShopRite LPGA Classic', 'Seaview (Bay Course)', 'Galloway, 미국', '', 2e6],
+        ['06-17', '06-20', 'Meijer LPGA Classic', 'Blythefield CC', 'Grand Rapids, 미국', '', 3.25e6],
+        ['06-24', '06-27', 'KPMG 위민스 PGA 챔피언십', 'Congressional CC', 'Bethesda, 미국', 'major', 13e6],
+        ['07-08', '07-11', '에비앙 챔피언십', 'Evian Resort GC', 'Évian-les-Bains, 프랑스', 'major', 9.1e6],
+        ['07-22', '07-25', 'The Championship', '발표 전', '잉글랜드', '', 4e6],
+        ['07-29', '08-01', 'AIG 여자오픈', 'Royal St George\'s GC', 'Sandwich, 잉글랜드', 'major', 10e6],
+        ['08-19', '08-22', 'CPKC Women\'s Open', 'Royal Ottawa GC', 'Ottawa, 캐나다', '', 2.75e6],
+        ['08-27', '08-30', 'FM Championship', 'TPC Boston', 'Norton, 미국', '', 4.7e6],
+        ['09-09', '09-12', 'Hanwha LIFEPLUS International Crown', 'Lake Merced GC', 'Daly City, 미국', '', 2.5e6],
+        ['09-16', '09-19', 'The Standard Portland Classic', 'Columbia Edgewater CC', 'Portland, 미국', '', 2.1e6],
+        ['09-24', '09-26', 'Walmart NW Arkansas Championship', 'Pinnacle CC', 'Rogers, 미국', '', 3e6],
+        ['09-30', '10-03', 'Dow Championship', 'Midland CC', 'Midland, 미국', '', 3.3e6],
+        ['10-14', '10-17', 'BMW 레이디스 챔피언십', '발표 전', '한국', '', 2.4e6],
+        ['10-21', '10-24', 'Buick LPGA Shanghai', '발표 전', '상하이, 중국', '', 3.3e6],
+        ['10-28', '10-31', 'Maybank Championship', 'Kuala Lumpur G&CC', '쿠알라룸푸르, 말레이시아', '', 3e6],
+        ['11-04', '11-08', 'Japan Classic', 'Taiheiyo Club', '이바라키, 일본', '', 3e6],
+        ['11-11', '11-14', 'The ANNIKA', 'Pelican GC', 'Belleair, 미국', '', 3.25e6],
+        ['11-18', '11-21', 'CME Group Tour Championship', 'Tiburon GC', 'Naples, 미국', '', 11e6],
+      ],
+    },
+    KPGA: {
+      name: 'KPGA 투어', season: 2027, site: 'https://www.kpga.co.kr', events: [],
+      pending: '2027 시즌 일정은 아직 발표 전이에요. 2026 시즌 일정은 3월 5일에 발표됐어요 (20개 대회).',
+    },
+    KLPGA: {
+      name: 'KLPGA 투어', season: 2027, site: 'https://klpga.co.kr', events: [],
+      pending: '2027 시즌 일정은 아직 발표 전이에요. 2026 시즌 일정은 2025년 12월 24일에 발표됐어요 (31개 대회, 총상금 347억 원).',
+    },
+  };
+  SL.TOUR_TAGS = { major: '메이저', players: '플레이어스', sig: '시그니처', playoff: '플레이오프', tbd: '미정' };
+})(window.SL);
+
+</script>
+<script>
 // 영상 위 그리기 레이어: 직선 / 원(크기 조절) / 색상 / 보이기 토글 / 되돌리기
 (function (SL) {
   SL.COLORS = [
@@ -3036,8 +3193,8 @@ window.SL = window.SL || {};
       <h2 class="sec">곧 추가될 기능</h2>
       <div class="grid3">
         <a class="card" href="#/shotdata"><span class="badge acc">준비중</span><div style="margin-top:8px;font-weight:700;font-size:14px">샷데이터</div><div class="tiny muted">카메라로 측정</div></a>
-        <a class="card" href="#/tour"><span class="badge acc">준비중</span><div style="margin-top:8px;font-weight:700;font-size:14px">대회정보</div><div class="tiny muted">PGA·KPGA 등</div></a>
-        <a class="card" href="#/store"><span class="badge acc">준비중</span><div style="margin-top:8px;font-weight:700;font-size:14px">스토어</div><div class="tiny muted">용품 모아보기</div></a>
+        <a class="card" href="#/tour"><span class="badge">NEW</span><div style="margin-top:8px;font-weight:700;font-size:14px">대회정보</div><div class="tiny muted">2027 투어 일정</div></a>
+        <a class="card" href="#/store"><span class="badge">NEW</span><div style="margin-top:8px;font-weight:700;font-size:14px">스토어</div><div class="tiny muted">내 스윙 맞춤 용품</div></a>
       </div></div>`;
     SL.$('#bell', view).onclick = () => SL.toast('새 알림이 없어요');
     SL.$('#who', view).onclick = editName;
@@ -3837,31 +3994,6 @@ window.SL = window.SL || {};
       <div class="card" style="padding:4px 16px">${items.map(([a, b], i) => `<div class="cause"><span class="ci ${i === 1 ? '' : 'warn'}">${SL.icon(i === 1 ? 'check' : 'shot')}</span><div><b>${a}</b><p>${b}</p></div></div>`).join('')}</div>`;
   });
 
-  SL.route('tour', (view) => {
-    const tours = ['PGA', 'LPGA', 'KPGA', 'KLPGA'];
-    view.innerHTML = `${SL.pageHead('대회')}
-      <div class="seg" id="tours">${tours.map((t, i) => `<button class="${i ? '' : 'on'}" data-t="${t}">${t}</button>`).join('')}</div>
-      <div class="soon-hero" style="margin-top:14px"><span class="tag">준비중</span><h2 id="tt">PGA 투어</h2><p>대회 일정 · 실시간 리더보드 · 선수 정보를 한곳에서 볼 수 있게 연동할 예정이에요.</p></div>
-      <h2 class="sec">이번 주 대회</h2>
-      <div class="card"><div class="skel" style="height:18px;width:60%"></div><div class="skel" style="height:12px;width:40%;margin-top:10px"></div></div>
-      <h2 class="sec">리더보드</h2>
-      <div class="card" style="padding:4px 16px">${[1, 2, 3, 4, 5].map(i => `<div class="lb-row"><b style="width:22px">${i}</b><div class="skel" style="height:14px;flex:1"></div><div class="skel" style="height:14px;width:40px"></div></div>`).join('')}</div>
-      <h2 class="sec">선수 정보</h2>
-      <div class="grid3">${[1, 2, 3].map(() => `<div class="card"><div class="skel" style="width:48px;height:48px;border-radius:50%;margin:0 auto"></div><div class="skel" style="height:12px;margin-top:10px"></div></div>`).join('')}</div>
-      <p class="tiny dim" style="margin-top:14px;text-align:center">데이터 연동 전 화면 구성입니다.</p>`;
-    SL.$('#tours', view).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; SL.$$('#tours button', view).forEach(x => x.classList.toggle('on', x === b)); SL.$('#tt', view).textContent = b.dataset.t + ' 투어'; });
-  });
-
-  SL.route('store', (view) => {
-    const cats = [['shirt', '골프웨어'], ['club', '클럽'], ['ball', '볼'], ['bag', '골프백']];
-    view.innerHTML = `${SL.pageHead('스토어')}
-      <div class="quick" style="margin-top:0">${cats.map(([i, t]) => `<a href="javascript:void 0" data-c="${t}"><span class="qi">${SL.icon(i)}</span>${t}</a>`).join('')}</div>
-      <div class="soon-hero" style="margin-top:18px"><span class="tag">준비중</span><h2>브랜드별 골프용품 모아보기</h2><p>내 스윙 진단 결과에 맞는 용품(예: 슬라이스 방지 드라이버)을 추천하는 기능으로 확장할 예정이에요.</p></div>
-      <h2 class="sec" id="ct">추천 상품</h2>
-      <div class="grid2">${[1, 2, 3, 4].map(() => `<div class="prod"><div class="pi skel" style="border-radius:0"></div><div class="pt"><div class="skel" style="height:12px;width:70%"></div><div class="skel" style="height:12px;width:40%;margin-top:8px"></div></div></div>`).join('')}</div>`;
-    view.addEventListener('click', e => { const a = e.target.closest('[data-c]'); if (a) { SL.$('#ct', view).textContent = a.dataset.c; SL.toast(`${a.dataset.c} 상품은 준비 중이에요`); } });
-  });
-
   SL.route('more', async (view) => {
     const s = SL.settings;
     view.innerHTML = `<header class="pagehead left" style="margin:0 0 8px"><h1 style="font-size:22px">MY</h1></header>
@@ -3904,6 +4036,291 @@ window.SL = window.SL || {};
     SL.$('#homePhoto', view).onclick = () => SL.editHomePhoto();
     SL.$('#wipe', view).onclick = async () => { if (confirm('저장된 모든 스윙 영상과 분석을 삭제할까요? 되돌릴 수 없어요.')) { await SL.db.clear(); SL.toast('모두 삭제했어요'); } };
     if (navigator.storage && navigator.storage.estimate) navigator.storage.estimate().then(e => SL.$('#usage', view).textContent = `${(e.usage / 1e6).toFixed(1)}MB 사용`).catch(() => {});
+  });
+})(window.SL);
+
+</script>
+<script>
+// 대회 정보: 투어별 시즌 일정, 다음 대회, 관심 대회, 공식 사이트·하이라이트 바로가기
+(function (SL) {
+  const FAV = 'sl-tour-fav';
+  const favs = () => { try { return JSON.parse(localStorage.getItem(FAV) || '[]'); } catch (e) { return []; } };
+  const setFavs = (l) => { try { localStorage.setItem(FAV, JSON.stringify(l)); } catch (e) {} };
+  const DAY = 864e5;
+  const day0 = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  const W = ['일', '월', '화', '수', '목', '금', '토'];
+
+  const expand = (key) => {
+    const T = SL.TOURS[key];
+    return T.events.map((r, i) => {
+      const [s, e, n, c, l, tag, purse] = r, y = T.season;
+      const st = new Date(y, +s.slice(0, 2) - 1, +s.slice(3)), en = new Date(y, +e.slice(0, 2) - 1, +e.slice(3));
+      return { id: `${key}-${y}-${i}`, tour: key, st, en, n, c, l, tag: tag || '', purse };
+    });
+  };
+  const status = (ev, now) => (now < ev.st ? 'up' : now > ev.en ? 'done' : 'live');
+  const fmtD = (d) => `${d.getMonth() + 1}.${d.getDate()}(${W[d.getDay()]})`;
+  const money = (v, cur) => (v ? (cur === '$' ? `$${parseFloat((v / 1e6).toFixed(2))}M` : `${v}억 원`) : '');
+
+  // ---------- 리더보드: ESPN 공개 스코어 데이터 (PGA·LPGA만 제공) ----------
+  const ESPN = { PGA: 'pga', LPGA: 'lpga' };
+  const parseScore = (x) => (x == null || x === '' ? null : x === 'E' ? 0 : parseInt(x, 10));
+  SL.tourLive = async (key) => {
+    const lg = ESPN[key]; if (!lg) return null;
+    const r = await fetch(`https://site.api.espn.com/apis/site/v2/sports/golf/${lg}/scoreboard`, { cache: 'no-store' });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const j = await r.json(), ev = (j.events || [])[0]; if (!ev) return null;
+    const comp = (ev.competitions || [])[0] || {}, st = (ev.status && ev.status.type) || {};
+    const round = (ev.status && ev.status.period) || Math.max(0, ...(comp.competitors || []).map(c => (c.linescores || []).length));
+    const players = (comp.competitors || []).map(c => {
+      const ls = (c.linescores || []).find(l => l.period === round) || null;
+      return { order: c.order || 999, name: (c.athlete && (c.athlete.shortName || c.athlete.displayName)) || '',
+        full: (c.athlete && c.athlete.displayName) || '', flag: (c.athlete && c.athlete.flag && c.athlete.flag.href) || '',
+        country: (c.athlete && c.athlete.flag && c.athlete.flag.alt) || '', total: c.score || '', tv: parseScore(c.score),
+        today: ls && ls.displayValue ? ls.displayValue : '-' };
+    }).sort((a, b) => a.order - b.order);
+    // 공동 순위 (T2 등)
+    players.forEach((p, i) => {
+      const same = players.filter(q => q.tv != null && q.tv === p.tv);
+      const first = players.findIndex(q => q.tv === p.tv);
+      p.pos = p.tv == null ? '-' : (same.length > 1 ? 'T' : '') + (first + 1);
+    });
+    return { name: ev.name, start: new Date(ev.date), end: new Date(ev.endDate), state: st.state, desc: st.description || '', round, players };
+  };
+  const scoreCls = (x) => { const v = parseScore(x); return v == null || isNaN(v) ? '' : v < 0 ? 'under' : v > 0 ? 'over' : ''; };
+
+  SL.route('tour', (view, params) => {
+    let key = params.t && SL.TOURS[params.t] ? params.t : (SL.settings.tour || 'PGA'), filter = 'all';
+    view.innerHTML = `${SL.pageHead('대회 LIVE')}
+      <div class="seg light" id="tours">${Object.keys(SL.TOURS).map(t => `<button data-t="${t}">${t}</button>`).join('')}</div>
+      <div id="tlive"></div>
+      <div id="tbody"></div>`;
+    const body = SL.$('#tbody', view), liveEl = SL.$('#tlive', view);
+    let live = {}, timer = null, showAll = false;
+
+    const hero = (o) => `<div class="thero" ${o.ev ? `data-ev="${o.ev}"` : ''}>
+        <svg class="thbg" viewBox="0 0 400 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c2a3a"/><stop offset="1" stop-color="#0d1410"/></linearGradient>
+          <linearGradient id="fw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3f7d32"/><stop offset="1" stop-color="#1d4019"/></linearGradient></defs>
+          <rect width="400" height="200" fill="url(#sky)"/>
+          <path d="M0 120 Q80 95 170 108 T400 100 V200 H0Z" fill="#17301a"/>
+          <path d="M0 150 Q120 118 230 128 T400 122 V200 H0Z" fill="url(#fw)"/>
+          <ellipse cx="290" cy="128" rx="46" ry="9" fill="#5fae47" opacity=".9"/>
+          <path d="M296 126 V92" stroke="#eee" stroke-width="1.6"/><path d="M296 92 l14 5 -14 5Z" fill="#C6FF00"/>
+        </svg>
+        <div class="thshade"></div>
+        <div class="thtop"><span class="thtour">${SL.TOURS[key].name.replace(' 투어', ' TOUR')}</span>${o.badge || ''}</div>
+        <div class="thinfo"><b>${SL.esc(o.title)}</b><span>${SL.esc(o.sub)}</span></div>
+        <a class="thplay" href="${o.play}" target="_blank" rel="noopener" aria-label="영상 보기">${SL.icon('play')}</a>
+      </div>`;
+
+    const renderLive = () => {
+      const T = SL.TOURS[key], L = live[key], now = new Date();
+      const evs = T.events.length ? expand(key) : [], d0 = day0(now);
+      const next = evs.find(e => status(e, d0) === 'live') || evs.find(e => status(e, d0) === 'up');
+      const yt = (q) => `https://www.youtube.com/results?search_query=${encodeURIComponent(q)}`;
+      let h = '';
+      if (L && L.players && L.players.length && L.state !== 'pre') {
+        const isLive = L.state === 'in';
+        h += hero({ title: L.name, sub: isLive ? `Round ${L.round}` : `최종 결과 · ${fmtD(L.end)}`,
+          badge: isLive ? '<span class="livebadge">● LIVE</span>' : '<span class="donebadge">종료</span>', play: yt(`${L.name} ${isLive ? 'live' : 'highlights'}`) });
+        const list = showAll ? L.players : L.players.slice(0, 10);
+        h += `<div class="row" style="justify-content:space-between;margin:20px 2px 8px"><b style="font-size:16px">리더보드</b><span class="tiny muted">${isLive ? '1분마다 갱신' : ''}</span></div>
+          <div class="lbt"><div class="lbh"><span>순위</span><span>선수</span><span>합계</span><span>${isLive ? '오늘' : `R${L.round}`}</span></div>
+          ${list.map(p => `<div class="lbr"><span class="ps">${SL.esc(p.pos)}</span>
+            <span class="pl">${/^https:\/\//.test(p.flag) ? `<img src="${SL.esc(p.flag)}" alt="${SL.esc(p.country)}" loading="lazy">` : '<i></i>'}<b>${SL.esc(p.name)}</b></span>
+            <span class="sc ${scoreCls(p.total)}">${SL.esc(p.total || '-')}</span><span class="sc ${scoreCls(p.today)}">${SL.esc(p.today)}</span></div>`).join('')}</div>
+          ${L.players.length > 10 ? `<button class="btn sm block" id="lball" style="margin-top:8px">${showAll ? '접기' : `전체 ${L.players.length}명 보기`}</button>` : ''}
+          <p class="tiny dim" style="margin-top:6px">스코어: ESPN 공개 데이터 · 실제 중계와 약간 차이가 날 수 있어요</p>`;
+      } else if (next) {
+        const isLive = status(next, d0) === 'live', dd = Math.round((next.st - d0) / DAY);
+        h += hero({ ev: next.id, title: next.n, sub: `${fmtD(next.st)} ~ ${fmtD(next.en)} · ${next.c}`,
+          badge: isLive ? '<span class="livebadge">● LIVE</span>' : `<span class="ddbadge">D-${dd}</span>`, play: yt(`${next.n.replace(/\s*\(.*\)$/, '')} highlights`) });
+        h += `<div class="lbempty">${ESPN[key] ? (L === undefined ? '리더보드 불러오는 중…' : L === false ? '리더보드를 불러오지 못했어요. 잠시 후 다시 열어 주세요.' : '대회가 시작되면 여기에 리더보드가 나와요.') : `${T.name} 리더보드는 아직 지원하지 않아요.`}</div>`;
+      } else if (!T.events.length) {
+        h += hero({ title: `${T.season} ${T.name}`, sub: '시즌 일정 발표 전', badge: '', play: yt(`${T.name} highlights`) });
+      }
+      liveEl.innerHTML = h;
+    };
+
+    const loadLive = async () => {
+      if (!ESPN[key]) { renderLive(); return; }
+      const k = key;
+      try { live[k] = (await SL.tourLive(k)) || null; } catch (e) { console.warn('live', e); live[k] = false; }
+      if (k === key) renderLive();
+      clearTimeout(timer);
+      if (live[k] && live[k].state === 'in') timer = setTimeout(loadLive, 60000);
+    };
+
+    const render = () => {
+      SL.$$('#tours button', view).forEach(b => b.classList.toggle('on', b.dataset.t === key));
+      const T = SL.TOURS[key], now = day0(new Date()), fv = favs();
+      renderLive();
+      if (!T.events.length) {
+        body.innerHTML = `<div class="soon-hero" style="margin-top:14px"><span class="tag">${T.season} 시즌</span><h2>${T.name}</h2>
+            <p>${SL.esc(T.pending)}</p><p>발표되면 앱 업데이트로 추가할게요.</p></div>
+          <a class="btn block" style="margin-top:12px" href="${T.site}" target="_blank" rel="noopener">${T.name} 공식 사이트</a>`;
+        return;
+      }
+      const evs = expand(key);
+      const next = evs.find(e => status(e, now) === 'live') || evs.find(e => status(e, now) === 'up');
+      const shown = evs.filter(e => filter === 'all' || (filter === 'fav' ? fv.includes(e.id) : filter === 'major' ? (e.tag === 'major' || e.tag === 'players') : status(e, now) !== 'done'));
+      let month = -1;
+      const rows = shown.map(e => {
+        const head = e.st.getMonth() !== month ? `<div class="small muted" style="margin:16px 2px 6px">${e.st.getMonth() + 1}월</div>` : '';
+        month = e.st.getMonth();
+        const stt = status(e, now);
+        return `${head}<div class="ev ${stt}" data-ev="${e.id}">
+          <div class="evd"><b>${e.st.getDate()}</b><span>${W[e.st.getDay()]}</span></div>
+          <div class="evm"><b>${SL.esc(e.n)}</b><span>${SL.esc(e.c)} · ${SL.esc(e.l)}</span>
+            <div class="evt">${e.tag ? `<em class="tg ${e.tag}">${SL.TOUR_TAGS[e.tag]}</em>` : ''}${stt === 'live' ? '<em class="tg live">진행 중</em>' : stt === 'done' ? '<em class="tg done">종료</em>' : ''}${e.purse ? `<em class="tg">${money(e.purse, T.cur)}</em>` : ''}</div></div>
+          <button class="star ${fv.includes(e.id) ? 'on' : ''}" data-fav="${e.id}" aria-label="관심 대회">★</button></div>`;
+      }).join('');
+      const dd = next ? Math.round((next.st - now) / DAY) : null;
+      body.innerHTML = `
+        <div class="row" style="justify-content:space-between;margin-top:24px"><b style="font-size:15px">${T.season} ${T.name}</b><span class="small muted">${evs.length}개 대회</span></div>
+        <div class="chips" id="tf" style="margin-top:8px">${[['all', '전체'], ['up', '남은 대회'], ['major', '메이저'], ['fav', `관심 대회 ${fv.filter(x => x.startsWith(key)).length || ''}`]].map(([k, n]) => `<button class="chip ${filter === k ? 'on' : ''}" data-f="${k}">${n}</button>`).join('')}</div>
+        ${rows || `<div class="empty" style="margin-top:16px">${filter === 'fav' ? '★를 눌러 관심 대회를 추가해 보세요' : '대회가 없어요'}</div>`}
+        <p class="tiny dim" style="margin-top:18px;line-height:1.6">${SL.esc(T.note)}. 일정·코스·상금은 변경될 수 있으니 <a href="${T.site}" target="_blank" rel="noopener" style="text-decoration:underline">공식 사이트</a>에서 확인하세요.</p>`;
+    };
+
+    const detail = (id) => {
+      const e = expand(key).find(x => x.id === id); if (!e) return;
+      const T = SL.TOURS[key], q = `${e.n.replace(/\s*\(.*\)$/, '')} ${T.season} highlights`;
+      SL.sheet(`<h3>${SL.esc(e.n)}</h3>
+        <div class="card" style="margin-top:6px">
+          <div class="list-row"><span>일정</span><b>${fmtD(e.st)} ~ ${fmtD(e.en)}</b></div>
+          <div class="list-row"><span>코스</span><b style="text-align:right">${SL.esc(e.c)}</b></div>
+          <div class="list-row"><span>장소</span><b>${SL.esc(e.l)}</b></div>
+          ${e.tag ? `<div class="list-row"><span>구분</span><b>${SL.TOUR_TAGS[e.tag]}</b></div>` : ''}
+          ${e.purse ? `<div class="list-row"><span>총상금</span><b>${money(e.purse, T.cur)}</b></div>` : ''}
+        </div>
+        <div class="grid2" style="margin-top:12px">
+          <a class="btn sm" href="${T.site}" target="_blank" rel="noopener">공식 일정 보기</a>
+          <a class="btn sm" href="https://www.youtube.com/results?search_query=${encodeURIComponent(q)}" target="_blank" rel="noopener">${SL.icon('youtube')}하이라이트</a>
+        </div>
+        <button class="btn primary block" style="margin-top:10px" id="dfav">${favs().includes(id) ? '관심 대회에서 빼기' : '★ 관심 대회에 추가'}</button>`,
+      (sh, close) => { SL.$('#dfav', sh).onclick = () => { toggleFav(id); close(); }; });
+    };
+    const toggleFav = (id) => {
+      const l = favs(), i = l.indexOf(id);
+      if (i >= 0) l.splice(i, 1); else l.push(id);
+      setFavs(l); SL.toast(i >= 0 ? '관심 대회에서 뺐어요' : '관심 대회에 추가했어요'); render();
+    };
+
+    view.addEventListener('click', e => {
+      const t = e.target.closest('#tours button'); if (t) { key = t.dataset.t; filter = 'all'; showAll = false; SL.settings.tour = key; SL.saveSettings(); render(); if (live[key] === undefined) loadLive(); return; }
+      if (e.target.closest('#lball')) { showAll = !showAll; renderLive(); return; }
+      if (e.target.closest('.thplay')) return;
+      const f = e.target.closest('[data-f]'); if (f) { filter = f.dataset.f; render(); return; }
+      const s = e.target.closest('[data-fav]'); if (s) { toggleFav(s.dataset.fav); return; }
+      const ev = e.target.closest('[data-ev]'); if (ev) detail(ev.dataset.ev);
+    });
+    render(); loadLive();
+    return () => clearTimeout(timer);
+  });
+})(window.SL);
+
+</script>
+<script>
+// 스토어: 내 스윙 진단에 맞는 연습용품 추천 + 카테고리별 고르는 법. 판매는 하지 않고 쇼핑몰 검색으로 연결
+(function (SL) {
+  // fix: 도움이 되는 진단 항목 id (analyzer 진단과 같은 키)
+  const ITEMS = [
+    { id: 'stick', cat: 'practice', icon: 'line', n: '얼라인먼트 스틱', q: '골프 얼라인먼트 스틱',
+      d: '바닥에 놓아 발·어깨 방향을 맞추고, 허리 옆에 세워 스웨이를 막는 연습 막대예요.',
+      use: '타깃 선에 하나, 볼 앞에 하나 / 오른쪽 골반 옆에 세워서 백스윙 때 닿지 않게', fix: ['sway', 'over_top', 'inside_out', 'inside_takeaway', 'hang_back'] },
+    { id: 'impactbag', cat: 'practice', icon: 'target', n: '임팩트 백', q: '골프 임팩트백',
+      d: '천 가방을 클럽으로 치면서 임팩트 순간의 손·몸 위치를 익혀요.',
+      use: '손이 헤드보다 앞, 왼팔이 펴진 상태로 백을 미는 느낌', fix: ['casting', 'hang_back', 'lead_arm_bent', 'early_ext'] },
+    { id: 'tempo', cat: 'practice', icon: 'trend', n: '템포 트레이너 (휘는 샤프트 연습기)', q: '골프 템포 스윙 연습기',
+      d: '샤프트가 휘어서 서두르면 박자가 틀어지는 게 느껴져요. 백스윙:다운스윙 3:1 감각에 좋아요.',
+      use: '연속 스윙 10회, 탑에서 샤프트 휨이 느껴질 때 전환', fix: ['tempo_fast', 'tempo_slow', 'casting', 'over_swing'] },
+    { id: 'band', cat: 'practice', icon: 'stack', n: '팔 연결 밴드 (암 밴드)', q: '골프 스윙 팔 밴드 연습',
+      d: '양팔 윗부분을 묶어 팔과 몸통이 함께 돌게 만들어요.',
+      use: '하프 스윙부터, 밴드가 빠지지 않게 몸통 회전으로', fix: ['flying_elbow', 'lead_arm_bent', 'over_top', 'hands_high'] },
+    { id: 'mirror', cat: 'practice', icon: 'posture', n: '스윙 자세 거울', q: '골프 스윙 거울',
+      d: '어드레스·탑 자세를 눈으로 바로 확인해요. 앱의 자세 보조선과 같이 쓰기 좋아요.',
+      use: '척추 각도·무릎 굽힘·머리 위치를 멈춘 자세로 확인', fix: ['posture_loss', 'spine_too_bent', 'spine_upright', 'knee_bend', 'head_move'] },
+    { id: 'roller', cat: 'practice', icon: 'skeleton', n: '스트레칭 밴드 · 폼롤러', q: '골프 스트레칭 밴드',
+      d: '어깨·흉추 회전 범위를 늘려서 백스윙 회전이 짧은 경우에 도움이 돼요.',
+      use: '연습 전 5분 흉추 회전 스트레칭', fix: ['short_turn', 'over_swing', 'early_ext'] },
+    { id: 'net', cat: 'practice', icon: 'target', n: '연습용 네트 · 스윙 매트', q: '골프 연습 네트 매트',
+      d: '집이나 마당에서 실제로 공을 치며 연습할 때 필요해요.', use: '촬영할 때 배경이 단순해져 분석도 잘 돼요', fix: [] },
+    { id: 'tripod', cat: 'gear', icon: 'camera', n: '휴대폰 삼각대', q: '휴대폰 삼각대 골프 촬영',
+      d: '스윙 분석 정확도는 촬영 각도에서 결정돼요. 허리 높이, 손 높이에 고정해 찍으세요.',
+      use: '측면: 공 뒤 타깃 방향 / 정면: 몸 정면, 둘 다 1080p', fix: [] },
+    { id: 'rangefinder', cat: 'gear', icon: 'target', n: '거리측정기', q: '골프 거리측정기',
+      d: '레이저형은 핀까지 정확한 거리, GPS형은 그린 앞·뒤 거리를 보여줘요.', use: '대회 규칙상 경사 보정 기능은 끄고 사용', fix: [] },
+    { id: 'monitor', cat: 'gear', icon: 'shot', n: '휴대용 론치 모니터', q: '휴대용 론치모니터 골프',
+      d: '볼 스피드·발사각·스핀을 측정해요. 앱의 샷 데이터 기능과 함께 쓰면 좋아요.', use: '연습장 매트 위 일정한 위치에 두고 측정', fix: [] },
+    { id: 'gloves', cat: 'wear', icon: 'shirt', n: '골프 장갑', q: '골프 장갑', d: '손에 딱 맞게(손가락 끝 여유 없이) 고르면 그립이 안정돼요.', use: '연습용·라운드용 분리', fix: [] },
+    { id: 'shoes', cat: 'wear', icon: 'shirt', n: '골프화', q: '골프화', d: '하체 고정이 약해 스웨이가 있다면 접지력이 좋은 스파이크형이 도움이 돼요.', use: '', fix: ['sway'] },
+  ];
+  // 클럽·볼은 상품보다 '고르는 법'이 먼저
+  const GUIDES = {
+    club: [
+      ['드라이버', '슬라이스가 잦다면 무게추를 힐(안쪽)로 옮길 수 있는 모델이나 드로우 성향 모델을 시타해 보세요. 로프트는 10.5° 이상이 탄도 확보에 유리해요.', '드라이버'],
+      ['우드 · 유틸', '롱아이언(3~5번)이 어렵다면 같은 거리의 유틸리티로 바꾸는 게 일반적이에요. 우드는 3번보다 5번이 띄우기 쉬워요.', '골프 유틸리티'],
+      ['아이언', '캐비티백은 실수 관용성이 크고, 머슬백은 컨트롤이 좋지만 어려워요. 입문·중급은 캐비티백부터.', '골프 아이언 세트'],
+      ['웨지', '피칭웨지 로프트부터 4~6° 간격으로 맞추세요 (예: 46° · 52° · 56°). 바운스가 크면 뒷땅에 강해요.', '골프 웨지'],
+      ['샤프트', '강도(R·SR·S)는 헤드스피드 기준이에요. 매장에서 측정 후 결정하는 걸 권해요.', '골프 피팅'],
+    ],
+    ball: [
+      ['투피스 (디스턴스)', '단단하고 스핀이 적어 멀리 가요. 입문자·연습용.', '디스턴스 골프공'],
+      ['3~4피스 (투어)', '우레탄 커버로 그린 주변 스핀이 많아요. 숏게임이 중요해지면.', '투어 골프공'],
+      ['로스트볼', '연습·입문 라운드용으로 부담이 적어요.', '로스트볼'],
+    ],
+  };
+  const CATS = [['fit', '내 스윙 맞춤', 'ai'], ['practice', '연습용품', 'drill'], ['club', '클럽', 'club'], ['ball', '볼', 'ball'], ['gear', '장비·촬영', 'camera'], ['wear', '웨어', 'shirt']];
+  const shopLinks = (q) => `<div class="shop"><a href="https://search.shopping.naver.com/search/all?query=${encodeURIComponent(q)}" target="_blank" rel="noopener">네이버쇼핑</a>
+    <a href="https://www.coupang.com/np/search?q=${encodeURIComponent(q)}" target="_blank" rel="noopener">쿠팡</a></div>`;
+  const card = (it, why) => `<div class="sitem"><span class="si">${SL.icon(it.icon)}</span><div class="sm">
+      <b>${SL.esc(it.n)}</b>${why ? `<div class="why">${SL.esc(why)}</div>` : ''}<p>${SL.esc(it.d)}</p>${it.use ? `<p class="tiny dim">쓰는 법 · ${SL.esc(it.use)}</p>` : ''}${shopLinks(it.q)}</div></div>`;
+
+  SL.route('store', async (view, params) => {
+    let cat = params.c || 'fit';
+    view.innerHTML = `${SL.pageHead('스토어')}
+      <div class="chips" id="scat">${CATS.map(([k, n, i]) => `<button class="chip" data-c="${k}">${n}</button>`).join('')}</div>
+      <div id="sbody" style="margin-top:12px"></div>
+      <p class="tiny dim" style="margin-top:18px;line-height:1.6">SwingLab은 상품을 직접 판매하지 않아요. 버튼을 누르면 각 쇼핑몰 검색 결과로 이동하며, 가격·재고는 쇼핑몰에서 확인하세요. 제휴(수수료) 링크가 아니에요.</p>`;
+    const body = SL.$('#sbody', view);
+
+    // 가장 최근 분석 기록의 진단
+    let latest = null;
+    try {
+      const all = (await SL.db.all()).filter(r => r.diagnosis && r.diagnosis.issues).sort((a, b) => b.createdAt - a.createdAt);
+      latest = all[0] || null;
+    } catch (e) {}
+
+    const render = () => {
+      SL.$$('#scat .chip', view).forEach(b => b.classList.toggle('on', b.dataset.c === cat));
+      if (cat === 'fit') {
+        const issues = latest ? latest.diagnosis.issues : [];
+        const picks = [];
+        issues.forEach(is => ITEMS.forEach(it => {
+          if (!it.fix.includes(is.id)) return;
+          const p = picks.find(x => x.it === it), name = ((SL.issueLib.get(is.id) || {}).name) || is.short || is.id;
+          if (p) { if (!p.why.includes(name)) p.why.push(name); } else picks.push({ it, why: [name], sev: is.severity || 1 });
+        }));
+        picks.sort((a, b) => b.why.length - a.why.length || b.sev - a.sev);
+        body.innerHTML = !latest
+          ? `<div class="soon-hero"><span class="tag">맞춤 추천</span><h2>스윙을 먼저 분석해 주세요</h2><p>분석 결과의 문제점에 맞는 연습용품을 골라 드려요.</p>
+              <a class="btn sm primary" style="margin-top:12px" href="#/analyze">${SL.icon('upload')}스윙 분석하기</a></div>`
+          : !picks.length
+            ? `<div class="soon-hero"><span class="tag">맞춤 추천</span><h2>눈에 띄는 문제가 없었어요</h2><p>최근 분석(${SL.fmtDate(latest.createdAt)})에서 큰 문제가 발견되지 않았어요. 기본 연습용품을 둘러보세요.</p></div>
+               <div style="margin-top:10px">${ITEMS.filter(i => i.cat === 'practice').slice(0, 3).map(i => card(i)).join('')}</div>`
+            : `<div class="small muted" style="margin:0 2px 8px">최근 분석 ${SL.fmtDate(latest.createdAt)} 진단 기준</div>
+               ${picks.slice(0, 5).map(p => card(p.it, '→ ' + p.why.join(', ') + ' 교정에 도움')).join('')}`;
+      } else if (GUIDES[cat]) {
+        body.innerHTML = `<div class="small muted" style="margin:0 2px 8px">고르는 법</div>` + GUIDES[cat].map(([t, d, q]) =>
+          `<div class="sitem"><span class="si">${SL.icon(cat)}</span><div class="sm"><b>${t}</b><p>${SL.esc(d)}</p>${shopLinks(q)}</div></div>`).join('');
+      } else {
+        body.innerHTML = ITEMS.filter(i => i.cat === cat).map(i => card(i)).join('');
+      }
+    };
+    SL.$('#scat', view).addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (b) { cat = b.dataset.c; render(); } });
+    render();
   });
 })(window.SL);
 

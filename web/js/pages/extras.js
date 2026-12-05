@@ -9,31 +9,6 @@
       <div class="card" style="padding:4px 16px">${items.map(([a, b], i) => `<div class="cause"><span class="ci ${i === 1 ? '' : 'warn'}">${SL.icon(i === 1 ? 'check' : 'shot')}</span><div><b>${a}</b><p>${b}</p></div></div>`).join('')}</div>`;
   });
 
-  SL.route('tour', (view) => {
-    const tours = ['PGA', 'LPGA', 'KPGA', 'KLPGA'];
-    view.innerHTML = `${SL.pageHead('대회')}
-      <div class="seg" id="tours">${tours.map((t, i) => `<button class="${i ? '' : 'on'}" data-t="${t}">${t}</button>`).join('')}</div>
-      <div class="soon-hero" style="margin-top:14px"><span class="tag">준비중</span><h2 id="tt">PGA 투어</h2><p>대회 일정 · 실시간 리더보드 · 선수 정보를 한곳에서 볼 수 있게 연동할 예정이에요.</p></div>
-      <h2 class="sec">이번 주 대회</h2>
-      <div class="card"><div class="skel" style="height:18px;width:60%"></div><div class="skel" style="height:12px;width:40%;margin-top:10px"></div></div>
-      <h2 class="sec">리더보드</h2>
-      <div class="card" style="padding:4px 16px">${[1, 2, 3, 4, 5].map(i => `<div class="lb-row"><b style="width:22px">${i}</b><div class="skel" style="height:14px;flex:1"></div><div class="skel" style="height:14px;width:40px"></div></div>`).join('')}</div>
-      <h2 class="sec">선수 정보</h2>
-      <div class="grid3">${[1, 2, 3].map(() => `<div class="card"><div class="skel" style="width:48px;height:48px;border-radius:50%;margin:0 auto"></div><div class="skel" style="height:12px;margin-top:10px"></div></div>`).join('')}</div>
-      <p class="tiny dim" style="margin-top:14px;text-align:center">데이터 연동 전 화면 구성입니다.</p>`;
-    SL.$('#tours', view).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; SL.$$('#tours button', view).forEach(x => x.classList.toggle('on', x === b)); SL.$('#tt', view).textContent = b.dataset.t + ' 투어'; });
-  });
-
-  SL.route('store', (view) => {
-    const cats = [['shirt', '골프웨어'], ['club', '클럽'], ['ball', '볼'], ['bag', '골프백']];
-    view.innerHTML = `${SL.pageHead('스토어')}
-      <div class="quick" style="margin-top:0">${cats.map(([i, t]) => `<a href="javascript:void 0" data-c="${t}"><span class="qi">${SL.icon(i)}</span>${t}</a>`).join('')}</div>
-      <div class="soon-hero" style="margin-top:18px"><span class="tag">준비중</span><h2>브랜드별 골프용품 모아보기</h2><p>내 스윙 진단 결과에 맞는 용품(예: 슬라이스 방지 드라이버)을 추천하는 기능으로 확장할 예정이에요.</p></div>
-      <h2 class="sec" id="ct">추천 상품</h2>
-      <div class="grid2">${[1, 2, 3, 4].map(() => `<div class="prod"><div class="pi skel" style="border-radius:0"></div><div class="pt"><div class="skel" style="height:12px;width:70%"></div><div class="skel" style="height:12px;width:40%;margin-top:8px"></div></div></div>`).join('')}</div>`;
-    view.addEventListener('click', e => { const a = e.target.closest('[data-c]'); if (a) { SL.$('#ct', view).textContent = a.dataset.c; SL.toast(`${a.dataset.c} 상품은 준비 중이에요`); } });
-  });
-
   SL.route('more', async (view) => {
     const s = SL.settings;
     view.innerHTML = `<header class="pagehead left" style="margin:0 0 8px"><h1 style="font-size:22px">MY</h1></header>

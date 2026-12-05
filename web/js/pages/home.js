@@ -235,8 +235,8 @@
       <h2 class="sec">곧 추가될 기능</h2>
       <div class="grid3">
         <a class="card" href="#/shotdata"><span class="badge acc">준비중</span><div style="margin-top:8px;font-weight:700;font-size:14px">샷데이터</div><div class="tiny muted">카메라로 측정</div></a>
-        <a class="card" href="#/tour"><span class="badge acc">준비중</span><div style="margin-top:8px;font-weight:700;font-size:14px">대회정보</div><div class="tiny muted">PGA·KPGA 등</div></a>
-        <a class="card" href="#/store"><span class="badge acc">준비중</span><div style="margin-top:8px;font-weight:700;font-size:14px">스토어</div><div class="tiny muted">용품 모아보기</div></a>
+        <a class="card" href="#/tour"><span class="badge">NEW</span><div style="margin-top:8px;font-weight:700;font-size:14px">대회정보</div><div class="tiny muted">2027 투어 일정</div></a>
+        <a class="card" href="#/store"><span class="badge">NEW</span><div style="margin-top:8px;font-weight:700;font-size:14px">스토어</div><div class="tiny muted">내 스윙 맞춤 용품</div></a>
       </div></div>`;
     SL.$('#bell', view).onclick = () => SL.toast('새 알림이 없어요');
     SL.$('#who', view).onclick = editName;

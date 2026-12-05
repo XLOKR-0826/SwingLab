@@ -416,3 +416,62 @@ table.t td{padding:9px 4px;border-bottom:1px solid var(--line);font-variant-nume
 .cmp-slot .src{position:absolute;left:8px;bottom:8px;background:rgba(0,0,0,.6);padding:2px 7px;border-radius:6px;font-size:10px;color:#ddd;z-index:2;max-width:calc(100% - 16px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cmp-ctrl .mark{width:100%;margin-top:8px;font-size:12px}
 .cmp-ctrl .mark b{color:var(--accent)}
+/* 대회 */
+.nextev{background:linear-gradient(135deg,var(--accent-soft),var(--card));border-radius:22px;padding:20px;margin-top:14px;cursor:pointer}
+.nextev .tag{display:inline-block;background:var(--accent);color:var(--accent-ink);font-size:12px;font-weight:800;padding:4px 9px;border-radius:8px;margin-bottom:10px}
+.nextev h2{font-size:19px;line-height:1.3}
+.nextev p{color:var(--sub);font-size:13px;margin-top:5px}
+.ev{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:14px;padding:12px;margin-top:8px;cursor:pointer}
+.ev.done{opacity:.5}
+.ev .evd{width:40px;text-align:center;flex:none}
+.ev .evd b{display:block;font-size:19px}
+.ev .evd span{font-size:11px;color:var(--sub)}
+.ev .evm{flex:1;min-width:0}
+.ev .evm b{display:block;font-size:14px;line-height:1.3}
+.ev .evm>span{display:block;font-size:12px;color:var(--sub);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ev .evt{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}
+.tg{font-style:normal;font-size:10.5px;font-weight:700;padding:2px 6px;border-radius:6px;background:var(--card2);color:var(--sub)}
+.tg.major,.tg.players{background:var(--accent);color:var(--accent-ink)}
+.tg.sig{background:var(--accent-soft);color:var(--accent)}
+.tg.playoff{background:#2b3a55;color:#9cc3ff}
+.tg.live{background:#FF3B30;color:#fff}
+.ev .star{background:none;border:0;font-size:20px;color:var(--line);padding:6px;flex:none}
+.ev .star.on{color:#FFD60A}
+/* 스토어 */
+.sitem{display:flex;gap:12px;background:var(--card);border-radius:16px;padding:14px;margin-top:10px}
+.sitem .si{width:44px;height:44px;border-radius:12px;background:var(--card2);display:grid;place-items:center;flex:none;color:var(--accent)}
+.sitem .si svg{width:22px;height:22px}
+.sitem .sm{flex:1;min-width:0}
+.sitem .sm b{font-size:15px}
+.sitem .sm p{font-size:13px;color:var(--sub);margin-top:5px;line-height:1.5}
+.sitem .why{display:block;width:fit-content;margin-top:6px;font-size:12px;font-weight:700;color:var(--accent);background:var(--accent-soft);padding:3px 8px;border-radius:7px}
+.sitem .shop{display:flex;gap:6px;margin-top:10px}
+.sitem .shop a{font-size:12px;font-weight:700;padding:7px 11px;border-radius:9px;background:var(--card2);color:var(--text)}
+/* 대회 LIVE */
+.seg.light button.on{background:#fff;color:#000}
+.thero{position:relative;margin-top:14px;border-radius:18px;overflow:hidden;aspect-ratio:2/1;background:#111;cursor:pointer}
+.thero .thbg{position:absolute;inset:0;width:100%;height:100%}
+.thero .thshade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.15),rgba(0,0,0,.75))}
+.thero .thtop{position:absolute;left:14px;right:14px;top:12px;display:flex;justify-content:space-between;align-items:center}
+.thero .thtour{font-size:11px;font-weight:800;letter-spacing:.06em;color:#fff;opacity:.9}
+.livebadge{background:#FF3B30;color:#fff;font-size:11px;font-weight:800;padding:3px 8px;border-radius:7px}
+.ddbadge{background:var(--accent);color:var(--accent-ink);font-size:11px;font-weight:800;padding:3px 8px;border-radius:7px}
+.donebadge{background:rgba(255,255,255,.2);color:#fff;font-size:11px;font-weight:800;padding:3px 8px;border-radius:7px}
+.thero .thinfo{position:absolute;left:14px;right:70px;bottom:14px}
+.thero .thinfo b{display:block;font-size:17px;line-height:1.3;color:#fff}
+.thero .thinfo span{display:block;font-size:12px;color:#ddd;margin-top:4px}
+.thero .thplay{position:absolute;right:14px;bottom:14px;width:44px;height:44px;border-radius:50%;border:2px solid #fff;display:grid;place-items:center;color:#fff}
+.thero .thplay svg{width:18px;height:18px;margin-left:2px}
+.lbt{background:var(--card);border-radius:16px;padding:4px 14px}
+.lbh,.lbr{display:grid;grid-template-columns:42px 1fr 52px 46px;align-items:center;gap:6px}
+.lbh{font-size:11px;color:var(--sub);padding:10px 0 6px;border-bottom:1px solid var(--line)}
+.lbh span:nth-child(n+3),.lbr .sc{text-align:right}
+.lbr{padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+.lbr:last-child{border-bottom:0}
+.lbr .ps{font-weight:700;color:var(--sub)}
+.lbr .pl{display:flex;align-items:center;gap:8px;min-width:0}
+.lbr .pl img,.lbr .pl i{width:22px;height:22px;border-radius:50%;object-fit:cover;flex:none;background:var(--card2)}
+.lbr .pl b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lbr .sc{font-weight:700;font-variant-numeric:tabular-nums}
+.lbr .sc.under{color:#FF453A}
+.lbempty{background:var(--card);border-radius:16px;padding:22px;text-align:center;color:var(--sub);font-size:13px;margin-top:12px}
