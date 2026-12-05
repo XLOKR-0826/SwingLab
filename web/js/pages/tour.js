@@ -3,6 +3,8 @@
   const LS = { ev: 'sl-tour-fav', pl: 'sl-tour-players' };
   const getL = (k) => { try { return JSON.parse(localStorage.getItem(k) || '[]'); } catch (e) { return []; } };
   const setL = (k, l) => { try { localStorage.setItem(k, JSON.stringify(l)); } catch (e) {} };
+  const API = "https://swinglab-api.king030826.workers.dev/";
+  const api = async (tour, year) => { const u = new URL(API); u.searchParams.set("tour", tour.toLowerCase()); if(year) u.searchParams.set("year", year); const r = await fetch(u); if(!r.ok) throw Error("HTTP " + r.status); return r.json(); };
   const DAY = 864e5, W = ['일', '월', '화', '수', '목', '금', '토'];
   const day0 = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
   const fmtD = (d) => `${d.getMonth() + 1}.${d.getDate()}(${W[d.getDay()]})`;
@@ -38,7 +40,7 @@
   const emblem = (name, tag) => {
     const n = name.replace(/\s*\(.*\)$/, '');
     const sponsor = sponsors.find(([label]) => n.toLowerCase().includes(label.toLowerCase()));
-    const im = getImg('ev', n) || eventImages.get(name) || (sponsor ? 'https://www.google.com/s2/favicons?sz=128&domain=' + sponsor[1] : '');
+    const im = getImg('ev', n) || eventImages.get(name) || '';
     return `<span class="emb ${tag || ''}" style="position:relative;overflow:hidden"><span>${SL.esc(mono(name))}</span>${im ? `<img class="event-logo" src="${SL.esc(im)}" alt="" loading="lazy" onerror="this.remove()">` : ''}</span>`;
   };
 
@@ -47,9 +49,7 @@
   const num = (x) => (x == null || x === '' || x === '-' ? null : x === 'E' ? 0 : parseInt(x, 10));
   SL.tourLive = async (key, date) => {
     const lg = ESPN[key]; if (!lg) return null;
-    const r = await fetch(`https://site.api.espn.com/apis/site/v2/sports/golf/${lg}/scoreboard${date ? '?dates=' + date : ''}`, { cache: 'no-store' });
-    if (!r.ok) throw new Error('HTTP ' + r.status);
-    const j = await r.json(), ev = (j.events || [])[0];
+    const j = date && date.length === 8 ? await fetch(`https://site.api.espn.com/apis/site/v2/sports/golf/${lg}/scoreboard?dates=${date}`).then(r => {if(!r.ok) throw Error('HTTP '+r.status); return r.json();}) : await api(key, date), ev = (j.events || [])[0];
     const cal = ((j.leagues || [])[0] || {}).calendar || [];
     cal.forEach(c => { const u = sourceImage(c); if(u) eventImages.set(c.label, u); });
     if(ev && sourceImage(ev)) eventImages.set(ev.name, sourceImage(ev));
@@ -79,7 +79,7 @@
   const d8 = (x) => (x ? new Date(+x.slice(0, 4), +x.slice(4, 6) - 1, +x.slice(6, 8)) : null);
   const sgn = (v) => (v == null || v === '' ? '' : +v === 0 ? 'E' : (+v > 0 ? '+' : '') + (+v));
   SL.kpga = {
-    games: async (year) => (await kj(`/game?dateType=all&tourId=11&gameType=M&year=${year}`)) || [],
+    games: async (year) => (await api("KPGA", year)) || [],
     board: async (gameId) => {
       const g = gameId ? await kj(`/game/${gameId}?`) : await kj('/game/onLiveLeaderboardGame?');
       if (!g || !g.gameId) return null;
@@ -132,8 +132,8 @@
     inp.onchange = () => {
       const f = inp.files[0]; if (!f) return;
       const im = new Image(); im.onload = () => {
-        const S = 200, c = document.createElement('canvas'); c.width = c.height = S;
-        const k = Math.max(S / im.width, S / im.height), w = im.width * k, h = im.height * k;
+        const S = 512, c = document.createElement('canvas'); c.width = c.height = S;
+        const k = Math.min(S / im.width, S / im.height), w = im.width * k, h = im.height * k;
         const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, S, S); x.drawImage(im, (S - w) / 2, (S - h) / 2, w, h);
         try { localStorage.setItem(imgKey(kind, id), c.toDataURL('image/jpeg', 0.85)); SL.toast('이미지를 넣었어요 (이 기기에만 저장)'); } catch (e) { SL.toast('저장 공간이 부족해요'); }
         URL.revokeObjectURL(im.src); done && done();
@@ -157,10 +157,10 @@
 
   SL.route('tour', (view, params) => {
     let key = params.t && SL.TOURS[params.t] ? params.t : (SL.settings.tour || 'PGA'), filter = 'all', tab = 'up';
-    let live = {}, picked = null, timer = null, showAll = false;
+    let season = '2026', schedules = {}, live = {}, picked = null, timer = null, showAll = false;
     view.innerHTML = `${SL.pageHead('대회 LIVE')}
       <div class="seg light" id="tours">${Object.keys(SL.TOURS).map(t => `<button data-t="${t}">${t}</button>`).join('')}</div>
-      <div id="tlive"></div><div id="tbody"></div>`;
+      <div class="seg light" id="seasons"><button data-year="2026" class="on">2026</button><button data-year="2027">2027</button></div><div id="tlive"></div><div id="tbody"></div>`;
     const body = SL.$('#tbody', view), liveEl = SL.$('#tlive', view);
     const L = () => (picked && picked.key === key ? picked.data : live[key]);
 
@@ -179,7 +179,7 @@
     // 선수 동그라미: 직접 넣은 사진 > 국기 > 국가코드
     const avatar = (p, size) => {
       const im = getImg('pl', `${key}:${p.id}`) || p.photo || (ESPN[key] && /^\d+$/.test(p.id) ? `https://a.espncdn.com/i/headshots/golf/players/full/${p.id}.png` : '');
-      return `<span class="av ${size}" style="position:relative"><img src="img/player-default.png" alt="기본 선수 이미지">${im ? `<img class="player-photo" src="${SL.esc(im)}" alt="${SL.esc(p.name)}" loading="lazy" onerror="this.remove()">` : ''}</span>`;
+      return `<span class="av ${size}" style="position:relative"><span aria-label="기본 선수 이미지">●</span>${im ? `<img class="player-photo" src="${SL.esc(im)}" alt="${SL.esc(p.name)}" loading="lazy" onerror="this.remove()">` : ''}</span>`;
     };
     const row = (p, favs, isLive) => `<div class="lbr" data-pl="${SL.esc(p.id)}">
         <button class="pstar ${favs.includes(p.id) ? 'on' : ''}" data-pfav="${SL.esc(p.id)}" aria-label="관심 선수">★</button>
@@ -219,59 +219,28 @@
     const renderList = () => {
       SL.$$('#tours button', view).forEach(b => b.classList.toggle('on', b.dataset.t === key));
       const T = SL.TOURS[key], now = day0(new Date()), fv = getL(LS.ev);
-      const tabs = HAS_LIVE(key) ? `<div class="utabs" id="utab"><button data-u="up" class="${tab === 'up' ? 'on' : ''}">예정</button><button data-u="done" class="${tab === 'done' ? 'on' : ''}">완료</button></div>` : '';
-      if (tab === 'done' && HAS_LIVE(key)) {
-        const D = live[key], cal = (D && D.calendar) || [];
-        const past = cal.filter(c => new Date(c.endDate).getTime() + DAY < Date.now()).reverse();
-        body.innerHTML = tabs + (D === undefined ? '<div class="lbempty">불러오는 중…</div>' : !past.length ? '<div class="lbempty">완료된 대회 정보를 불러오지 못했어요</div>'
-          : past.map(c => { const s = new Date(c.startDate), e = new Date(c.endDate);
-            return `<div class="ev" data-done="${c.gid || ymd(new Date(s.getTime() + DAY))}">${emblem(c.label)}
-              <div class="evm"><span class="evdate">${s.getFullYear()}.${s.getMonth() + 1}.${s.getDate()} - ${e.getMonth() + 1}.${e.getDate()}</span><b>${SL.esc(c.label)}</b>${c.winner ? `<span>🏆 ${SL.esc(c.winner)}</span>` : ''}${c.course ? `<span class="evc">${SL.esc(c.course)}</span>` : ''}</div>
-              <span class="chev">${SL.icon('chev')}</span></div>`; }).join('')
-          + `<p class="tiny dim" style="margin-top:12px">완료 대회를 누르면 최종 리더보드와 선수별 스코어카드를 볼 수 있어요.</p>`);
-        return;
-      }
-      if (!T.events.length) {
-        body.innerHTML = tabs + `<div class="soon-hero" style="margin-top:14px"><span class="tag">${T.season} 시즌</span><h2>${T.name}</h2><p>${SL.esc(T.pending)}</p><p>발표되면 앱 업데이트로 추가할게요.</p></div>
-          <a class="btn block" style="margin-top:12px" href="${T.site}" target="_blank" rel="noopener">${T.name} 공식 사이트</a>`;
-        return;
-      }
-      const evs = expand(key);
-      const shown = evs.filter(e => filter === 'all' || (filter === 'fav' ? fv.includes(e.id) : filter === 'major' ? (e.tag === 'major' || e.tag === 'players') : status(e, now) !== 'done'));
-      let month = -1;
-      const rows = shown.map(e => {
-        const head = e.st.getMonth() !== month ? `<div class="mhead"><b>${e.st.getMonth() + 1}월</b><span>${e.st.getFullYear()}</span></div>` : '';
-        month = e.st.getMonth();
-        const stt = status(e, now), same = e.st.getMonth() === e.en.getMonth();
-        return `${head}<div class="ev ${stt}" data-ev="${e.id}">${emblem(e.n, e.tag)}
-          <div class="evm"><span class="evdate">${e.st.getMonth() + 1}.${e.st.getDate()} - ${same ? '' : (e.en.getMonth() + 1) + '.'}${e.en.getDate()}</span><b>${SL.esc(e.n)}</b><span>${SL.esc(e.l)}</span><span class="evc">${SL.esc(e.c)}</span>
-            <div class="evt">${e.tag ? `<em class="tg ${e.tag}">${SL.TOUR_TAGS[e.tag]}</em>` : ''}${stt === 'live' ? '<em class="tg live">진행 중</em>' : ''}${e.purse ? `<em class="tg">${money(e.purse, T.cur)}</em>` : ''}</div></div>
-          <button class="star ${fv.includes(e.id) ? 'on' : ''}" data-fav="${e.id}" aria-label="관심 대회">★</button></div>`;
-      }).join('');
-      body.innerHTML = `${tabs}
-        <div class="row" style="justify-content:space-between;margin-top:18px"><b style="font-size:15px">${T.season} ${T.name}</b><span class="small muted">${evs.length}개 대회</span></div>
-        <div class="chips" id="tf" style="margin-top:8px">${[['all', '전체'], ['up', '남은 대회'], ['major', '메이저'], ['fav', `관심 대회 ${fv.filter(x => x.startsWith(key)).length || ''}`]].map(([k, n]) => `<button class="chip ${filter === k ? 'on' : ''}" data-f="${k}">${n}</button>`).join('')}</div>
-        ${rows || `<div class="empty" style="margin-top:16px">${filter === 'fav' ? '★를 눌러 관심 대회를 추가해 보세요' : '대회가 없어요'}</div>`}
-        <p class="tiny dim" style="margin-top:18px;line-height:1.6">${SL.esc(T.note)}. 일정·코스·상금은 변경될 수 있으니 <a href="${T.site}" target="_blank" rel="noopener" style="text-decoration:underline">공식 사이트</a>에서 확인하세요. 원형 마크는 대회 이름으로 만든 표시이며 공식 로고가 아니에요.</p>`;
+      const list = schedules[key + season];
+      body.innerHTML = `<div class="utabs" id="utab"><button data-u="up" class="${tab==='up'?'on':''}">예정</button><button data-u="done" class="${tab==='done'?'on':''}">완료</button></div>` + (list === undefined ? '<div class="lbempty">일정 불러오는 중…</div>' : list === false ? '<div class="lbempty">일정 요청 실패 · 시즌을 다시 선택해 주세요.</div>' : (() => {
+        const shown = list.filter(c => tab === 'done' ? c.endDate < now : c.endDate >= now);
+        return `<p class="small muted">${season} ${key} · ${shown.length}개 대회</p>` + (shown.length ? shown.map(c => `<div class="ev" ${tab==='done' && key!=='KLPGA' ? `data-done="${SL.esc(c.gid || ymd(c.startDate))}"` : ''}>${emblem(c.label)}<div class="evm"><span class="evdate">${fmtD(c.startDate)} ~ ${fmtD(c.endDate)}</span><b>${SL.esc(c.label)}</b><span>${SL.esc(c.course || '')}</span>${c.winner ? `<span>🏆 ${SL.esc(c.winner)}</span>` : ''}${c.prize ? `<span>총상금 ${Number(c.prize).toLocaleString('ko-KR')}원</span>` : ''}</div></div>`).join('') : '<div class="lbempty">해당 시즌에 표시할 대회가 없어요.</div>') + `<p class="tiny dim">출처: ${key==='PGA'||key==='LPGA'?'ESPN':key+' 공식 사이트'} · 로고가 없으면 대회 약칭 표시</p><a class="btn block" href="${T.site}" target="_blank" rel="noopener">공식 사이트</a>`;
+      })());
+
     };
     const render = () => { renderLive(); renderList(); };
 
     const loadLive = async () => {
-      if (!HAS_LIVE(key)) { render(); return; }
-      const k = key;
+      const k = key, y = season, cacheKey = k+y;
       try {
-        if (k === 'KPGA') {
-          const y = new Date().getFullYear();
-          const [b, g1, g0] = await Promise.all([SL.kpga.board(), SL.kpga.games(y).catch(() => []), SL.kpga.games(y - 1).catch(() => [])]);
-           [...g0, ...g1].forEach(g => { if(sourceImage(g)) eventImages.set(g.gameName, sourceImage(g)); });
-          const cal = [...g0, ...g1].filter(g => g.gameCancelYn !== 'Y').map(g => ({ gid: g.gameId, label: g.gameName, startDate: d8(g.gameOpenDate), endDate: d8(g.gameCloseDate),
-            winner: g.winnerName, course: g.gameCourseName })).sort((a, b) => a.startDate - b.startDate);
-          live[k] = b ? { ...b, calendar: cal } : { calendar: cal };
-        } else live[k] = (await SL.tourLive(k)) || null;
-      } catch (e) { console.warn('live', e); live[k] = false; }
-      if (k === key) render();
-      clearTimeout(timer);
-      if (live[k] && live[k].state === 'in' && !picked) timer = setTimeout(loadLive, 60000);
+        const j = await api(k,y);
+        let cal;
+        if(k==='KPGA') cal = j.filter(g=>g.gameCancelYn!=='Y').map(g=>({gid:g.gameId,label:g.gameName||g.enName,startDate:d8(g.gameOpenDate),endDate:d8(g.gameCloseDate),winner:g.winnerName||g.winnerEnName,course:g.gameCourseName||g.gameCourseEnName,prize:g.gamePrize}));
+        else if(k==='KLPGA') cal = j.gameList.map(g=>({gid:g.gameCode,label:g.gameTitle||g.gameEngTitle,startDate:d8(g.startDate),endDate:d8(g.endDate),winner:g.winnerName,course:g.courseText,prize:g.prizeMoney}));
+        else cal = (((j.leagues||[])[0]||{}).calendar||[]).map(g=>({label:g.label,startDate:new Date(g.startDate),endDate:new Date(g.endDate)}));
+        schedules[cacheKey] = cal.filter(c=>c.startDate && c.endDate && c.startDate.getFullYear()===Number(y)).sort((a,b)=>a.startDate-b.startDate);
+      } catch(e) { schedules[cacheKey]=false; }
+      if(k===key && y===season) render();
+      try { if(k==='KPGA') live[k]=await SL.kpga.board(); else if(ESPN[k]) live[k]=await SL.tourLive(k); else live[k]=null; } catch(e) {live[k]=false;}
+      if(k===key && y===season) render();
     };
     const openDone = async (date) => {
       const k = key; picked = { key: k, data: undefined }; renderLive(); window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -394,7 +363,8 @@
     const toggleEv = (id) => { const l = getL(LS.ev), i = l.indexOf(id); if (i >= 0) l.splice(i, 1); else l.push(id); setL(LS.ev, l); SL.toast(i >= 0 ? '관심 대회에서 뺐어요' : '관심 대회에 추가했어요'); renderList(); };
 
     view.addEventListener('click', e => {
-      const t = e.target.closest('#tours button'); if (t) { key = t.dataset.t; filter = 'all'; tab = 'up'; showAll = false; picked = null; SL.settings.tour = key; SL.saveSettings(); render(); if (live[key] === undefined) loadLive(); return; }
+      const yr = e.target.closest('[data-year]'); if(yr){season=yr.dataset.year; picked=null; SL.$$('#seasons button',view).forEach(b=>b.classList.toggle('on',b===yr)); render(); loadLive(); return;}
+      const t = e.target.closest('#tours button'); if (t) { key = t.dataset.t; filter = 'all'; tab = 'up'; showAll = false; picked = null; SL.settings.tour = key; SL.saveSettings(); render(); loadLive(); return; }
       if (e.target.closest('#backlive')) { picked = null; showAll = false; renderLive(); return; }
       if (e.target.closest('#lball')) { showAll = !showAll; renderLive(); return; }
       if (e.target.closest('.thplay')) return;
