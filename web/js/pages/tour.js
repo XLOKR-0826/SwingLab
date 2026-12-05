@@ -29,9 +29,17 @@
     const src = key.length ? key : w;
     return (src.length === 1 ? src[0].slice(0, 3) : src.slice(0, 3).map(x => /^\d/.test(x) ? x : x[0]).join('')).toUpperCase();
   };
+  const eventImages = new Map();
+  const imageURL = (v) => { const u = typeof v === 'string' ? v : v && (v.href || v.url); return typeof u === 'string' && /^https:\/\//i.test(u) ? u : ''; };
+  const sourceImage = (o) => o && [o.headshot, o.logo, o.image, o.profileImageUrl, o.profilePhotoUrl, o.photoUrl, o.logoUrl, o.gameLogoUrl, o.gameLogo, o.profileImage, o.profilePhoto, o.logos && o.logos[0]].map(imageURL).find(Boolean) || '';
+  const sponsors = [
+    ['American Express','americanexpress.com'],['AT&T','att.com'],['WM Phoenix','wm.com'],['Genesis','genesis.com'],['제네시스','genesis.com'],['Cognizant','cognizant.com'],['Cadillac','cadillac.com'],['Texas Children','texaschildrens.org'],['Valero','valero.com'],['RBC','rbc.com'],['Zurich','zurich.com'],['CJ CUP','cj.net'],['Valspar','valspar.com'],['Truist','truist.com'],['ONEflight','oneflight.net'],['Charles Schwab','schwab.com'],['Travelers','travelers.com'],['John Deere','deere.com'],['ISCO','isco-pipe.com'],['3M Open','3m.com'],['Sompo','sompo-hd.com'],['Raymond James','raymondjames.com'],['FedEx','fedex.com'],['BMW','bmw.com'],['Hilton','hiltongrandvacations.com'],['Honda','honda.com'],['HSBC','hsbc.com'],['Futu','futuholdings.com'],['LOTTE','lotte.co.kr'],['Ford','ford.com'],['Fortinet','fortinet.com'],['JM Eagle','jmeagle.com'],['셰브론','chevron.com'],['Mizuho','mizuhogroup.com'],['ShopRite','shoprite.com'],['Meijer','meijer.com'],['KPMG','kpmg.com'],['에비앙','evian.com'],['AIG','aig.com'],['CPKC','cpkcr.com'],['FM Championship','fm.com'],['Hanwha','hanwha.com'],['The Standard','standard.com'],['Walmart','walmart.com'],['Dow','dow.com'],['Buick','buick.com'],['Maybank','maybank.com'],['CME Group','cmegroup.com'],['마스터스','masters.com'],['PGA 챔피언십','pgachampionship.com'],['US 오픈','usopen.com'],['US 여자오픈','uswomensopen.com'],['디 오픈','theopen.com'],['THE PLAYERS','theplayers.com'],['Arnold Palmer','arnoldpalmerinvitational.com'],['Memorial Tournament','thememorialtournament.com'],['TOUR Championship','tourchampionship.com'],['ANNIKA','theannika.com']
+  ];
   const emblem = (name, tag) => {
-    const im = getImg('ev', name.replace(/\s*\(.*\)$/, ''));
-    return im ? `<span class="emb img ${tag || ''}"><img src="${im}" alt=""></span>` : `<span class="emb ${tag || ''}">${SL.esc(mono(name))}</span>`;
+    const n = name.replace(/\s*\(.*\)$/, '');
+    const sponsor = sponsors.find(([label]) => n.toLowerCase().includes(label.toLowerCase()));
+    const im = getImg('ev', n) || eventImages.get(name) || (sponsor ? 'https://www.google.com/s2/favicons?sz=128&domain=' + sponsor[1] : '');
+    return `<span class="emb ${tag || ''}" style="position:relative;overflow:hidden"><span>${SL.esc(mono(name))}</span>${im ? `<img class="event-logo" src="${SL.esc(im)}" alt="" loading="lazy" onerror="this.remove()">` : ''}</span>`;
   };
 
   // ---------- ESPN 공개 스코어 데이터 (PGA·LPGA) ----------
@@ -43,6 +51,8 @@
     if (!r.ok) throw new Error('HTTP ' + r.status);
     const j = await r.json(), ev = (j.events || [])[0];
     const cal = ((j.leagues || [])[0] || {}).calendar || [];
+    cal.forEach(c => { const u = sourceImage(c); if(u) eventImages.set(c.label, u); });
+    if(ev && sourceImage(ev)) eventImages.set(ev.name, sourceImage(ev));
     if (!ev) return { calendar: cal };
     const comp = (ev.competitions || [])[0] || {}, cst = comp.status || {}, st = (ev.status && ev.status.type) || cst.type || {};
     const round = cst.period || Math.max(0, ...(comp.competitors || []).map(c => (c.linescores || []).filter(l => l.value).length));
@@ -53,7 +63,7 @@
       }));
       const cur = rounds.find(x => x.r === round);
       return { id: String(c.id || ''), order: c.order || 999, name: a.shortName || a.displayName || '', full: a.displayName || a.fullName || '',
-        flag: (a.flag && a.flag.href) || '', country: (a.flag && a.flag.alt) || '', total: c.score || '', tv: num(c.score),
+        photo: sourceImage(a), flag: (a.flag && a.flag.href) || '', country: (a.flag && a.flag.alt) || '', total: c.score || '', tv: num(c.score),
         today: cur && cur.rel ? cur.rel : '-', rounds };
     }).sort((a, b) => a.order - b.order);
     players.forEach(p => {   // 공동 순위
@@ -73,6 +83,7 @@
     board: async (gameId) => {
       const g = gameId ? await kj(`/game/${gameId}?`) : await kj('/game/onLiveLeaderboardGame?');
       if (!g || !g.gameId) return null;
+      if(sourceImage(g)) eventImages.set(g.gameName, sourceImage(g));
       const cr = await kj(`/game/course-round?gameId=${g.gameId}`), course = (cr && cr.courseList || [])[0];
       if (!course) return null;
       const lb = await kj(`/leaderboard/game/${g.gameId}/${course.regionGroupCourseId}?`) || {};
@@ -80,7 +91,7 @@
       const players = (lb.scores || []).map((x, i) => {
         const dq = x.exceptionTypeNm || (x.gameGiveupYn === 'Y' ? '기권' : '');
         const rounds = [1, 2, 3, 4].map(r => ({ r, strokes: x[`rnd${r}SumPar`] && +x[`rnd${r}SumPar`] ? +x[`rnd${r}SumPar`] : null, rel: '', holes: null }));
-        return { id: x.memberId, order: i, name: x.krName || x.userName || '', full: x.userName || x.krName || '',
+        return { id: x.memberId, photo: sourceImage(x), order: i, name: x.krName || x.userName || '', full: x.userName || x.krName || '',
           en: [x.enFirstName, x.enLastName].filter(Boolean).join(' '), flag: '', country: x.nationCode || '', nat: x.nationCode || '',
           total: dq ? dq : sgn(x.accuSumUnderpar), tv: dq ? null : (x.accuSumUnderpar === '' || x.accuSumUnderpar == null ? null : +x.accuSumUnderpar),
           today: dq ? '-' : sgn(x.udparSumTot) || '-', thru: x.nowHole || '', rank: x.roundRanking, rounds };
@@ -167,10 +178,8 @@
 
     // 선수 동그라미: 직접 넣은 사진 > 국기 > 국가코드
     const avatar = (p, size) => {
-      const im = getImg('pl', `${key}:${p.id}`);
-      if (im) return `<span class="av ${size}"><img src="${im}" alt=""></span>`;
-      if (/^https:\/\//.test(p.flag)) return `<span class="av ${size}"><img src="${SL.esc(p.flag)}" alt="${SL.esc(p.country)}" loading="lazy"></span>`;
-      return `<span class="av ${size} code">${SL.esc((p.nat || '').slice(0, 3))}</span>`;
+      const im = getImg('pl', `${key}:${p.id}`) || p.photo || (ESPN[key] && /^\d+$/.test(p.id) ? `https://a.espncdn.com/i/headshots/golf/players/full/${p.id}.png` : '');
+      return `<span class="av ${size}" style="position:relative"><img src="img/player-default.png" alt="기본 선수 이미지">${im ? `<img class="player-photo" src="${SL.esc(im)}" alt="${SL.esc(p.name)}" loading="lazy" onerror="this.remove()">` : ''}</span>`;
     };
     const row = (p, favs, isLive) => `<div class="lbr" data-pl="${SL.esc(p.id)}">
         <button class="pstar ${favs.includes(p.id) ? 'on' : ''}" data-pfav="${SL.esc(p.id)}" aria-label="관심 선수">★</button>
@@ -254,6 +263,7 @@
         if (k === 'KPGA') {
           const y = new Date().getFullYear();
           const [b, g1, g0] = await Promise.all([SL.kpga.board(), SL.kpga.games(y).catch(() => []), SL.kpga.games(y - 1).catch(() => [])]);
+           [...g0, ...g1].forEach(g => { if(sourceImage(g)) eventImages.set(g.gameName, sourceImage(g)); });
           const cal = [...g0, ...g1].filter(g => g.gameCancelYn !== 'Y').map(g => ({ gid: g.gameId, label: g.gameName, startDate: d8(g.gameOpenDate), endDate: d8(g.gameCloseDate),
             winner: g.winnerName, course: g.gameCourseName })).sort((a, b) => a.startDate - b.startDate);
           live[k] = b ? { ...b, calendar: cal } : { calendar: cal };
@@ -321,7 +331,7 @@
                   <div class="card st"><span class="tiny muted">그린 적중</span><b>${(+st.greenInRate).toFixed(1)}%</b></div><div class="card st"><span class="tiny muted">평균 퍼트</span><b>${(+st.avgPuttRate).toFixed(2)}</b></div></div>` : '');
           } else {
             if (prof === null) { b.innerHTML = '<div class="lbempty">프로필 불러오는 중…</div>';
-              (isK ? SL.kpga.player(p.id) : SL.athlete(D.lg, p.id)).then(a => { prof = a || false; if (ptab === 'prof') draw(); }).catch(() => { prof = false; if (ptab === 'prof') draw(); }); return; }
+              (isK ? SL.kpga.player(p.id) : SL.athlete(D.lg, p.id)).then(a => { prof = a || false; const photo = sourceImage(isK ? a && a.a && a.a.member : a); if(photo) { p.photo = photo; renderLive(); } if (ptab === 'prof') draw(); }).catch(() => { prof = false; if (ptab === 'prof') draw(); }); return; }
             if (!prof) { b.innerHTML = '<div class="lbempty">프로필을 불러오지 못했어요</div>'; return; }
             b.innerHTML = isK ? kpgaProfile(prof, p) : espnProfile(prof);
           }

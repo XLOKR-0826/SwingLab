@@ -540,3 +540,5 @@ table.t td{padding:9px 4px;border-bottom:1px solid var(--line);font-variant-nume
 .pavbtn{position:relative;background:none;border:0;padding:0;flex:none}
 .pavbtn .pcam{position:absolute;right:-2px;bottom:-2px;width:22px;height:22px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center}
 .pavbtn .pcam svg{width:13px;height:13px}
+
+.event-logo,.av .player-photo{position:absolute;inset:0;width:100%;height:100%;background:#fff;object-fit:contain}.av .player-photo{object-fit:cover}.av.sm{width:32px;height:32px}
