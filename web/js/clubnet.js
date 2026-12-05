@@ -1,6 +1,6 @@
 // 클럽 검출 모델 (SwingTrace YOLO11m, AGPL-3.0) — 브라우저에서 onnxruntime-web으로 실행
 // 출처: github.com/nishsm/golf-club-detection-swingtrace / 학습 데이터: Roboflow golf-club-tracking (CC BY 4.0)
-// 가중치만 int8로 줄인 파일(약 20MB)을 받아서 실행 시 실수로 풀어 씀 → 원본과 같은 결과
+// 가중치만 int8로 줄인 파일(약 20MB). 입력은 긴 변 512px (640과 검출 위치 차이 1px 이내)
 (function (SL) {
   const ORT = '1.31.1';
   const C = SL.clubnet = {
@@ -8,36 +8,45 @@
     model: 'models/swingtrace-w8.onnx', modelVer: '1',
     CLS: ['shaft', 'head', 'hands'],
   };
-  let sess = null, loading = null, cv = null;
-
-  const script = src => new Promise((ok, no) => {
-    const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => no(new Error('스크립트를 불러오지 못했어요')); document.head.appendChild(s);
+  let worker = null, loading = null, cv = null, seq = 0;
+  const waits = {};
+  const call = (msg, transfer = []) => new Promise((ok, no) => {
+    const id = ++seq; waits[id] = { ok, no }; worker.postMessage({ ...msg, id }, transfer);
   });
 
   // 모델 파일: 한 번 받으면 브라우저 저장소(Cache Storage)에 보관 → 다음부터 바로 시작
   async function modelBytes(onProgress) {
     const key = `${C.model}?mv=${C.modelVer}`;
     let cache = null;
-    try { cache = await caches.open('swinglab-models'); const hit = await cache.match(key); if (hit) return new Uint8Array(await hit.arrayBuffer()); } catch (e) { cache = null; }
+    try { cache = await caches.open('swinglab-models'); const hit = await cache.match(key); if (hit) return await hit.arrayBuffer(); } catch (e) { cache = null; }
     const res = await fetch(key); if (!res.ok) throw new Error('모델 파일이 없어요 (' + res.status + ')');
     const total = +res.headers.get('content-length') || 20.4e6, rd = res.body.getReader(), parts = []; let got = 0;
     for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); got += value.length; onProgress && onProgress(Math.min(1, got / total)); }
-    const buf = new Uint8Array(got); let o = 0; parts.forEach(p => { buf.set(p, o); o += p.length; });
-    if (cache) { try { await cache.put(key, new Response(buf.slice())); } catch (e) {} }
-    return buf;
+    const buf = new Uint8Array(got); let o = 0; parts.forEach(p => { buf.set(p, o); o += p.length; }); parts.length = 0;
+    if (cache) { try { await cache.put(key, new Response(buf)); } catch (e) {} }
+    return buf.buffer;
   }
 
+  // 메모리 절약: 모델은 별도 워커에서 실행, int8 가중치는 그대로 두고(실수로 풀지 않음) 메모리 미리 잡기 끔
   C.load = (onProgress) => loading || (loading = (async () => {
-    if (!window.ort) await script(C.base + 'ort.min.js');
-    ort.env.wasm.wasmPaths = C.base;
-    ort.env.wasm.numThreads = window.crossOriginIsolated ? Math.min(4, navigator.hardwareConcurrency || 2) : 1;
+    const url = C.workerUrl || `js/clubnet-worker.js?v=${SL.VERSION || ''}`;
+    worker = new Worker(url);
+    worker.onmessage = e => { const w = waits[e.data.id]; if (!w) return; delete waits[e.data.id]; e.data.err ? w.no(new Error(e.data.err)) : w.ok(e.data); };
+    worker.onerror = e => { Object.values(waits).forEach(w => w.no(new Error(e.message || '워커 오류'))); };
     const bytes = await modelBytes(onProgress);
-    sess = await ort.InferenceSession.create(bytes, {
-      executionProviders: ['wasm'], graphOptimizationLevel: 'all',
-      extra: { session: { disable_quant_qdq: '1' } },   // int8 가중치를 미리 실수로 풀어 둠
-    });
-    return sess;
-  })().catch(e => { loading = null; throw e; }));
+    await call({ type: 'init', base: C.base, bytes, opts: Object.assign({
+      executionProviders: ['wasm'], graphOptimizationLevel: 'basic', enableCpuMemArena: false, enableMemPattern: false,
+    }, C.opts || {}) }, [bytes]);
+    return true;
+  })().catch(e => { C.release(); throw e; }));
+
+  // 분석이 끝나면 워커를 종료해서 모델이 쓰던 메모리를 모두 반환
+  C.release = () => {
+    if (worker) worker.terminate();
+    worker = null; loading = null;
+    Object.values(waits).forEach(w => w.no(new Error('released'))); for (const k in waits) delete waits[k];
+    if (cv) { cv.width = cv.height = 1; cv = null; }
+  };
 
   const nms = (list, th = 0.5) => {
     list.sort((a, b) => b[1] - a[1]); const keep = [];
@@ -53,8 +62,8 @@
 
   // 한 장 검출 → [[클래스, 점수, x1, y1, x2, y2], ...] (좌표는 0~1 정규화)
   C.detect = async (src, sw, sh, conf = 0.25) => {
-    if (!sess) await C.load();
-    const S = 640, r = Math.min(S / sw, S / sh), nw = Math.round(sw * r), nh = Math.round(sh * r);
+    await C.load();
+    const S = C.size || 512, r = Math.min(S / sw, S / sh), nw = Math.round(sw * r), nh = Math.round(sh * r);
     const W = Math.ceil(nw / 32) * 32, H = Math.ceil(nh / 32) * 32, px = (W - nw) >> 1, py = (H - nh) >> 1;
     cv = cv || document.createElement('canvas');
     if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
@@ -63,8 +72,8 @@
     ctx.drawImage(src, px, py, nw, nh);
     const d = ctx.getImageData(0, 0, W, H).data, n = W * H, x = new Float32Array(3 * n);
     for (let p = 0, q = 0; p < n; p++, q += 4) { x[p] = d[q] / 255; x[n + p] = d[q + 1] / 255; x[2 * n + p] = d[q + 2] / 255; }
-    const out = await sess.run({ [sess.inputNames[0]]: new ort.Tensor('float32', x, [1, 3, H, W]) });
-    const y = out[sess.outputNames[0]], N = y.dims[2], v = y.data, per = [[], [], []];
+    const y = await call({ type: 'run', x, dims: [1, 3, H, W] }, [x.buffer]);
+    const N = y.dims[2], v = y.data, per = [[], [], []];
     for (let i = 0; i < N; i++) {
       let c = 0, s = v[4 * N + i];
       for (let k = 1; k < 3; k++) if (v[(4 + k) * N + i] > s) { s = v[(4 + k) * N + i]; c = k; }

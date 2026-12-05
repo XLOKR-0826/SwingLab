@@ -36,6 +36,14 @@
       try { return await cache[kind]; } catch (e) { cache[kind] = null; throw e; }
     },
 
+    // 다른 무거운 모델을 쓰기 전에 포즈 모델을 내려서 메모리 확보 (다음에 필요하면 다시 만듦)
+    async release() {
+      for (const k of Object.keys(cache)) {
+        try { const m = await cache[k]; m && m.close && m.close(); } catch (e) {}
+        delete cache[k];
+      }
+    },
+
     // 사진용: 사람 영역 마스크까지 출력하는 IMAGE 모드 인스턴스
     async segmenter() {
       if (cache.seg) return cache.seg;

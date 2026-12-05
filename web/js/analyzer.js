@@ -177,6 +177,8 @@
     // 다운스윙(탑~팔로스루)은 빠르고 번져서 놓치기 쉬우니 모든 프레임, 나머지는 간격을 둠
     const d0 = Math.max(a, ph.idx.top - 2), d1 = Math.min(b, ph.idx.follow);
     const step = Math.max(1, Math.ceil(((b - a + 1) - (d1 - d0 + 1)) / 45));
+    // 폰 메모리 한도 때문에 포즈 모델을 먼저 내리고 클럽 모델을 올림
+    try { await SL.pose.release(); } catch (e) {}
     await SL.clubnet.load(p => onProgress(0.15 * p, '클럽 인식 모델 받는 중 (처음 한 번, 20MB)'));
     fr.forEach(f => { f.club = null; delete f.clubSrc; });
     const set = new Set(); for (let i = a; i <= b; i += step) set.add(i); set.add(b);
@@ -190,6 +192,7 @@
       samples.push({ i: idx[j], boxes });
       onProgress(0.15 + 0.85 * (j + 1) / idx.length, '클럽헤드 찾는 중');
     }
+    SL.clubnet.release();
     A.dropStatic(samples, rec.ar);
     samples.forEach(sm => {
       const f = fr[sm.i]; if (!f.lm) return;
@@ -551,6 +554,7 @@
     if (rec.phases) {
       try { await A.findClubs(rec, video, (p, msg) => onProgress(0.75 + 0.25 * p, msg)); }
       catch (e) { console.warn('club', e); rec.clubErr = String(e.message || e); }
+      finally { SL.clubnet.release(); }
     }
     rec.diagnosis = A.diagnose(rec); rec.diagVer = 2;
     delete rec.guides;   // 다시 분석하면 보조선도 새로 계산
