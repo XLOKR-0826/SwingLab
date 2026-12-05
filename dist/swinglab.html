@@ -476,9 +476,9 @@ table.t td{padding:9px 4px;border-bottom:1px solid var(--line);font-variant-nume
 .thero .thplay{position:absolute;right:14px;bottom:14px;width:44px;height:44px;border-radius:50%;border:2px solid #fff;display:grid;place-items:center;color:#fff}
 .thero .thplay svg{width:18px;height:18px;margin-left:2px}
 .lbt{background:var(--card);border-radius:16px;padding:4px 14px}
-.lbh,.lbr{display:grid;grid-template-columns:42px 1fr 52px 46px;align-items:center;gap:6px}
+.lbh,.lbr{display:grid;grid-template-columns:24px 38px 1fr 54px 40px;align-items:center;gap:6px}
 .lbh{font-size:11px;color:var(--sub);padding:10px 0 6px;border-bottom:1px solid var(--line)}
-.lbh span:nth-child(n+3),.lbr .sc{text-align:right}
+.lbh span:nth-child(n+4),.lbr .sc{text-align:right}
 .lbr{padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
 .lbr:last-child{border-bottom:0}
 .lbr .ps{font-weight:700;color:var(--sub)}
@@ -486,8 +486,73 @@ table.t td{padding:9px 4px;border-bottom:1px solid var(--line);font-variant-nume
 .lbr .pl img,.lbr .pl i{width:22px;height:22px;border-radius:50%;object-fit:cover;flex:none;background:var(--card2)}
 .lbr .pl b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lbr .sc{font-weight:700;font-variant-numeric:tabular-nums}
-.lbr .sc.under{color:#FF453A}
+
 .lbempty{background:var(--card);border-radius:16px;padding:22px;text-align:center;color:var(--sub);font-size:13px;margin-top:12px}
+
+/* 대회: 원형 엠블럼 · 예정/완료 탭 · 월 헤더 */
+.emb{width:54px;height:54px;border-radius:50%;background:#fff;color:#111;display:grid;place-items:center;flex:none;font-weight:900;font-size:15px;letter-spacing:-.02em;border:3px solid #fff;box-shadow:inset 0 0 0 1px #ddd}
+.emb.major,.emb.players{border-color:#D4AF37;color:#7a5a00}
+.emb.sig{border-color:var(--accent)}
+.emb.playoff{border-color:#4d7cff}
+.ev .evdate{display:block;font-size:12px;font-weight:700;color:var(--sub);margin-bottom:2px;letter-spacing:.02em}
+.ev .chev{color:var(--sub)}
+.evsub{font-size:12px;color:var(--dim);padding:6px 14px 2px 80px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mhead{display:flex;justify-content:space-between;align-items:baseline;margin:22px 2px 4px;padding-bottom:6px;border-bottom:2px solid var(--line)}
+.mhead b{font-size:20px}.mhead span{font-size:20px;font-weight:800;color:var(--sub)}
+.utabs{display:flex;gap:18px;border-bottom:1px solid var(--line);margin-top:22px}
+.utabs button{background:none;border:0;color:var(--sub);font-size:17px;font-weight:800;padding:8px 2px;border-bottom:3px solid transparent;margin-bottom:-1px}
+.utabs button.on{color:var(--text);border-color:var(--text)}
+/* 리더보드: 관심 선수 · 점수 색 (언더 빨강 / 오버 파랑 / 이븐 흰색) */
+.lbsec{font-size:13px;font-weight:800;padding:12px 0 4px;color:var(--text)}
+.pstar{background:none;border:0;color:var(--line);font-size:16px;padding:0;line-height:1}
+.pstar.on{color:#D4AF37}
+.pstar.big{font-size:26px}
+.pill{justify-self:end;min-width:40px;text-align:center;font-weight:800;font-size:13px;padding:3px 6px;border-radius:6px;background:var(--card2);color:var(--text);font-variant-numeric:tabular-nums}
+.pill.under{background:#E5392B;color:#fff}.pill.over{background:#2F5BEA;color:#fff}.pill.even{background:#fff;color:#000}
+.sc.under{color:#FF453A}.sc.over{color:#5B8CFF}.sc.even{color:#fff}
+.lbr{cursor:pointer}
+/* 선수 상세 */
+.phead{display:flex;align-items:center;gap:12px}
+.phead .pn{display:block;font-size:18px}
+.phead .small{display:block}
+.pav{position:relative;width:58px;height:58px;border-radius:50%;background:var(--card2);display:grid;place-items:center;flex:none;font-size:18px}
+.pav img{position:absolute;left:-2px;top:-2px;width:22px;height:22px;border-radius:50%;object-fit:cover;border:2px solid var(--bg2)}
+.rbtns{display:flex;gap:6px;align-items:center}
+.rbtns button{width:44px;height:36px;border-radius:8px;border:1px solid var(--line);background:none;color:var(--sub);font-weight:800}
+.rbtns button.on{background:#1f4a3d;border-color:#1f4a3d;color:#fff}
+.rbtns button:disabled{opacity:.3}
+.scwrap{margin-top:12px;overflow-x:auto}
+.scard{width:100%;border-collapse:collapse;font-size:13px;margin-bottom:8px;text-align:center}
+.scard th,.scard td{padding:7px 2px;border-bottom:1px solid var(--line)}
+.scard tr.hh th{background:#1f4a3d;color:#fff;font-style:italic}
+.scard tr.pp td{color:var(--sub)}
+.scard th:first-child{text-align:left;padding-left:6px;width:44px}
+.hs{display:inline-grid;place-items:center;width:24px;height:24px;font-style:normal}
+.hs.birdie{border:1.5px solid #FF453A;border-radius:50%;color:#FF453A}
+.hs.eagle{border:1.5px solid #FFD60A;border-radius:50%;box-shadow:0 0 0 2px var(--bg2),0 0 0 3.5px #FFD60A;color:#FFD60A}
+.hs.bogey{border:1.5px solid #5B8CFF;color:#5B8CFF}
+.hs.dbogey{border:1.5px solid #5B8CFF;box-shadow:0 0 0 2px var(--bg2),0 0 0 3.5px #5B8CFF;color:#5B8CFF}
+.legend{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:8px;font-size:12px;color:var(--sub)}
+.legend .hs{width:18px;height:18px;font-size:10px}
+.card.st{text-align:center;padding:12px 6px;display:flex;flex-direction:column;gap:4px}
+.card.st b{font-size:15px}
+.ev .evm>span.evc{color:var(--dim);font-size:11.5px;margin-top:2px}
+/* 대회: 직접 넣은 이미지 · 선수 동그라미 */
+.emb.img{padding:0;overflow:hidden;background:#fff}
+.emb.img img{width:100%;height:100%;object-fit:contain}
+.av{display:inline-grid;place-items:center;border-radius:50%;background:var(--card2);overflow:hidden;flex:none;color:var(--sub);font-weight:800}
+.av img{width:100%;height:100%;object-fit:cover}
+.av.sm{width:24px;height:24px;font-size:8px}
+.av.lg{width:62px;height:62px;font-size:13px}
+.lbr .pl .av img{width:100%;height:100%}
+.lbr .thru{font-style:normal;font-size:10px;color:var(--sub);margin-left:2px;flex:none}
+.thero .thinfo{display:flex;align-items:center;gap:10px}
+.thero .thinfo>div{min-width:0}
+.thmark{background:none;border:0;padding:0;flex:none}
+.thmark .emb{width:42px;height:42px;font-size:12px;border-width:2px}
+.pavbtn{position:relative;background:none;border:0;padding:0;flex:none}
+.pavbtn .pcam{position:absolute;right:-2px;bottom:-2px;width:22px;height:22px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center}
+.pavbtn .pcam svg{width:13px;height:13px}
 
 </style>
 </head>
@@ -620,8 +685,9 @@ window.SL = window.SL || {};
     SL._cleanup = null;
     document.body.classList.remove('fullscreen');
     const { name, params } = SL.parseHash();
-    const view = SL.$('#view');
-    view.innerHTML = '';
+    // 화면마다 새 컨테이너로 교체: 이전 화면이 달아 둔 클릭 처리기가 쌓이지 않게
+    const old = SL.$('#view'), view = old.cloneNode(false);
+    old.replaceWith(view);
     window.scrollTo(0, 0);
     SL.$$('#tabbar a').forEach(a => a.classList.toggle('on', a.dataset.tab === TAB_OF[name]));
     const fn = SL.routes[name] || SL.routes.home;
@@ -630,7 +696,7 @@ window.SL = window.SL || {};
   };
 
   // 새 버전 감지: 서버의 version.json이 지금 실행 중인 버전과 다르면 한 번 새로고침
-  SL.VERSION = '0.9.7';
+  SL.VERSION = '0.9.9';
   SL.checkUpdate = async () => {
     try {
       const r = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' });
@@ -4041,179 +4107,404 @@ window.SL = window.SL || {};
 
 </script>
 <script>
-// 대회 정보: 투어별 시즌 일정, 다음 대회, 관심 대회, 공식 사이트·하이라이트 바로가기
+// 대회 LIVE: 투어별 대회 카드 + 리더보드(관심 선수 상단 고정) + 선수 스코어카드·프로필 + 시즌 일정(예정/완료)
 (function (SL) {
-  const FAV = 'sl-tour-fav';
-  const favs = () => { try { return JSON.parse(localStorage.getItem(FAV) || '[]'); } catch (e) { return []; } };
-  const setFavs = (l) => { try { localStorage.setItem(FAV, JSON.stringify(l)); } catch (e) {} };
-  const DAY = 864e5;
+  const LS = { ev: 'sl-tour-fav', pl: 'sl-tour-players' };
+  const getL = (k) => { try { return JSON.parse(localStorage.getItem(k) || '[]'); } catch (e) { return []; } };
+  const setL = (k, l) => { try { localStorage.setItem(k, JSON.stringify(l)); } catch (e) {} };
+  const DAY = 864e5, W = ['일', '월', '화', '수', '목', '금', '토'];
   const day0 = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
-  const W = ['일', '월', '화', '수', '목', '금', '토'];
+  const fmtD = (d) => `${d.getMonth() + 1}.${d.getDate()}(${W[d.getDay()]})`;
+  const money = (v, cur) => (v ? (cur === '$' ? `$${parseFloat((v / 1e6).toFixed(2))}M` : `${v}억 원`) : '');
+  const yt = (q) => `https://www.youtube.com/results?search_query=${encodeURIComponent(q)}`;
 
+  // 앱 일정 데이터 → 대회 목록
   const expand = (key) => {
     const T = SL.TOURS[key];
     return T.events.map((r, i) => {
       const [s, e, n, c, l, tag, purse] = r, y = T.season;
-      const st = new Date(y, +s.slice(0, 2) - 1, +s.slice(3)), en = new Date(y, +e.slice(0, 2) - 1, +e.slice(3));
-      return { id: `${key}-${y}-${i}`, tour: key, st, en, n, c, l, tag: tag || '', purse };
+      return { id: `${key}-${y}-${i}`, tour: key, st: new Date(y, +s.slice(0, 2) - 1, +s.slice(3)), en: new Date(y, +e.slice(0, 2) - 1, +e.slice(3)), n, c, l, tag: tag || '', purse };
     });
   };
   const status = (ev, now) => (now < ev.st ? 'up' : now > ev.en ? 'done' : 'live');
-  const fmtD = (d) => `${d.getMonth() + 1}.${d.getDate()}(${W[d.getDay()]})`;
-  const money = (v, cur) => (v ? (cur === '$' ? `$${parseFloat((v / 1e6).toFixed(2))}M` : `${v}억 원`) : '');
 
-  // ---------- 리더보드: ESPN 공개 스코어 데이터 (PGA·LPGA만 제공) ----------
-  const ESPN = { PGA: 'pga', LPGA: 'lpga' };
-  const parseScore = (x) => (x == null || x === '' ? null : x === 'E' ? 0 : parseInt(x, 10));
-  SL.tourLive = async (key) => {
-    const lg = ESPN[key]; if (!lg) return null;
-    const r = await fetch(`https://site.api.espn.com/apis/site/v2/sports/golf/${lg}/scoreboard`, { cache: 'no-store' });
-    if (!r.ok) throw new Error('HTTP ' + r.status);
-    const j = await r.json(), ev = (j.events || [])[0]; if (!ev) return null;
-    const comp = (ev.competitions || [])[0] || {}, st = (ev.status && ev.status.type) || {};
-    const round = (ev.status && ev.status.period) || Math.max(0, ...(comp.competitors || []).map(c => (c.linescores || []).length));
-    const players = (comp.competitors || []).map(c => {
-      const ls = (c.linescores || []).find(l => l.period === round) || null;
-      return { order: c.order || 999, name: (c.athlete && (c.athlete.shortName || c.athlete.displayName)) || '',
-        full: (c.athlete && c.athlete.displayName) || '', flag: (c.athlete && c.athlete.flag && c.athlete.flag.href) || '',
-        country: (c.athlete && c.athlete.flag && c.athlete.flag.alt) || '', total: c.score || '', tv: parseScore(c.score),
-        today: ls && ls.displayValue ? ls.displayValue : '-' };
-    }).sort((a, b) => a.order - b.order);
-    // 공동 순위 (T2 등)
-    players.forEach((p, i) => {
-      const same = players.filter(q => q.tv != null && q.tv === p.tv);
-      const first = players.findIndex(q => q.tv === p.tv);
-      p.pos = p.tv == null ? '-' : (same.length > 1 ? 'T' : '') + (first + 1);
-    });
-    return { name: ev.name, start: new Date(ev.date), end: new Date(ev.endDate), state: st.state, desc: st.description || '', round, players };
+  // 대회 원형 마크: 공식 로고(상표)는 쓰지 않고 대회 이름 머리글자로 만든 엠블럼
+  const STOP = /^(the|of|in|at|by|and|for|presented|pres\.?|championship|classic|open|invitational|tournament|cup)$/i;
+  const mono = (name) => {
+    const n = name.replace(/\s*\(.*\)$/, '');
+    if (/[가-힣]/.test(n)) return n.replace(/\s/g, '').slice(0, 2);
+    const w = n.replace(/[^A-Za-z0-9&' ]/g, ' ').split(/\s+/).filter(Boolean);
+    const key = w.filter(x => !STOP.test(x));
+    const src = key.length ? key : w;
+    return (src.length === 1 ? src[0].slice(0, 3) : src.slice(0, 3).map(x => /^\d/.test(x) ? x : x[0]).join('')).toUpperCase();
   };
-  const scoreCls = (x) => { const v = parseScore(x); return v == null || isNaN(v) ? '' : v < 0 ? 'under' : v > 0 ? 'over' : ''; };
+  const emblem = (name, tag) => {
+    const im = getImg('ev', name.replace(/\s*\(.*\)$/, ''));
+    return im ? `<span class="emb img ${tag || ''}"><img src="${im}" alt=""></span>` : `<span class="emb ${tag || ''}">${SL.esc(mono(name))}</span>`;
+  };
+
+  // ---------- ESPN 공개 스코어 데이터 (PGA·LPGA) ----------
+  const ESPN = { PGA: 'pga', LPGA: 'lpga' };
+  const num = (x) => (x == null || x === '' || x === '-' ? null : x === 'E' ? 0 : parseInt(x, 10));
+  SL.tourLive = async (key, date) => {
+    const lg = ESPN[key]; if (!lg) return null;
+    const r = await fetch(`https://site.api.espn.com/apis/site/v2/sports/golf/${lg}/scoreboard${date ? '?dates=' + date : ''}`, { cache: 'no-store' });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const j = await r.json(), ev = (j.events || [])[0];
+    const cal = ((j.leagues || [])[0] || {}).calendar || [];
+    if (!ev) return { calendar: cal };
+    const comp = (ev.competitions || [])[0] || {}, cst = comp.status || {}, st = (ev.status && ev.status.type) || cst.type || {};
+    const round = cst.period || Math.max(0, ...(comp.competitors || []).map(c => (c.linescores || []).filter(l => l.value).length));
+    const players = (comp.competitors || []).map(c => {
+      const a = c.athlete || {}, rounds = (c.linescores || []).map(l => ({
+        r: l.period, strokes: l.value || null, rel: l.displayValue || '',
+        holes: (l.linescores || []).map(h => ({ h: h.period, s: h.value, rel: num(h.scoreType && h.scoreType.displayValue) })),
+      }));
+      const cur = rounds.find(x => x.r === round);
+      return { id: String(c.id || ''), order: c.order || 999, name: a.shortName || a.displayName || '', full: a.displayName || a.fullName || '',
+        flag: (a.flag && a.flag.href) || '', country: (a.flag && a.flag.alt) || '', total: c.score || '', tv: num(c.score),
+        today: cur && cur.rel ? cur.rel : '-', rounds };
+    }).sort((a, b) => a.order - b.order);
+    players.forEach(p => {   // 공동 순위
+      const same = players.filter(q => q.tv != null && q.tv === p.tv).length, first = players.findIndex(q => q.tv === p.tv);
+      p.pos = p.tv == null ? '-' : (same > 1 ? 'T' : '') + (first + 1);
+    });
+    const state = st.state || (cst.type && cst.type.state) || (new Date(ev.endDate) < new Date() ? 'post' : 'pre');
+    return { id: ev.id, name: ev.name, start: new Date(ev.date), end: new Date(ev.endDate), state, round, players, calendar: cal, lg };
+  };
+  // ---------- KPGA 공식 데이터 (api.kpga.co.kr, KPGA 투어 tourId 11) ----------
+  const KP = 'https://api.kpga.co.kr';
+  const kj = async (path) => { const r = await fetch(KP + path); if (!r.ok) throw new Error('HTTP ' + r.status); const t = await r.text(); return t ? JSON.parse(t) : null; };
+  const d8 = (x) => (x ? new Date(+x.slice(0, 4), +x.slice(4, 6) - 1, +x.slice(6, 8)) : null);
+  const sgn = (v) => (v == null || v === '' ? '' : +v === 0 ? 'E' : (+v > 0 ? '+' : '') + (+v));
+  SL.kpga = {
+    games: async (year) => (await kj(`/game?dateType=all&tourId=11&gameType=M&year=${year}`)) || [],
+    board: async (gameId) => {
+      const g = gameId ? await kj(`/game/${gameId}?`) : await kj('/game/onLiveLeaderboardGame?');
+      if (!g || !g.gameId) return null;
+      const cr = await kj(`/game/course-round?gameId=${g.gameId}`), course = (cr && cr.courseList || [])[0];
+      if (!course) return null;
+      const lb = await kj(`/leaderboard/game/${g.gameId}/${course.regionGroupCourseId}?`) || {};
+      const rl = (cr.roundList || []), round = +(lb.roundNo || (rl.filter(r => r.roundState === '3' || r.currentRoundYn === 'Y').pop() || {}).roundNo || 1);
+      const players = (lb.scores || []).map((x, i) => {
+        const dq = x.exceptionTypeNm || (x.gameGiveupYn === 'Y' ? '기권' : '');
+        const rounds = [1, 2, 3, 4].map(r => ({ r, strokes: x[`rnd${r}SumPar`] && +x[`rnd${r}SumPar`] ? +x[`rnd${r}SumPar`] : null, rel: '', holes: null }));
+        return { id: x.memberId, order: i, name: x.krName || x.userName || '', full: x.userName || x.krName || '',
+          en: [x.enFirstName, x.enLastName].filter(Boolean).join(' '), flag: '', country: x.nationCode || '', nat: x.nationCode || '',
+          total: dq ? dq : sgn(x.accuSumUnderpar), tv: dq ? null : (x.accuSumUnderpar === '' || x.accuSumUnderpar == null ? null : +x.accuSumUnderpar),
+          today: dq ? '-' : sgn(x.udparSumTot) || '-', thru: x.nowHole || '', rank: x.roundRanking, rounds };
+      });
+      // 순위: API 순위를 쓰고, 같은 점수가 여럿이면 T 표시
+      players.forEach(p => {
+        if (p.tv == null) { p.pos = p.total || '-'; return; }
+        const same = players.filter(q => q.tv === p.tv).length, first = players.findIndex(q => q.tv === p.tv);
+        p.pos = (same > 1 ? 'T' : '') + (p.rank || first + 1);
+      });
+      const state = g.gameOpenStatus === 'after' || g.isGameEnding === 'Y' ? 'post' : g.gameOpenStatus === 'ing' ? 'in' : 'pre';
+      return { src: 'kpga', id: g.gameId, name: g.gameName, start: d8(g.gameOpenDate), end: d8(g.gameCloseDate), state, round, players,
+        course: g.gameCourseName || course.golfclubName, gid: g.gameId };
+    },
+    // 홀별 점수 (라운드 하나)
+    holes: async (gameId, round, memberId) => {
+      const d = await kj(`/leaderboard/detail/game/${gameId}/round/${round}/member/${memberId}?`), gp = d && d.gamePoint;
+      if (!gp) return null;
+      const holes = Array.from({ length: 18 }, (_, i) => {
+        const s = gp[`score${i + 1}`], par = gp[`holePar${i + 1}`];
+        return { h: i + 1, s: s ? +s : null, rel: s && par ? +s - +par : null, par: par ? +par : null };
+      });
+      return { holes, stats: d.averageRecord || null };
+    },
+    player: async (memberId) => {
+      const [a, g, res] = await Promise.all([kj(`/association/player/${memberId}?`), kj(`/player/genesisGrade?tourId=11&memberId=${memberId}`).catch(() => null),
+        kj(`/player/gameResult?tourId=11&memberId=${memberId}&gameType=M&year=${new Date().getFullYear()}`).catch(() => null)]);
+      return { a, g, res };
+    },
+  };
+
+  // 사용자가 직접 넣는 이미지 (대회 마크·선수 사진) — 이 기기 브라우저에만 저장, 저장소(GitHub)에는 올라가지 않음
+  const IMG = 'sl-tour-img:';
+  const imgKey = (kind, id) => IMG + kind + ':' + String(id).toLowerCase().replace(/\s+/g, ' ').trim();
+  const getImg = (kind, id) => { try { return localStorage.getItem(imgKey(kind, id)); } catch (e) { return null; } };
+  const pickImg = (kind, id, done) => {
+    const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*';
+    inp.onchange = () => {
+      const f = inp.files[0]; if (!f) return;
+      const im = new Image(); im.onload = () => {
+        const S = 200, c = document.createElement('canvas'); c.width = c.height = S;
+        const k = Math.max(S / im.width, S / im.height), w = im.width * k, h = im.height * k;
+        const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, S, S); x.drawImage(im, (S - w) / 2, (S - h) / 2, w, h);
+        try { localStorage.setItem(imgKey(kind, id), c.toDataURL('image/jpeg', 0.85)); SL.toast('이미지를 넣었어요 (이 기기에만 저장)'); } catch (e) { SL.toast('저장 공간이 부족해요'); }
+        URL.revokeObjectURL(im.src); done && done();
+      };
+      im.src = URL.createObjectURL(f);
+    };
+    inp.click();
+  };
+  const delImg = (kind, id) => { try { localStorage.removeItem(imgKey(kind, id)); } catch (e) {} };
+
+  SL.athlete = async (lg, id) => {
+    const r = await fetch(`https://site.web.api.espn.com/apis/common/v3/sports/golf/${lg}/athletes/${encodeURIComponent(id)}`);
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return (await r.json()).athlete || null;
+  };
+  // 언더 빨강 · 오버 파랑 · 이븐 흰색
+  const sc = (x) => { const v = num(x); return v == null || isNaN(v) ? '' : v < 0 ? 'under' : v > 0 ? 'over' : 'even'; };
+  const ymd = (d) => `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
+
+  const HAS_LIVE = (k) => !!ESPN[k] || k === 'KPGA';
 
   SL.route('tour', (view, params) => {
-    let key = params.t && SL.TOURS[params.t] ? params.t : (SL.settings.tour || 'PGA'), filter = 'all';
+    let key = params.t && SL.TOURS[params.t] ? params.t : (SL.settings.tour || 'PGA'), filter = 'all', tab = 'up';
+    let live = {}, picked = null, timer = null, showAll = false;
     view.innerHTML = `${SL.pageHead('대회 LIVE')}
       <div class="seg light" id="tours">${Object.keys(SL.TOURS).map(t => `<button data-t="${t}">${t}</button>`).join('')}</div>
-      <div id="tlive"></div>
-      <div id="tbody"></div>`;
+      <div id="tlive"></div><div id="tbody"></div>`;
     const body = SL.$('#tbody', view), liveEl = SL.$('#tlive', view);
-    let live = {}, timer = null, showAll = false;
+    const L = () => (picked && picked.key === key ? picked.data : live[key]);
 
     const hero = (o) => `<div class="thero" ${o.ev ? `data-ev="${o.ev}"` : ''}>
         <svg class="thbg" viewBox="0 0 400 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
           <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c2a3a"/><stop offset="1" stop-color="#0d1410"/></linearGradient>
           <linearGradient id="fw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3f7d32"/><stop offset="1" stop-color="#1d4019"/></linearGradient></defs>
-          <rect width="400" height="200" fill="url(#sky)"/>
-          <path d="M0 120 Q80 95 170 108 T400 100 V200 H0Z" fill="#17301a"/>
-          <path d="M0 150 Q120 118 230 128 T400 122 V200 H0Z" fill="url(#fw)"/>
-          <ellipse cx="290" cy="128" rx="46" ry="9" fill="#5fae47" opacity=".9"/>
-          <path d="M296 126 V92" stroke="#eee" stroke-width="1.6"/><path d="M296 92 l14 5 -14 5Z" fill="#C6FF00"/>
-        </svg>
+          <rect width="400" height="200" fill="url(#sky)"/><path d="M0 120 Q80 95 170 108 T400 100 V200 H0Z" fill="#17301a"/>
+          <path d="M0 150 Q120 118 230 128 T400 122 V200 H0Z" fill="url(#fw)"/><ellipse cx="290" cy="128" rx="46" ry="9" fill="#5fae47" opacity=".9"/>
+          <path d="M296 126 V92" stroke="#eee" stroke-width="1.6"/><path d="M296 92 l14 5 -14 5Z" fill="#C6FF00"/></svg>
         <div class="thshade"></div>
         <div class="thtop"><span class="thtour">${SL.TOURS[key].name.replace(' 투어', ' TOUR')}</span>${o.badge || ''}</div>
-        <div class="thinfo"><b>${SL.esc(o.title)}</b><span>${SL.esc(o.sub)}</span></div>
-        <a class="thplay" href="${o.play}" target="_blank" rel="noopener" aria-label="영상 보기">${SL.icon('play')}</a>
-      </div>`;
+        <div class="thinfo">${o.title ? `<button class="thmark" data-mark="${SL.esc(o.title)}" aria-label="대회 마크 이미지">${emblem(o.title)}</button>` : ''}<div><b>${SL.esc(o.title)}</b><span>${SL.esc(o.sub)}</span></div></div>
+        <a class="thplay" href="${o.play}" target="_blank" rel="noopener" aria-label="영상 보기">${SL.icon('play')}</a></div>`;
+
+    // 선수 동그라미: 직접 넣은 사진 > 국기 > 국가코드
+    const avatar = (p, size) => {
+      const im = getImg('pl', `${key}:${p.id}`);
+      if (im) return `<span class="av ${size}"><img src="${im}" alt=""></span>`;
+      if (/^https:\/\//.test(p.flag)) return `<span class="av ${size}"><img src="${SL.esc(p.flag)}" alt="${SL.esc(p.country)}" loading="lazy"></span>`;
+      return `<span class="av ${size} code">${SL.esc((p.nat || '').slice(0, 3))}</span>`;
+    };
+    const row = (p, favs, isLive) => `<div class="lbr" data-pl="${SL.esc(p.id)}">
+        <button class="pstar ${favs.includes(p.id) ? 'on' : ''}" data-pfav="${SL.esc(p.id)}" aria-label="관심 선수">★</button>
+        <span class="ps">${SL.esc(p.pos)}</span>
+        <span class="pl">${avatar(p, 'sm')}<b>${SL.esc(p.name)}</b>${p.thru && p.thru !== 'F' ? `<em class="thru">${SL.esc(p.thru)}H</em>` : ''}</span>
+        <span class="pill ${sc(p.total)}">${SL.esc(p.total || '-')}</span><span class="sc ${sc(p.today)}">${SL.esc(p.today)}</span></div>`;
 
     const renderLive = () => {
-      const T = SL.TOURS[key], L = live[key], now = new Date();
-      const evs = T.events.length ? expand(key) : [], d0 = day0(now);
+      const T = SL.TOURS[key], D = L(), d0 = day0(new Date());
+      const evs = T.events.length ? expand(key) : [];
       const next = evs.find(e => status(e, d0) === 'live') || evs.find(e => status(e, d0) === 'up');
-      const yt = (q) => `https://www.youtube.com/results?search_query=${encodeURIComponent(q)}`;
-      let h = '';
-      if (L && L.players && L.players.length && L.state !== 'pre') {
-        const isLive = L.state === 'in';
-        h += hero({ title: L.name, sub: isLive ? `Round ${L.round}` : `최종 결과 · ${fmtD(L.end)}`,
-          badge: isLive ? '<span class="livebadge">● LIVE</span>' : '<span class="donebadge">종료</span>', play: yt(`${L.name} ${isLive ? 'live' : 'highlights'}`) });
-        const list = showAll ? L.players : L.players.slice(0, 10);
-        h += `<div class="row" style="justify-content:space-between;margin:20px 2px 8px"><b style="font-size:16px">리더보드</b><span class="tiny muted">${isLive ? '1분마다 갱신' : ''}</span></div>
-          <div class="lbt"><div class="lbh"><span>순위</span><span>선수</span><span>합계</span><span>${isLive ? '오늘' : `R${L.round}`}</span></div>
-          ${list.map(p => `<div class="lbr"><span class="ps">${SL.esc(p.pos)}</span>
-            <span class="pl">${/^https:\/\//.test(p.flag) ? `<img src="${SL.esc(p.flag)}" alt="${SL.esc(p.country)}" loading="lazy">` : '<i></i>'}<b>${SL.esc(p.name)}</b></span>
-            <span class="sc ${scoreCls(p.total)}">${SL.esc(p.total || '-')}</span><span class="sc ${scoreCls(p.today)}">${SL.esc(p.today)}</span></div>`).join('')}</div>
-          ${L.players.length > 10 ? `<button class="btn sm block" id="lball" style="margin-top:8px">${showAll ? '접기' : `전체 ${L.players.length}명 보기`}</button>` : ''}
-          <p class="tiny dim" style="margin-top:6px">스코어: ESPN 공개 데이터 · 실제 중계와 약간 차이가 날 수 있어요</p>`;
+      let h = picked && picked.key === key ? `<button class="btn sm" id="backlive" style="margin-top:12px">‹ 현재 대회로</button>` : '';
+      if (D && D.players && D.players.length && D.state !== 'pre') {
+        const isLive = D.state === 'in', favs = getL(LS.pl);
+        h += hero({ title: D.name, sub: (isLive ? `Round ${D.round}` : `최종 결과 · ${fmtD(D.start)} ~ ${fmtD(D.end)}`) + (D.course ? ` · ${D.course}` : ''),
+          badge: isLive ? '<span class="livebadge">● LIVE</span>' : '<span class="donebadge">종료</span>', play: yt(`${D.name} ${D.start.getFullYear()} ${isLive ? 'live' : 'highlights'}`) });
+        const mine = D.players.filter(p => favs.includes(p.id)), list = showAll ? D.players : D.players.slice(0, 10);
+        const headRow = `<div class="lbh"><span></span><span>순위</span><span>선수</span><span>합계</span><span>${isLive ? '오늘' : `R${D.round}`}</span></div>`;
+        h += `<div class="row" style="justify-content:space-between;margin:20px 2px 8px"><b style="font-size:16px">리더보드</b><span class="tiny muted">${isLive ? '1분마다 갱신' : ''} 선수를 누르면 스코어카드</span></div>
+          <div class="lbt">${headRow}
+            ${mine.length ? `<div class="lbsec">My Leaderboard</div>${mine.map(p => row(p, favs, isLive)).join('')}<div class="lbsec">Full Leaderboard</div>` : ''}
+            ${list.map(p => row(p, favs, isLive)).join('')}</div>
+          ${D.players.length > 10 ? `<button class="btn sm block" id="lball" style="margin-top:8px">${showAll ? '접기' : `전체 ${D.players.length}명 보기`}</button>` : ''}
+          <p class="tiny dim" style="margin-top:6px">스코어: ${D.src === 'kpga' ? 'KPGA 공식 데이터' : 'ESPN 공개 데이터'} · ★ 누른 선수는 맨 위에 고정돼요</p>`;
       } else if (next) {
         const isLive = status(next, d0) === 'live', dd = Math.round((next.st - d0) / DAY);
         h += hero({ ev: next.id, title: next.n, sub: `${fmtD(next.st)} ~ ${fmtD(next.en)} · ${next.c}`,
           badge: isLive ? '<span class="livebadge">● LIVE</span>' : `<span class="ddbadge">D-${dd}</span>`, play: yt(`${next.n.replace(/\s*\(.*\)$/, '')} highlights`) });
-        h += `<div class="lbempty">${ESPN[key] ? (L === undefined ? '리더보드 불러오는 중…' : L === false ? '리더보드를 불러오지 못했어요. 잠시 후 다시 열어 주세요.' : '대회가 시작되면 여기에 리더보드가 나와요.') : `${T.name} 리더보드는 아직 지원하지 않아요.`}</div>`;
+        h += `<div class="lbempty">${HAS_LIVE(key) ? (D === undefined ? '리더보드 불러오는 중…' : D === false ? '리더보드를 불러오지 못했어요. 잠시 후 다시 열어 주세요.' : '대회가 시작되면 여기에 리더보드가 나와요.') : `${T.name} 리더보드는 아직 지원하지 않아요.`}</div>`;
       } else if (!T.events.length) {
-        h += hero({ title: `${T.season} ${T.name}`, sub: '시즌 일정 발표 전', badge: '', play: yt(`${T.name} highlights`) });
+        h += hero({ title: '', sub: '', badge: '', play: yt(`${T.name} highlights`) }).replace('<div class="thinfo">', `<div class="thinfo"><div><b>${T.season} ${T.name}</b><span>시즌 일정 발표 전</span></div>`);
+        if (HAS_LIVE(key)) h += `<div class="lbempty">${D === undefined ? '리더보드 불러오는 중…' : D === false ? '리더보드를 불러오지 못했어요' : '진행 중인 대회가 없어요'}</div>`;
       }
       liveEl.innerHTML = h;
     };
 
-    const loadLive = async () => {
-      if (!ESPN[key]) { renderLive(); return; }
-      const k = key;
-      try { live[k] = (await SL.tourLive(k)) || null; } catch (e) { console.warn('live', e); live[k] = false; }
-      if (k === key) renderLive();
-      clearTimeout(timer);
-      if (live[k] && live[k].state === 'in') timer = setTimeout(loadLive, 60000);
-    };
-
-    const render = () => {
+    const renderList = () => {
       SL.$$('#tours button', view).forEach(b => b.classList.toggle('on', b.dataset.t === key));
-      const T = SL.TOURS[key], now = day0(new Date()), fv = favs();
-      renderLive();
+      const T = SL.TOURS[key], now = day0(new Date()), fv = getL(LS.ev);
+      const tabs = HAS_LIVE(key) ? `<div class="utabs" id="utab"><button data-u="up" class="${tab === 'up' ? 'on' : ''}">예정</button><button data-u="done" class="${tab === 'done' ? 'on' : ''}">완료</button></div>` : '';
+      if (tab === 'done' && HAS_LIVE(key)) {
+        const D = live[key], cal = (D && D.calendar) || [];
+        const past = cal.filter(c => new Date(c.endDate).getTime() + DAY < Date.now()).reverse();
+        body.innerHTML = tabs + (D === undefined ? '<div class="lbempty">불러오는 중…</div>' : !past.length ? '<div class="lbempty">완료된 대회 정보를 불러오지 못했어요</div>'
+          : past.map(c => { const s = new Date(c.startDate), e = new Date(c.endDate);
+            return `<div class="ev" data-done="${c.gid || ymd(new Date(s.getTime() + DAY))}">${emblem(c.label)}
+              <div class="evm"><span class="evdate">${s.getFullYear()}.${s.getMonth() + 1}.${s.getDate()} - ${e.getMonth() + 1}.${e.getDate()}</span><b>${SL.esc(c.label)}</b>${c.winner ? `<span>🏆 ${SL.esc(c.winner)}</span>` : ''}${c.course ? `<span class="evc">${SL.esc(c.course)}</span>` : ''}</div>
+              <span class="chev">${SL.icon('chev')}</span></div>`; }).join('')
+          + `<p class="tiny dim" style="margin-top:12px">완료 대회를 누르면 최종 리더보드와 선수별 스코어카드를 볼 수 있어요.</p>`);
+        return;
+      }
       if (!T.events.length) {
-        body.innerHTML = `<div class="soon-hero" style="margin-top:14px"><span class="tag">${T.season} 시즌</span><h2>${T.name}</h2>
-            <p>${SL.esc(T.pending)}</p><p>발표되면 앱 업데이트로 추가할게요.</p></div>
+        body.innerHTML = tabs + `<div class="soon-hero" style="margin-top:14px"><span class="tag">${T.season} 시즌</span><h2>${T.name}</h2><p>${SL.esc(T.pending)}</p><p>발표되면 앱 업데이트로 추가할게요.</p></div>
           <a class="btn block" style="margin-top:12px" href="${T.site}" target="_blank" rel="noopener">${T.name} 공식 사이트</a>`;
         return;
       }
       const evs = expand(key);
-      const next = evs.find(e => status(e, now) === 'live') || evs.find(e => status(e, now) === 'up');
       const shown = evs.filter(e => filter === 'all' || (filter === 'fav' ? fv.includes(e.id) : filter === 'major' ? (e.tag === 'major' || e.tag === 'players') : status(e, now) !== 'done'));
       let month = -1;
       const rows = shown.map(e => {
-        const head = e.st.getMonth() !== month ? `<div class="small muted" style="margin:16px 2px 6px">${e.st.getMonth() + 1}월</div>` : '';
+        const head = e.st.getMonth() !== month ? `<div class="mhead"><b>${e.st.getMonth() + 1}월</b><span>${e.st.getFullYear()}</span></div>` : '';
         month = e.st.getMonth();
-        const stt = status(e, now);
-        return `${head}<div class="ev ${stt}" data-ev="${e.id}">
-          <div class="evd"><b>${e.st.getDate()}</b><span>${W[e.st.getDay()]}</span></div>
-          <div class="evm"><b>${SL.esc(e.n)}</b><span>${SL.esc(e.c)} · ${SL.esc(e.l)}</span>
-            <div class="evt">${e.tag ? `<em class="tg ${e.tag}">${SL.TOUR_TAGS[e.tag]}</em>` : ''}${stt === 'live' ? '<em class="tg live">진행 중</em>' : stt === 'done' ? '<em class="tg done">종료</em>' : ''}${e.purse ? `<em class="tg">${money(e.purse, T.cur)}</em>` : ''}</div></div>
+        const stt = status(e, now), same = e.st.getMonth() === e.en.getMonth();
+        return `${head}<div class="ev ${stt}" data-ev="${e.id}">${emblem(e.n, e.tag)}
+          <div class="evm"><span class="evdate">${e.st.getMonth() + 1}.${e.st.getDate()} - ${same ? '' : (e.en.getMonth() + 1) + '.'}${e.en.getDate()}</span><b>${SL.esc(e.n)}</b><span>${SL.esc(e.l)}</span><span class="evc">${SL.esc(e.c)}</span>
+            <div class="evt">${e.tag ? `<em class="tg ${e.tag}">${SL.TOUR_TAGS[e.tag]}</em>` : ''}${stt === 'live' ? '<em class="tg live">진행 중</em>' : ''}${e.purse ? `<em class="tg">${money(e.purse, T.cur)}</em>` : ''}</div></div>
           <button class="star ${fv.includes(e.id) ? 'on' : ''}" data-fav="${e.id}" aria-label="관심 대회">★</button></div>`;
       }).join('');
-      const dd = next ? Math.round((next.st - now) / DAY) : null;
-      body.innerHTML = `
-        <div class="row" style="justify-content:space-between;margin-top:24px"><b style="font-size:15px">${T.season} ${T.name}</b><span class="small muted">${evs.length}개 대회</span></div>
+      body.innerHTML = `${tabs}
+        <div class="row" style="justify-content:space-between;margin-top:18px"><b style="font-size:15px">${T.season} ${T.name}</b><span class="small muted">${evs.length}개 대회</span></div>
         <div class="chips" id="tf" style="margin-top:8px">${[['all', '전체'], ['up', '남은 대회'], ['major', '메이저'], ['fav', `관심 대회 ${fv.filter(x => x.startsWith(key)).length || ''}`]].map(([k, n]) => `<button class="chip ${filter === k ? 'on' : ''}" data-f="${k}">${n}</button>`).join('')}</div>
         ${rows || `<div class="empty" style="margin-top:16px">${filter === 'fav' ? '★를 눌러 관심 대회를 추가해 보세요' : '대회가 없어요'}</div>`}
-        <p class="tiny dim" style="margin-top:18px;line-height:1.6">${SL.esc(T.note)}. 일정·코스·상금은 변경될 수 있으니 <a href="${T.site}" target="_blank" rel="noopener" style="text-decoration:underline">공식 사이트</a>에서 확인하세요.</p>`;
+        <p class="tiny dim" style="margin-top:18px;line-height:1.6">${SL.esc(T.note)}. 일정·코스·상금은 변경될 수 있으니 <a href="${T.site}" target="_blank" rel="noopener" style="text-decoration:underline">공식 사이트</a>에서 확인하세요. 원형 마크는 대회 이름으로 만든 표시이며 공식 로고가 아니에요.</p>`;
     };
+    const render = () => { renderLive(); renderList(); };
+
+    const loadLive = async () => {
+      if (!HAS_LIVE(key)) { render(); return; }
+      const k = key;
+      try {
+        if (k === 'KPGA') {
+          const y = new Date().getFullYear();
+          const [b, g1, g0] = await Promise.all([SL.kpga.board(), SL.kpga.games(y).catch(() => []), SL.kpga.games(y - 1).catch(() => [])]);
+          const cal = [...g0, ...g1].filter(g => g.gameCancelYn !== 'Y').map(g => ({ gid: g.gameId, label: g.gameName, startDate: d8(g.gameOpenDate), endDate: d8(g.gameCloseDate),
+            winner: g.winnerName, course: g.gameCourseName })).sort((a, b) => a.startDate - b.startDate);
+          live[k] = b ? { ...b, calendar: cal } : { calendar: cal };
+        } else live[k] = (await SL.tourLive(k)) || null;
+      } catch (e) { console.warn('live', e); live[k] = false; }
+      if (k === key) render();
+      clearTimeout(timer);
+      if (live[k] && live[k].state === 'in' && !picked) timer = setTimeout(loadLive, 60000);
+    };
+    const openDone = async (date) => {
+      const k = key; picked = { key: k, data: undefined }; renderLive(); window.scrollTo({ top: 0, behavior: 'smooth' });
+      try { picked.data = k === 'KPGA' ? await SL.kpga.board(date) : await SL.tourLive(k, date); } catch (e) { picked.data = false; SL.toast('대회 결과를 불러오지 못했어요'); }
+      showAll = false; renderLive();
+    };
+
+    // ---------- 선수 상세: 스코어카드(라운드·홀별) + 프로필 ----------
+    const holeCell = (h) => {
+      if (!h || h.s == null) return '<td></td>';
+      const r = h.rel, cls = r == null ? '' : r <= -2 ? 'eagle' : r === -1 ? 'birdie' : r === 1 ? 'bogey' : r >= 2 ? 'dbogey' : '';
+      return `<td><span class="hs ${cls}">${h.s}</span></td>`;
+    };
+    const card = (rd) => {
+      const hs = Array.from({ length: 18 }, (_, i) => rd.holes.find(h => h.h === i + 1));
+      const par = hs.map(h => (h && h.s != null && h.rel != null ? h.s - h.rel : null));
+      const sum = (a, b) => { const v = hs.slice(a, b).filter(Boolean).map(h => h.s); return v.length ? v.reduce((x, y) => x + y, 0) : ''; };
+      const psum = (a, b) => { const v = par.slice(a, b).filter(x => x != null); return v.length === b - a ? v.reduce((x, y) => x + y, 0) : ''; };
+      const half = (a, b, lab) => `<table class="scard"><tr class="hh"><th>HOLE</th>${hs.slice(a, b).map((_, i) => `<th>${a + i + 1}</th>`).join('')}<th>${lab}</th></tr>
+        <tr class="pp"><th>PAR</th>${par.slice(a, b).map(p => `<td>${p ?? ''}</td>`).join('')}<td>${psum(a, b)}</td></tr>
+        <tr><th>R${rd.r}</th>${hs.slice(a, b).map(holeCell).join('')}<td><b>${sum(a, b)}</b></td></tr></table>`;
+      return half(0, 9, 'OUT') + half(9, 18, 'IN') + `<div class="small muted" style="margin-top:8px">합계 ${rd.strokes || sum(0, 18)}타 (${SL.esc(rd.rel || '-')})</div>
+        <div class="legend"><i class="hs eagle">3</i>이글 <i class="hs birdie">3</i>버디 <i class="hs bogey">5</i>보기 <i class="hs dbogey">6</i>더블+</div>`;
+    };
+    const openPlayer = (pid) => {
+      const D = L(); if (!D || !D.players) return;
+      const p = D.players.find(x => x.id === pid); if (!p) return;
+      const isK = D.src === 'kpga';
+      const has = (r) => r && (isK ? !!r.strokes : r.holes && r.holes.some(h => h.s != null));
+      const played = p.rounds.filter(has);
+      let rsel = played.length ? played[played.length - 1].r : 1, ptab = 'card', prof = null, loading = false;
+      SL.sheet(`<div id="pp"></div>`, (sh) => {
+        const root = SL.$('#pp', sh);
+        const draw = () => {
+          const favs = getL(LS.pl), rd = p.rounds.find(r => r.r === rsel), myImg = getImg('pl', `${key}:${p.id}`);
+          root.innerHTML = `<div class="phead">
+              <button class="pavbtn" data-photo="1" aria-label="선수 사진">${avatar(p, 'lg')}<span class="pcam">${SL.icon('camera')}</span></button>
+              <div style="flex:1;min-width:0"><b class="pn">${SL.esc(p.full || p.name)}</b><span class="small muted">${SL.esc(p.en || p.country)} · ${SL.esc(D.name)}</span>
+                <div class="row" style="gap:8px;margin-top:6px"><span class="small">${SL.esc(p.pos)}${/^T?\d+$/.test(p.pos) ? '위' : ''}</span><span class="pill ${sc(p.total)}">${SL.esc(p.total || '-')}</span>${p.thru ? `<span class="small muted">Thru ${SL.esc(p.thru)}</span>` : ''}</div></div>
+              <button class="pstar big ${favs.includes(p.id) ? 'on' : ''}" data-pfav="${SL.esc(p.id)}">★</button></div>
+            ${myImg ? '<button class="tiny dim" data-photodel="1" style="background:none;border:0;margin-top:4px;padding:0">넣은 사진 지우기</button>' : ''}
+            <div class="utabs" style="margin-top:12px"><button data-pt="card" class="${ptab === 'card' ? 'on' : ''}">스코어카드</button><button data-pt="prof" class="${ptab === 'prof' ? 'on' : ''}">선수 프로필</button></div>
+            <div id="ppb" style="margin-top:12px"></div>`;
+          const b = SL.$('#ppb', root);
+          if (ptab === 'card') {
+            const rbar = `<div class="rbtns">${[1, 2, 3, 4].map(r => `<button data-r="${r}" class="${r === rsel ? 'on' : ''}" ${has(p.rounds.find(x => x.r === r)) ? '' : 'disabled'}>${r}R</button>`).join('')}
+              <span class="small muted" style="margin-left:auto">${p.rounds.map(r => r.strokes ? `R${r.r} ${r.strokes}` : '').filter(Boolean).join(' · ')}</span></div>`;
+            if (isK && rd && rd.strokes && rd.holes == null) {
+              b.innerHTML = rbar + '<div class="lbempty">홀별 기록 불러오는 중…</div>';
+              if (!loading) { loading = true; SL.kpga.holes(D.gid, rsel, p.id).then(x => { rd.holes = x ? x.holes : []; rd.stats = x && x.stats; const t = rd.holes.reduce((a, h) => a + (h.rel || 0), 0); rd.rel = sgn(t); })
+                .catch(() => { rd.holes = []; }).finally(() => { loading = false; draw(); }); }
+              return;
+            }
+            const st = rd && rd.stats;
+            b.innerHTML = rbar + (rd && rd.holes && rd.holes.length ? `<div class="scwrap">${card(rd)}</div>` : '<div class="lbempty">이 라운드 홀별 기록이 없어요</div>')
+              + (st ? `<div class="grid3" style="margin-top:10px"><div class="card st"><span class="tiny muted">페어웨이 안착</span><b>${(+st.fairwayRate).toFixed(1)}%</b></div>
+                  <div class="card st"><span class="tiny muted">그린 적중</span><b>${(+st.greenInRate).toFixed(1)}%</b></div><div class="card st"><span class="tiny muted">평균 퍼트</span><b>${(+st.avgPuttRate).toFixed(2)}</b></div></div>` : '');
+          } else {
+            if (prof === null) { b.innerHTML = '<div class="lbempty">프로필 불러오는 중…</div>';
+              (isK ? SL.kpga.player(p.id) : SL.athlete(D.lg, p.id)).then(a => { prof = a || false; if (ptab === 'prof') draw(); }).catch(() => { prof = false; if (ptab === 'prof') draw(); }); return; }
+            if (!prof) { b.innerHTML = '<div class="lbempty">프로필을 불러오지 못했어요</div>'; return; }
+            b.innerHTML = isK ? kpgaProfile(prof, p) : espnProfile(prof);
+          }
+        };
+        root.addEventListener('click', e => {
+          const r = e.target.closest('[data-r]'); if (r && !r.disabled) { rsel = +r.dataset.r; draw(); return; }
+          const t = e.target.closest('[data-pt]'); if (t) { ptab = t.dataset.pt; draw(); return; }
+          const f = e.target.closest('[data-pfav]'); if (f) { togglePl(f.dataset.pfav); draw(); return; }
+          if (e.target.closest('[data-photo]')) { pickImg('pl', `${key}:${p.id}`, () => { draw(); renderLive(); }); return; }
+          if (e.target.closest('[data-photodel]')) { delImg('pl', `${key}:${p.id}`); draw(); renderLive(); }
+        });
+        draw();
+      });
+    };
+    const infoRows = (rows) => `<div class="card">${rows.filter(r => r[1]).map(([k, v]) => `<div class="list-row"><span>${k}</span><b>${SL.esc(String(v))}</b></div>`).join('')}</div>`;
+    const espnProfile = (a) => {
+      const stats = (a.statsSummary && a.statsSummary.statistics) || [];
+      const SN = { scoringAverage: '평균 타수', amount: '시즌 상금', cupPoints: '포인트', cupRank: '포인트 순위' };
+      return infoRows([['국적', a.citizenship], ['나이', a.age ? `${a.age}세 (${a.displayDOB || ''})` : ''], ['출생지', a.displayBirthPlace], ['키 / 몸무게', [a.displayHeight, a.displayWeight].filter(Boolean).join(' / ')],
+          ['스윙', a.hand && a.hand.displayValue === 'Left' ? '왼손' : a.hand ? '오른손' : ''], ['프로 전향', a.turnedPro], ['투어 데뷔', a.debutYear], ['대학', a.college && a.college.name]])
+        + (stats.length ? `<div class="small muted" style="margin:14px 2px 6px">${SL.esc((a.statsSummary.displayName || '').replace('season stats', '시즌 기록'))}</div>
+          <div class="grid3">${stats.map(s => `<div class="card st"><span class="tiny muted">${SN[s.name] || s.displayName || s.name}</span><b>${SL.esc(s.displayValue)}</b>${s.rank ? `<span class="tiny dim">${s.rank}위</span>` : ''}</div>`).join('')}</div>` : '')
+        + profBtns(a.displayName) + '<p class="tiny dim" style="margin-top:8px">프로필: ESPN 공개 데이터</p>';
+    };
+    const kpgaProfile = (x, p) => {
+      const m = (x.a && x.a.member) || {}, c = (x.a && x.a.chart) || {}, g = x.g || {}, res = Array.isArray(x.res) ? x.res : [];
+      const dob = m.profileDob ? `${m.profileDob.slice(0, 4)}.${m.profileDob.slice(4, 6)}.${m.profileDob.slice(6, 8)}` : '';
+      const age = m.profileDob ? new Date().getFullYear() - +m.profileDob.slice(0, 4) - (new Date() < new Date(new Date().getFullYear(), +m.profileDob.slice(4, 6) - 1, +m.profileDob.slice(6, 8)) ? 1 : 0) : '';
+      const ST = [['평균 타수', c.avgStroke && (+c.avgStroke).toFixed(2), c.avgStrokeRank], ['드라이브 거리', c.driveDistance && (+c.driveDistance).toFixed(1) + 'yd', c.driveDistanceRank],
+        ['페어웨이 안착', c.fairway && (+c.fairway).toFixed(1) + '%', c.fairwayRank], ['그린 적중', c.green && (+c.green).toFixed(1) + '%', c.greenRank],
+        ['평균 퍼트', c.avgPutting && (+c.avgPutting).toFixed(2), c.avgPuttingRank], ['라운드당 버디', c.avgBirdy && (+c.avgBirdy).toFixed(2), c.avgBirdyRank]].filter(r => r[1]);
+      return infoRows([['국적', m.nationCodeValue], ['영문', m.enName && m.enName.replace(/\s+/g, ' ')], ['나이', age ? `${age}세 (${dob})` : ''], ['출신', m.profileHome],
+          ['키 / 몸무게', m.profileHeight ? `${m.profileHeight}cm / ${m.profileWeight}kg` : ''], ['투어 입회', m.tourProAdmissionDate], ['데뷔', m.debut], ['KPGA 투어 우승', m.winCnt != null ? `${m.winCnt}회` : ''], ['사용 볼', [m.mgBallName, m.mgBallSe].filter(Boolean).join(' ')]])
+        + `<div class="grid3" style="margin-top:10px">${[['제네시스 포인트', g.genesisPoint && Math.round(g.genesisPoint.point).toLocaleString(), g.genesisPoint && g.genesisPoint.rank],
+            ['상금', g.genesisPrize && g.genesisPrize.amt ? Math.round(g.genesisPrize.amt / 1e4).toLocaleString() + '만원' : '', g.genesisPrize && g.genesisPrize.rank]].filter(r => r[1])
+            .map(([k, v, r]) => `<div class="card st"><span class="tiny muted">${k}</span><b>${v}</b>${r ? `<span class="tiny dim">${r}위</span>` : ''}</div>`).join('')}</div>`
+        + (ST.length ? `<div class="small muted" style="margin:14px 2px 6px">시즌 기록</div><div class="grid3">${ST.map(([k, v, r]) => `<div class="card st"><span class="tiny muted">${k}</span><b>${v}</b>${r ? `<span class="tiny dim">${r}위</span>` : ''}</div>`).join('')}</div>` : '')
+        + (res.length ? `<div class="small muted" style="margin:14px 2px 6px">${new Date().getFullYear()} 대회 기록</div><div class="card" style="padding:4px 14px">${res.slice(0, 12).map(r => `<div class="list-row"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${SL.esc(r.gameName)}</span><b style="margin-left:8px">${SL.esc(r.gameTieRanking || '-')}</b><span class="sc ${sc(sgn(r.gameUnderPar))}" style="width:40px;text-align:right">${SL.esc(sgn(r.gameUnderPar) || '-')}</span></div>`).join('')}</div>` : '')
+        + profBtns(m.enName || p.name) + '<p class="tiny dim" style="margin-top:8px">프로필·기록: KPGA 공식 데이터</p>';
+    };
+    const profBtns = (name) => `<div class="grid2" style="margin-top:12px"><a class="btn sm" href="${yt(`${name} 골프 스윙`)}" target="_blank" rel="noopener">${SL.icon('youtube')}스윙 영상</a><a class="btn sm" href="#/compare">내 스윙과 비교</a></div>`;
+    const togglePl = (id) => { const l = getL(LS.pl), i = l.indexOf(id); if (i >= 0) l.splice(i, 1); else l.push(id); setL(LS.pl, l); SL.toast(i >= 0 ? '관심 선수에서 뺐어요' : '관심 선수로 추가했어요 — 리더보드 맨 위에 고정돼요'); renderLive(); };
 
     const detail = (id) => {
       const e = expand(key).find(x => x.id === id); if (!e) return;
-      const T = SL.TOURS[key], q = `${e.n.replace(/\s*\(.*\)$/, '')} ${T.season} highlights`;
-      SL.sheet(`<h3>${SL.esc(e.n)}</h3>
-        <div class="card" style="margin-top:6px">
+      const T = SL.TOURS[key];
+      SL.sheet(`<div class="row" style="gap:12px;align-items:center">${emblem(e.n, e.tag)}<h3 style="margin:0">${SL.esc(e.n)}</h3></div>
+        <div class="card" style="margin-top:12px">
           <div class="list-row"><span>일정</span><b>${fmtD(e.st)} ~ ${fmtD(e.en)}</b></div>
           <div class="list-row"><span>코스</span><b style="text-align:right">${SL.esc(e.c)}</b></div>
           <div class="list-row"><span>장소</span><b>${SL.esc(e.l)}</b></div>
           ${e.tag ? `<div class="list-row"><span>구분</span><b>${SL.TOUR_TAGS[e.tag]}</b></div>` : ''}
-          ${e.purse ? `<div class="list-row"><span>총상금</span><b>${money(e.purse, T.cur)}</b></div>` : ''}
-        </div>
-        <div class="grid2" style="margin-top:12px">
-          <a class="btn sm" href="${T.site}" target="_blank" rel="noopener">공식 일정 보기</a>
-          <a class="btn sm" href="https://www.youtube.com/results?search_query=${encodeURIComponent(q)}" target="_blank" rel="noopener">${SL.icon('youtube')}하이라이트</a>
-        </div>
-        <button class="btn primary block" style="margin-top:10px" id="dfav">${favs().includes(id) ? '관심 대회에서 빼기' : '★ 관심 대회에 추가'}</button>`,
-      (sh, close) => { SL.$('#dfav', sh).onclick = () => { toggleFav(id); close(); }; });
+          ${e.purse ? `<div class="list-row"><span>총상금</span><b>${money(e.purse, T.cur)}</b></div>` : ''}</div>
+        <div class="grid2" style="margin-top:12px"><a class="btn sm" href="${T.site}" target="_blank" rel="noopener">공식 일정 보기</a>
+          <a class="btn sm" href="${yt(`${e.n.replace(/\s*\(.*\)$/, '')} highlights`)}" target="_blank" rel="noopener">${SL.icon('youtube')}하이라이트</a></div>
+        <button class="btn sm block" style="margin-top:10px" id="dimg">${getImg('ev', e.n.replace(/\s*\(.*\)$/, '')) ? '대회 마크 이미지 바꾸기' : '대회 마크 이미지 넣기 (이 기기에만 저장)'}</button>
+        <button class="btn primary block" style="margin-top:10px" id="dfav">${getL(LS.ev).includes(id) ? '관심 대회에서 빼기' : '★ 관심 대회에 추가'}</button>`,
+      (sh, close) => { SL.$('#dfav', sh).onclick = () => { toggleEv(id); close(); }; SL.$('#dimg', sh).onclick = () => { close(); pickImg('ev', e.n.replace(/\s*\(.*\)$/, ''), render); }; });
     };
-    const toggleFav = (id) => {
-      const l = favs(), i = l.indexOf(id);
-      if (i >= 0) l.splice(i, 1); else l.push(id);
-      setFavs(l); SL.toast(i >= 0 ? '관심 대회에서 뺐어요' : '관심 대회에 추가했어요'); render();
-    };
+    const toggleEv = (id) => { const l = getL(LS.ev), i = l.indexOf(id); if (i >= 0) l.splice(i, 1); else l.push(id); setL(LS.ev, l); SL.toast(i >= 0 ? '관심 대회에서 뺐어요' : '관심 대회에 추가했어요'); renderList(); };
 
     view.addEventListener('click', e => {
-      const t = e.target.closest('#tours button'); if (t) { key = t.dataset.t; filter = 'all'; showAll = false; SL.settings.tour = key; SL.saveSettings(); render(); if (live[key] === undefined) loadLive(); return; }
+      const t = e.target.closest('#tours button'); if (t) { key = t.dataset.t; filter = 'all'; tab = 'up'; showAll = false; picked = null; SL.settings.tour = key; SL.saveSettings(); render(); if (live[key] === undefined) loadLive(); return; }
+      if (e.target.closest('#backlive')) { picked = null; showAll = false; renderLive(); return; }
       if (e.target.closest('#lball')) { showAll = !showAll; renderLive(); return; }
       if (e.target.closest('.thplay')) return;
-      const f = e.target.closest('[data-f]'); if (f) { filter = f.dataset.f; render(); return; }
-      const s = e.target.closest('[data-fav]'); if (s) { toggleFav(s.dataset.fav); return; }
+      const mk = e.target.closest('[data-mark]'); if (mk) { const n = mk.dataset.mark.replace(/\s*\(.*\)$/, '');
+        if (getImg('ev', n)) { if (confirm('넣어 둔 대회 마크 이미지를 지울까요?')) { delImg('ev', n); render(); } } else pickImg('ev', n, render); return; }
+      const pf = e.target.closest('[data-pfav]'); if (pf) { togglePl(pf.dataset.pfav); return; }
+      const pl = e.target.closest('[data-pl]'); if (pl) { openPlayer(pl.dataset.pl); return; }
+      const u = e.target.closest('[data-u]'); if (u) { tab = u.dataset.u; renderList(); return; }
+      const dn = e.target.closest('[data-done]'); if (dn) { openDone(dn.dataset.done); return; }
+      const f = e.target.closest('[data-f]'); if (f) { filter = f.dataset.f; renderList(); return; }
+      const s = e.target.closest('[data-fav]'); if (s) { toggleEv(s.dataset.fav); return; }
       const ev = e.target.closest('[data-ev]'); if (ev) detail(ev.dataset.ev);
     });
     render(); loadLive();

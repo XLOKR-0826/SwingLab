@@ -463,9 +463,9 @@ table.t td{padding:9px 4px;border-bottom:1px solid var(--line);font-variant-nume
 .thero .thplay{position:absolute;right:14px;bottom:14px;width:44px;height:44px;border-radius:50%;border:2px solid #fff;display:grid;place-items:center;color:#fff}
 .thero .thplay svg{width:18px;height:18px;margin-left:2px}
 .lbt{background:var(--card);border-radius:16px;padding:4px 14px}
-.lbh,.lbr{display:grid;grid-template-columns:42px 1fr 52px 46px;align-items:center;gap:6px}
+.lbh,.lbr{display:grid;grid-template-columns:24px 38px 1fr 54px 40px;align-items:center;gap:6px}
 .lbh{font-size:11px;color:var(--sub);padding:10px 0 6px;border-bottom:1px solid var(--line)}
-.lbh span:nth-child(n+3),.lbr .sc{text-align:right}
+.lbh span:nth-child(n+4),.lbr .sc{text-align:right}
 .lbr{padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
 .lbr:last-child{border-bottom:0}
 .lbr .ps{font-weight:700;color:var(--sub)}
@@ -473,5 +473,70 @@ table.t td{padding:9px 4px;border-bottom:1px solid var(--line);font-variant-nume
 .lbr .pl img,.lbr .pl i{width:22px;height:22px;border-radius:50%;object-fit:cover;flex:none;background:var(--card2)}
 .lbr .pl b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lbr .sc{font-weight:700;font-variant-numeric:tabular-nums}
-.lbr .sc.under{color:#FF453A}
+
 .lbempty{background:var(--card);border-radius:16px;padding:22px;text-align:center;color:var(--sub);font-size:13px;margin-top:12px}
+
+/* 대회: 원형 엠블럼 · 예정/완료 탭 · 월 헤더 */
+.emb{width:54px;height:54px;border-radius:50%;background:#fff;color:#111;display:grid;place-items:center;flex:none;font-weight:900;font-size:15px;letter-spacing:-.02em;border:3px solid #fff;box-shadow:inset 0 0 0 1px #ddd}
+.emb.major,.emb.players{border-color:#D4AF37;color:#7a5a00}
+.emb.sig{border-color:var(--accent)}
+.emb.playoff{border-color:#4d7cff}
+.ev .evdate{display:block;font-size:12px;font-weight:700;color:var(--sub);margin-bottom:2px;letter-spacing:.02em}
+.ev .chev{color:var(--sub)}
+.evsub{font-size:12px;color:var(--dim);padding:6px 14px 2px 80px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mhead{display:flex;justify-content:space-between;align-items:baseline;margin:22px 2px 4px;padding-bottom:6px;border-bottom:2px solid var(--line)}
+.mhead b{font-size:20px}.mhead span{font-size:20px;font-weight:800;color:var(--sub)}
+.utabs{display:flex;gap:18px;border-bottom:1px solid var(--line);margin-top:22px}
+.utabs button{background:none;border:0;color:var(--sub);font-size:17px;font-weight:800;padding:8px 2px;border-bottom:3px solid transparent;margin-bottom:-1px}
+.utabs button.on{color:var(--text);border-color:var(--text)}
+/* 리더보드: 관심 선수 · 점수 색 (언더 빨강 / 오버 파랑 / 이븐 흰색) */
+.lbsec{font-size:13px;font-weight:800;padding:12px 0 4px;color:var(--text)}
+.pstar{background:none;border:0;color:var(--line);font-size:16px;padding:0;line-height:1}
+.pstar.on{color:#D4AF37}
+.pstar.big{font-size:26px}
+.pill{justify-self:end;min-width:40px;text-align:center;font-weight:800;font-size:13px;padding:3px 6px;border-radius:6px;background:var(--card2);color:var(--text);font-variant-numeric:tabular-nums}
+.pill.under{background:#E5392B;color:#fff}.pill.over{background:#2F5BEA;color:#fff}.pill.even{background:#fff;color:#000}
+.sc.under{color:#FF453A}.sc.over{color:#5B8CFF}.sc.even{color:#fff}
+.lbr{cursor:pointer}
+/* 선수 상세 */
+.phead{display:flex;align-items:center;gap:12px}
+.phead .pn{display:block;font-size:18px}
+.phead .small{display:block}
+.pav{position:relative;width:58px;height:58px;border-radius:50%;background:var(--card2);display:grid;place-items:center;flex:none;font-size:18px}
+.pav img{position:absolute;left:-2px;top:-2px;width:22px;height:22px;border-radius:50%;object-fit:cover;border:2px solid var(--bg2)}
+.rbtns{display:flex;gap:6px;align-items:center}
+.rbtns button{width:44px;height:36px;border-radius:8px;border:1px solid var(--line);background:none;color:var(--sub);font-weight:800}
+.rbtns button.on{background:#1f4a3d;border-color:#1f4a3d;color:#fff}
+.rbtns button:disabled{opacity:.3}
+.scwrap{margin-top:12px;overflow-x:auto}
+.scard{width:100%;border-collapse:collapse;font-size:13px;margin-bottom:8px;text-align:center}
+.scard th,.scard td{padding:7px 2px;border-bottom:1px solid var(--line)}
+.scard tr.hh th{background:#1f4a3d;color:#fff;font-style:italic}
+.scard tr.pp td{color:var(--sub)}
+.scard th:first-child{text-align:left;padding-left:6px;width:44px}
+.hs{display:inline-grid;place-items:center;width:24px;height:24px;font-style:normal}
+.hs.birdie{border:1.5px solid #FF453A;border-radius:50%;color:#FF453A}
+.hs.eagle{border:1.5px solid #FFD60A;border-radius:50%;box-shadow:0 0 0 2px var(--bg2),0 0 0 3.5px #FFD60A;color:#FFD60A}
+.hs.bogey{border:1.5px solid #5B8CFF;color:#5B8CFF}
+.hs.dbogey{border:1.5px solid #5B8CFF;box-shadow:0 0 0 2px var(--bg2),0 0 0 3.5px #5B8CFF;color:#5B8CFF}
+.legend{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:8px;font-size:12px;color:var(--sub)}
+.legend .hs{width:18px;height:18px;font-size:10px}
+.card.st{text-align:center;padding:12px 6px;display:flex;flex-direction:column;gap:4px}
+.card.st b{font-size:15px}
+.ev .evm>span.evc{color:var(--dim);font-size:11.5px;margin-top:2px}
+/* 대회: 직접 넣은 이미지 · 선수 동그라미 */
+.emb.img{padding:0;overflow:hidden;background:#fff}
+.emb.img img{width:100%;height:100%;object-fit:contain}
+.av{display:inline-grid;place-items:center;border-radius:50%;background:var(--card2);overflow:hidden;flex:none;color:var(--sub);font-weight:800}
+.av img{width:100%;height:100%;object-fit:cover}
+.av.sm{width:24px;height:24px;font-size:8px}
+.av.lg{width:62px;height:62px;font-size:13px}
+.lbr .pl .av img{width:100%;height:100%}
+.lbr .thru{font-style:normal;font-size:10px;color:var(--sub);margin-left:2px;flex:none}
+.thero .thinfo{display:flex;align-items:center;gap:10px}
+.thero .thinfo>div{min-width:0}
+.thmark{background:none;border:0;padding:0;flex:none}
+.thmark .emb{width:42px;height:42px;font-size:12px;border-width:2px}
+.pavbtn{position:relative;background:none;border:0;padding:0;flex:none}
+.pavbtn .pcam{position:absolute;right:-2px;bottom:-2px;width:22px;height:22px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center}
+.pavbtn .pcam svg{width:13px;height:13px}

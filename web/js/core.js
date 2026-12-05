@@ -113,8 +113,9 @@ window.SL = window.SL || {};
     SL._cleanup = null;
     document.body.classList.remove('fullscreen');
     const { name, params } = SL.parseHash();
-    const view = SL.$('#view');
-    view.innerHTML = '';
+    // 화면마다 새 컨테이너로 교체: 이전 화면이 달아 둔 클릭 처리기가 쌓이지 않게
+    const old = SL.$('#view'), view = old.cloneNode(false);
+    old.replaceWith(view);
     window.scrollTo(0, 0);
     SL.$$('#tabbar a').forEach(a => a.classList.toggle('on', a.dataset.tab === TAB_OF[name]));
     const fn = SL.routes[name] || SL.routes.home;
@@ -123,7 +124,7 @@ window.SL = window.SL || {};
   };
 
   // 새 버전 감지: 서버의 version.json이 지금 실행 중인 버전과 다르면 한 번 새로고침
-  SL.VERSION = '0.9.7';
+  SL.VERSION = '0.9.9';
   SL.checkUpdate = async () => {
     try {
       const r = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' });
