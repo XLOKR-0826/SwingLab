@@ -80,21 +80,31 @@
   SL.yt = {
     hasKey: () => !!(SL.settings.ytKey || '').trim(),
     // 검색 1회 = 할당량 100 단위 → 결과를 7일간 이 기기에 저장해 재사용
-    async search(q, { force = false } = {}) {
+    // 검색 결과 여러 개 (프로 스윙 찾기용). 결과는 7일간 이 기기에 저장
+    async list(q, { n = 8, force = false } = {}) {
       const key = (SL.settings.ytKey || '').trim(); if (!key) return null;
-      const c = cache[q]; if (!force && c && Date.now() - c.t < 7 * DAY) return c.v;
+      const ck = n + '|' + q, c = cache[ck]; if (!force && c && Date.now() - c.t < 7 * DAY) return c.v;
       const url = 'https://www.googleapis.com/youtube/v3/search?' + new URLSearchParams({
-        part: 'snippet', type: 'video', maxResults: '1', q, relevanceLanguage: 'ko', regionCode: 'KR', videoEmbeddable: 'true', key });
+        part: 'snippet', type: 'video', maxResults: String(n), q, regionCode: 'KR', videoEmbeddable: 'true', key });
       const r = await fetch(url);
       const j = await r.json().catch(() => ({}));
       if (!r.ok) { const e = new Error((j.error && j.error.message) || ('HTTP ' + r.status)); e.status = r.status; throw e; }
-      const it = (j.items || [])[0];
-      if (!it || !/^[\w-]{11}$/.test(it.id && it.id.videoId || '')) return null;
-      const sn = it.snippet || {}, th = sn.thumbnails || {};
       const tmp = document.createElement('textarea'); const dec = (x) => { tmp.innerHTML = x || ''; return tmp.value; };
-      const v = { id: it.id.videoId, title: dec(sn.title), channel: dec(sn.channelTitle), thumb: (th.medium || th.high || th.default || {}).url || '' };
-      cache[q] = { t: Date.now(), v }; saveCache();
+      const v = (j.items || []).filter(it => /^[\w-]{11}$/.test((it.id && it.id.videoId) || '')).map(it => {
+        const sn = it.snippet || {}, th = sn.thumbnails || {};
+        return { id: it.id.videoId, title: dec(sn.title), channel: dec(sn.channelTitle), thumb: (th.medium || th.high || th.default || {}).url || '' };
+      });
+      cache[ck] = { t: Date.now(), v }; saveCache();
       return v;
+    },
+    async search(q, opt = {}) {
+      const l = await SL.yt.list(q, { ...opt, n: 1 });
+      return l ? l[0] || null : null;
+    },
+    // 유튜브 주소 → 영상 ID (watch?v= / youtu.be / shorts / embed)
+    idOf(url) {
+      const m = String(url || '').trim().match(/(?:youtu\.be\/|[?&]v=|\/shorts\/|\/embed\/|\/live\/)([\w-]{11})/) || String(url || '').trim().match(/^([\w-]{11})$/);
+      return m ? m[1] : null;
     },
     // 화면 안의 드릴 카드에 실제 영상 썸네일·제목·링크 채우기
     async enhance(root) {
