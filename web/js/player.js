@@ -241,17 +241,18 @@
         i = j;
       }
       // 한두 프레임만 튀는 오검출은 중앙값으로 제거 (촘촘한 영상일수록 창을 넓게)
-      const mr = (this.rec.slow || 1) > 1 ? 2 : 1, med = raw.map(p => p && p.slice());
+      // 클럽은 분석 때 이미 튄 점을 걸렀고, 임팩트처럼 빠른 순간을 깎지 않도록 중앙값은 손에만
+      const mr = src === 'club' ? 0 : (this.rec.slow || 1) > 1 ? 2 : 1, med = raw.map(p => p && p.slice());
       for (let i = 0; i < raw.length; i++) {
         if (!raw[i]) continue;
         const win = []; for (let k = -mr; k <= mr; k++) if (raw[i + k]) win.push(raw[i + k]);
-        if (win.length < 3) continue;
+        if (!mr || win.length < 3) continue;
         for (const c of [0, 1]) { const v = win.map(q => q[c]).sort((a, b) => a - b); med[i][c] = v[v.length >> 1]; }
       }
       raw.splice(0, raw.length, ...med);
       // 슬로모션은 프레임이 촘촘해 프레임당 떨림 비중이 커지므로 보정 폭을 배율에 맞춰 넓힘
       const dens = Math.sqrt(SL.clamp(this.rec.slow || 1, 1, 8));
-      const sigma = (src === 'club' ? 1.8 : 1.3) * dens, R = Math.ceil(sigma * 2.5);
+      const sigma = (src === 'club' ? 0.8 : 1.3) * dens, R = Math.ceil(sigma * 2.5);
       const out = raw.map((p, i) => {
         if (!p) return null;
         let sx = 0, sy = 0, sw = 0;

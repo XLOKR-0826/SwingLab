@@ -86,9 +86,9 @@
     if (!h) return null;
     // 손을 품은 샤프트만 진짜 클럽으로 봄 (주변 기둥·골프백 등은 손과 안 붙어 있음)
     const m = 0.06;
-    const sh = boxes.filter(b => b[0] === 0 && b[1] >= 0.3 && b[2] * ar - m <= h[0] && h[0] <= b[4] * ar + m && b[3] - m <= h[1] && h[1] <= b[5] + m)
+    const sh = boxes.filter(b => b[0] === 0 && b[1] >= 0.2 && b[2] * ar - m <= h[0] && h[0] <= b[4] * ar + m && b[3] - m <= h[1] && h[1] <= b[5] + m)
       .sort((x, y) => y[1] - x[1])[0];
-    const heads = boxes.filter(b => b[0] === 1 && b[1] >= 0.3).map(b => ({ b, c: cen(b), d: dist(cen(b), h) }))
+    const heads = boxes.filter(b => b[0] === 1 && b[1] >= 0.2).map(b => ({ b, c: cen(b), d: dist(cen(b), h) }))
       .filter(o => o.d > 0.5 * T && o.d < 3.2 * T);
     if (sh) {
       const cs = [[sh[2], sh[3]], [sh[4], sh[3]], [sh[2], sh[5]], [sh[4], sh[5]]];
@@ -101,7 +101,7 @@
     }
     // 샤프트가 안 보이면 헤드 상자만으로 (흔들림이 큰 경우) — 뒤에서 앞뒤 프레임과 맞는지 다시 거름
     const hd = heads.sort((x, y) => y.b[1] - x.b[1])[0];
-    return hd && hd.b[1] >= 0.45 ? { p: [hd.c[0] / ar, hd.c[1]], src: 'head', loose: true } : null;
+    return hd && hd.b[1] >= 0.5 ? { p: [hd.c[0] / ar, hd.c[1]], src: 'head', loose: true } : null;
   };
 
   // 스윙 내내 같은 자리에 잡히는 상자 = 움직이지 않는 물체(오토티업기 기둥, 거치대 등) → 제외
@@ -126,28 +126,67 @@
     const T = median(fr.map(f => torsoOf(f.lm, ar))) || 0.2;
     const ids = fr.map((f, i) => (f.club ? i : -1)).filter(i => i >= 0);
     const P = i => [fr[i].club[0] * ar, fr[i].club[1]];
+    // 앞뒤 검출을 이은 선에서 크게 벗어나고, 앞뒤끼리는 서로 가까운 점 = 혼자 튄 점
     const bad = ids.filter((i, k) => {
-      const nb = ids.slice(Math.max(0, k - 3), k + 4).filter(j => j !== i); if (nb.length < 2) return !!fr[i].clubLoose;
-      const m = [median(nb.map(j => P(j)[0])), median(nb.map(j => P(j)[1]))];
-      return dist(P(i), m) > (fr[i].clubLoose ? 0.8 : 1.4) * T;
+      const p = ids[k - 1], q = ids[k + 1];
+      if (p == null || q == null) {
+        const o = p != null ? p : q; if (o == null) return true;
+        return !!fr[i].clubLoose && dist(P(i), P(o)) > 1.2 * T * Math.min(4, Math.abs(o - i));
+      }
+      const r = (i - p) / (q - p), m = [P(p)[0] + (P(q)[0] - P(p)[0]) * r, P(p)[1] + (P(q)[1] - P(p)[1]) * r];
+      const off = dist(P(i), m), lim = (fr[i].clubLoose ? 0.6 : 1.0) * T;
+      return off > lim && off > 0.8 * dist(P(p), P(q));
     });
     bad.forEach(i => { fr[i].club = null; delete fr[i].clubSrc; });
     fr.forEach(f => delete f.clubLoose);
+  };
+
+  // 못 찾은 프레임 채우기: 클럽 = 손 + (길이, 각도). 손은 매 프레임 있으니 앞뒤 검출 사이의 각도·길이만 이어서
+  // 손이 그리는 호를 따라가게 함. 회전 방향은 백스윙/다운스윙 방향을 따름. 너무 긴 공백(실제 0.5초 초과)은 비워 둠
+  A.fillClubs = (rec, step = 1) => {
+    const fr = rec.frames, ph = rec.phases, ar = rec.ar, slow = rec.slow || 1;
+    const H = i => (fr[i].lm ? handsOf(fr[i].lm, ar) : null);
+    const got = fr.map((f, i) => (f.club && H(i) ? i : -1)).filter(i => i >= 0);
+    const ang = i => { const h = H(i), c = fr[i].club; return Math.atan2(c[1] - h[1], c[0] * ar - h[0]); };
+    const len = i => { const h = H(i), c = fr[i].club; return Math.hypot(c[0] * ar - h[0], c[1] - h[1]); };
+    const wrap = x => Math.atan2(Math.sin(x), Math.cos(x));
+    // 백스윙 회전 방향 (화면 기준 시계/반시계)
+    let turn = 0;
+    for (let k = 1; k < got.length; k++) if (ph && got[k] <= ph.idx.top) turn += wrap(ang(got[k]) - ang(got[k - 1]));
+    const backSign = Math.abs(turn) > 0.5 ? Math.sign(turn) : 0;
+    const maxGap = Math.max(3 * step, Math.round(0.5 * rec.fps * slow));
+    for (let k = 1; k < got.length; k++) {
+      const i0 = got[k - 1], i1 = got[k]; if (i1 - i0 < 2 || i1 - i0 > maxGap) continue;
+      let dA = wrap(ang(i1) - ang(i0));
+      const down = ph && i0 >= ph.idx.top - 1 && i1 <= ph.idx.finish;
+      const sign = backSign ? (down ? -backSign : backSign) : 0;
+      if (sign && Math.sign(dA) !== sign && Math.abs(dA) > 0.3) dA += sign * 2 * Math.PI;
+      const a0 = ang(i0), l0 = len(i0), l1 = len(i1);
+      for (let i = i0 + 1; i < i1; i++) {
+        const h = H(i); if (!h) continue;
+        const r = (i - i0) / (i1 - i0), A_ = a0 + dA * r, L = l0 + (l1 - l0) * r;
+        fr[i].club = [+((h[0] + L * Math.cos(A_)) / ar).toFixed(4), +(h[1] + L * Math.sin(A_)).toFixed(4)]; fr[i].clubSrc = 'fill';
+      }
+    }
   };
 
   // 스윙 구간 프레임만 골라 모델을 돌림 (폰에서 1장 약 1초라 최대 60장 정도로 간격을 둠)
   A.findClubs = async (rec, video, onProgress = () => {}) => {
     const fr = rec.frames, ph = rec.phases; if (!fr || !ph) return 0;
     const a = Math.max(0, ph.idx.address - 3), b = Math.min(fr.length - 1, ph.idx.finish);
-    const step = Math.max(1, Math.ceil((b - a + 1) / 60));
+    // 다운스윙(탑~팔로스루)은 빠르고 번져서 놓치기 쉬우니 모든 프레임, 나머지는 간격을 둠
+    const d0 = Math.max(a, ph.idx.top - 2), d1 = Math.min(b, ph.idx.follow);
+    const step = Math.max(1, Math.ceil(((b - a + 1) - (d1 - d0 + 1)) / 45));
     await SL.clubnet.load(p => onProgress(0.15 * p, '클럽 인식 모델 받는 중 (처음 한 번, 20MB)'));
     fr.forEach(f => { f.club = null; delete f.clubSrc; });
-    const idx = [], samples = []; for (let i = a; i <= b; i += step) idx.push(i); if (idx[idx.length - 1] !== b) idx.push(b);
+    const set = new Set(); for (let i = a; i <= b; i += step) set.add(i); set.add(b);
+    for (let i = d0; i <= d1; i++) set.add(i);
+    const idx = [...set].sort((x, y) => x - y), samples = [];
     for (let j = 0; j < idx.length; j++) {
       const f = fr[idx[j]];
       await SL.seek(video, Math.min(f.t + 0.001, video.duration - 0.01));
       let boxes = [];
-      if (f.lm) { try { boxes = await SL.clubnet.detect(video, video.videoWidth, video.videoHeight); } catch (e) { console.warn(e); } }
+      if (f.lm) { try { boxes = await SL.clubnet.detect(video, video.videoWidth, video.videoHeight, 0.15); } catch (e) { console.warn(e); } }
       samples.push({ i: idx[j], boxes });
       onProgress(0.15 + 0.85 * (j + 1) / idx.length, '클럽헤드 찾는 중');
     }
@@ -158,17 +197,9 @@
       if (c) { f.club = [+c.p[0].toFixed(4), +c.p[1].toFixed(4)]; f.clubSrc = c.src; if (c.loose) f.clubLoose = true; }
     });
     A.cleanClubs(fr, rec.ar);
-    // 건너뛴 프레임은 앞뒤 검출이 가까울 때만 직선으로 채움 (멀면 비워 둠 — 없는 위치는 만들지 않음)
-    const got = fr.map((f, i) => (f.club ? i : -1)).filter(i => i >= 0), maxGap = Math.max(3, 3 * step);
-    for (let k = 1; k < got.length; k++) {
-      const i0 = got[k - 1], i1 = got[k]; if (i1 - i0 > maxGap) continue;
-      for (let i = i0 + 1; i < i1; i++) {
-        const r = (i - i0) / (i1 - i0), p0 = fr[i0].club, p1 = fr[i1].club;
-        fr[i].club = [+(p0[0] + (p1[0] - p0[0]) * r).toFixed(4), +(p0[1] + (p1[1] - p0[1]) * r).toFixed(4)]; fr[i].clubSrc = 'fill';
-      }
-    }
+    A.fillClubs(rec, step);
     rec.clubVer = 1;
-    return got.length;
+    return fr.filter(f => f.club).length;
   };
 
   // ---------------- 2. 구간(포지션) 검출 ----------------
