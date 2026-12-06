@@ -570,6 +570,11 @@ table.t td{padding:9px 4px;border-bottom:1px solid var(--line);font-variant-nume
 
 .pro-portrait{position:relative;width:48px;height:48px;flex:0 0 48px;border-radius:50%;overflow:hidden;background:#30343a;display:grid;place-items:center;color:#ddd;font-weight:700}.pro-portrait img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#e8e8e8}
 
+/* Keep the original search-row footprint; portraits never affect layout. */
+#pp .pro-portrait{position:relative;display:grid;place-items:center;width:58px;height:58px;min-width:58px;max-width:58px;min-height:58px;max-height:58px;flex:0 0 58px;border-radius:50%;overflow:hidden;background:var(--card2)}
+#pp .pro-portrait > img.player-photo{position:absolute;inset:0;display:block;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:cover;border-radius:50%;background:#fff}
+#pp .pro-portrait > svg{width:24px;height:24px}
+
 </style>
 </head>
 <body>
@@ -712,7 +717,7 @@ window.SL = window.SL || {};
   };
 
   // 새 버전 감지: 서버의 version.json이 지금 실행 중인 버전과 다르면 한 번 새로고침
-  SL.VERSION = '1.0.0';
+  SL.VERSION = '1.0.1';
   SL.checkUpdate = async () => {
     try {
       const r = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' });
@@ -2056,7 +2061,7 @@ window.SL = window.SL || {};
   // IDs matched against the bundled ESPN tournament records.
   const proIds = {"Scottie Scheffler": "9478", "Tiger Woods": "462", "Xander Schauffele": "10140", "Justin Thomas": "4848", "Tom Kim": "4602673", "Si Woo Kim": "7081", "Nelly Korda": "9012", "Lydia Ko": "7956", "Jeeno Thitikul": "10982", "Charley Hull": "7774", "Hyo Joo Kim": "7913", "Hae Ran Ryu": "10620", "Yoon Ina": "5259423"};
   const wikiNames = {'Ludvig Aberg':'Ludvig Åberg','Annika Sorenstam':'Annika Sörenstam','Jeeno Thitikul':'Atthaya Thitikul','KJ Choi':'K. J. Choi','Tom Kim':'Kim Joo-hyung','Yoon Ina':'Yoon Ina (golfer)'};
-  const portrait = p => `<div class="pro-portrait" data-person="${SL.esc(p.en)}"><span>${SL.esc(p.ko.slice(0,1))}</span></div>`;
+  const portrait = p => `<div class="th ph pro-portrait" data-person="${SL.esc(p.en)}">${SL.icon('club')}</div>`;
   const portraitCache = new Map();
   async function wikiPortrait(name) {
     const title = wikiNames[name] || name;
@@ -2067,7 +2072,7 @@ window.SL = window.SL || {};
     return /golf/i.test(page?.description||'') ? page.thumbnail?.source||'' : '';
   }
   function tryPortrait(el,url) {
-    return new Promise(resolve=>{if(!url||!el.isConnected)return resolve(false);const im=new Image();im.alt='';im.referrerPolicy='no-referrer';im.onload=()=>{if(el.isConnected)el.append(im);resolve(true);};im.onerror=()=>resolve(false);im.src=url;});
+    return new Promise(resolve=>{if(!url||!el.isConnected)return resolve(false);const im=new Image();im.alt='';im.className='player-photo';im.width=58;im.height=58;im.referrerPolicy='no-referrer';im.onload=()=>{if(el.isConnected)el.append(im);resolve(true);};im.onerror=()=>resolve(false);im.src=url;});
   }
   async function fillPortraits(root) {
     for (const el of root.querySelectorAll('.pro-portrait[data-person]')) {

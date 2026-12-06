@@ -40,7 +40,7 @@
   // IDs matched against the bundled ESPN tournament records.
   const proIds = {"Scottie Scheffler": "9478", "Tiger Woods": "462", "Xander Schauffele": "10140", "Justin Thomas": "4848", "Tom Kim": "4602673", "Si Woo Kim": "7081", "Nelly Korda": "9012", "Lydia Ko": "7956", "Jeeno Thitikul": "10982", "Charley Hull": "7774", "Hyo Joo Kim": "7913", "Hae Ran Ryu": "10620", "Yoon Ina": "5259423"};
   const wikiNames = {'Ludvig Aberg':'Ludvig Åberg','Annika Sorenstam':'Annika Sörenstam','Jeeno Thitikul':'Atthaya Thitikul','KJ Choi':'K. J. Choi','Tom Kim':'Kim Joo-hyung','Yoon Ina':'Yoon Ina (golfer)'};
-  const portrait = p => `<div class="pro-portrait" data-person="${SL.esc(p.en)}"><span>${SL.esc(p.ko.slice(0,1))}</span></div>`;
+  const portrait = p => `<div class="th ph pro-portrait" data-person="${SL.esc(p.en)}">${SL.icon('club')}</div>`;
   const portraitCache = new Map();
   async function wikiPortrait(name) {
     const title = wikiNames[name] || name;
@@ -51,7 +51,7 @@
     return /golf/i.test(page?.description||'') ? page.thumbnail?.source||'' : '';
   }
   function tryPortrait(el,url) {
-    return new Promise(resolve=>{if(!url||!el.isConnected)return resolve(false);const im=new Image();im.alt='';im.referrerPolicy='no-referrer';im.onload=()=>{if(el.isConnected)el.append(im);resolve(true);};im.onerror=()=>resolve(false);im.src=url;});
+    return new Promise(resolve=>{if(!url||!el.isConnected)return resolve(false);const im=new Image();im.alt='';im.className='player-photo';im.width=58;im.height=58;im.referrerPolicy='no-referrer';im.onload=()=>{if(el.isConnected)el.append(im);resolve(true);};im.onerror=()=>resolve(false);im.src=url;});
   }
   async function fillPortraits(root) {
     for (const el of root.querySelectorAll('.pro-portrait[data-person]')) {
