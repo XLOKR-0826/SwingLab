@@ -4403,10 +4403,26 @@ window.SL_TOUR_SNAPSHOT = {"lpga": {"leagues": [{"id": "1107", "uid": "s:1100~l:
       const title = card?.dataset.title;
       const year = String((title && D && D.name === title && D.start instanceof Date && !isNaN(D.start) ? D.start.getFullYear() : next?.st?.getFullYear()) || season);
       if(title) videoLookup(key,title,year).then(v=>{
-        if(!v || !card.isConnected || !/^[\w-]{11}$/.test(v.id) || !imageURL(v.thumb)) return;
-        const img=document.createElement('img'); img.className='tour-thumb'; img.alt='대회 영상 썸네일';
-        img.onload=()=>{if(!card.isConnected)return; card.querySelector('.tour-thumb')?.remove(); card.insertBefore(img,card.querySelector('.thshade')); card.querySelector('.thplay').href='https://www.youtube.com/watch?v='+v.id;};
-        img.src=v.thumb;
+        if(!v || !card.isConnected || !/^[\w-]{11}$/.test(v.id)) return;
+        const base = `https://i.ytimg.com/vi/${v.id}/`;
+        const candidates = [...new Set([base+'maxresdefault.jpg', base+'sddefault.jpg', base+'hqdefault.jpg', imageURL(v.thumb)].filter(Boolean))];
+        const tryImage = (i) => {
+          if (!card.isConnected || i >= candidates.length) return;
+          const img = document.createElement('img');
+          img.className = 'tour-thumb'; img.alt = '대회 영상 썸네일';
+          img.onerror = () => tryImage(i+1);
+          img.onload = () => {
+            if (!card.isConnected) return;
+            // YouTube can return a tiny placeholder with HTTP 200.
+            if (img.naturalWidth < 320 || img.naturalHeight < 180) return tryImage(i+1);
+            card.querySelector('.tour-thumb')?.remove();
+            card.insertBefore(img, card.querySelector('.thshade'));
+            const play = card.querySelector('.thplay');
+            if (play) play.href = 'https://www.youtube.com/watch?v='+v.id;
+          };
+          img.src = candidates[i];
+        };
+        tryImage(0);
       });
     };
 
