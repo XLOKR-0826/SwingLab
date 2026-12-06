@@ -574,6 +574,8 @@ table.t td{padding:9px 4px;border-bottom:1px solid var(--line);font-variant-nume
 #pp .pro-portrait{position:relative;display:grid;place-items:center;width:58px;height:58px;min-width:58px;max-width:58px;min-height:58px;max-height:58px;flex:0 0 58px;border-radius:50%;overflow:hidden;background:var(--card2)}
 #pp .pro-portrait > img.player-photo{position:absolute;inset:0;display:block;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:cover;border-radius:50%;background:#fff}
 #pp .pro-portrait > svg{width:24px;height:24px}
+/* Tournament media: preserve layout, restore white circular official logo holder. */
+.schedule-logo .emb{width:clamp(72px,12vw,112px)!important;height:clamp(72px,12vw,112px)!important;max-width:none!important;border-radius:50%!important;background:#fff!important;border:1px solid #bbb!important;overflow:hidden!important}.schedule-logo .event-logo{padding:12%!important;object-fit:contain!important;border-radius:50%!important;box-sizing:border-box}.thero{aspect-ratio:16/9}
 
 </style>
 </head>
@@ -4194,6 +4196,21 @@ window.SL_TOUR_SNAPSHOT = {"lpga": {"leagues": [{"id": "1107", "uid": "s:1100~l:
   };
   const eventImages = new Map(), eventThumbs = new Map();
   const details = new Map();
+  const videos = new Map();
+  const videoLookup = async (tour, name, year) => {
+    const k = `${tour}|${year}|${name}`;
+    if (!videos.has(k)) videos.set(k, (async () => {
+      const q = `${tour} ${name} ${year} highlights`;
+      try {
+        const u = new URL(API); u.search = new URLSearchParams({action:'video',tour:tour.toLowerCase(),name,year});
+        const r = await fetch(u,{signal:AbortSignal.timeout(10000)});
+        if(r.ok){const v=await r.json(); if(v.video?.id && v.video?.thumb) return v.video;}
+      } catch {}
+      try { if(SL.yt?.hasKey()) return await SL.yt.search(q); } catch {}
+      return null;
+    })());
+    return videos.get(k);
+  };
   const logoFields = o => [o?.imageGameLogo,o?.gameLogoUrl,o?.gameLogo,o?.logo,o?.logos?.[0],o?.tournamentLogo].map(imageURL).find(Boolean);
   const eventMeta = (e) => { const c=e.competitions?.[0]||{}, v=c.venue||e.venue||{}, w=c.competitors?.find(p=>p.winner===true); return {course:v.fullName||v.name||c.course?.name||e.course?.name||"",location:[v.address?.city,v.address?.state||v.address?.country].filter(Boolean).join(", "),prize:e.purse?.value||c.purse?.value||e.purse||c.purse||null,winner:w?.athlete?.displayName||""}; };
   const eventDetail = async (lg,id) => { const k=lg+id; if(!details.has(k)) details.set(k,fetch(`https://sports.core.api.espn.com/v2/sports/golf/leagues/${lg}/events/${encodeURIComponent(id)}?lang=en&region=us`,{signal:AbortSignal.timeout(9000)}).then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).catch(()=>null)); return details.get(k); };
@@ -4332,7 +4349,7 @@ window.SL_TOUR_SNAPSHOT = {"lpga": {"leagues": [{"id": "1107", "uid": "s:1100~l:
     const body = SL.$('#tbody', view), liveEl = SL.$('#tlive', view);
     const L = () => (picked && picked.key === key ? picked.data : live[key]);
 
-    const hero = (o) => `<div class="thero" ${o.ev ? `data-ev="${o.ev}"` : ''}>
+    const hero = (o) => `<div class="thero" data-title="${SL.esc(o.title)}" ${o.ev ? `data-ev="${o.ev}"` : ''}>
         <svg class="thbg" viewBox="0 0 400 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
           <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c2a3a"/><stop offset="1" stop-color="#0d1410"/></linearGradient>
           <linearGradient id="fw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3f7d32"/><stop offset="1" stop-color="#1d4019"/></linearGradient></defs>
@@ -4382,6 +4399,15 @@ window.SL_TOUR_SNAPSHOT = {"lpga": {"leagues": [{"id": "1107", "uid": "s:1100~l:
         if (HAS_LIVE(key)) h += `<div class="lbempty">${D === undefined ? '리더보드 불러오는 중…' : D === false ? '리더보드를 불러오지 못했어요' : '진행 중인 대회가 없어요'}</div>`;
       }
       liveEl.innerHTML = h;
+      const card = liveEl.querySelector('.thero[data-title]');
+      const title = card?.dataset.title;
+      const year = String(D?.name === title && D.start ? D.start.getFullYear() : next?.st?.getFullYear() || season);
+      if(title) videoLookup(key,title,year).then(v=>{
+        if(!v || !card.isConnected || !/^[\w-]{11}$/.test(v.id) || !imageURL(v.thumb)) return;
+        const img=document.createElement('img'); img.className='tour-thumb'; img.alt='대회 영상 썸네일';
+        img.onload=()=>{if(!card.isConnected)return; card.querySelector('.tour-thumb')?.remove(); card.insertBefore(img,card.querySelector('.thshade')); card.querySelector('.thplay').href='https://www.youtube.com/watch?v='+v.id;};
+        img.src=v.thumb;
+      });
     };
 
     const renderList = () => {
