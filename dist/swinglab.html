@@ -4193,6 +4193,10 @@ window.SL_TOUR_SNAPSHOT = {"lpga": {"leagues": [{"id": "1107", "uid": "s:1100~l:
     return (src.length === 1 ? src[0].slice(0, 3) : src.slice(0, 3).map(x => /^\d/.test(x) ? x : x[0]).join('')).toUpperCase();
   };
   const eventImages = new Map(), eventThumbs = new Map();
+  const details = new Map();
+  const logoFields = o => [o?.imageGameLogo,o?.gameLogoUrl,o?.gameLogo,o?.logo,o?.logos?.[0],o?.tournamentLogo].map(imageURL).find(Boolean);
+  const eventMeta = (e) => { const c=e.competitions?.[0]||{}, v=c.venue||e.venue||{}, w=c.competitors?.find(p=>p.winner===true); return {course:v.fullName||v.name||c.course?.name||e.course?.name||"",location:[v.address?.city,v.address?.state||v.address?.country].filter(Boolean).join(", "),prize:e.purse?.value||c.purse?.value||e.purse||c.purse||null,winner:w?.athlete?.displayName||""}; };
+  const eventDetail = async (lg,id) => { const k=lg+id; if(!details.has(k)) details.set(k,fetch(`https://sports.core.api.espn.com/v2/sports/golf/leagues/${lg}/events/${encodeURIComponent(id)}?lang=en&region=us`,{signal:AbortSignal.timeout(9000)}).then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).catch(()=>null)); return details.get(k); };
   const thumb = o => [o?.thumbnail,o?.thumbnailUrl,o?.imageUrl,o?.images?.[0],o?.courseImage,o?.gameImage].map(imageURL).find(Boolean) || "";
   const imageURL = (v) => { const u = typeof v === 'string' ? v : v && (v.href || v.url); return typeof u === 'string' && /^https:\/\//i.test(u) ? u : ''; };
   const sourceImage = (o) => o && [o.imageGameLogo, o.imageMember, o.imagePlayer, o.memberImage, o.memberImg, o.winnerImg, o.imageProfile, o.profileImg,o.headshot, o.logo, o.image, o.profileImageUrl, o.profilePhotoUrl, o.photoUrl, o.logoUrl, o.gameLogoUrl, o.gameLogo, o.profileImage, o.profilePhoto, o.imageMemberUrl, o.memberPhoto, o.memberPhotoUrl, o.playerImage, o.playerImageUrl, o.photo, o.imageUrl, o.logos && o.logos[0]].map(imageURL).find(Boolean) || '';
@@ -4203,7 +4207,7 @@ window.SL_TOUR_SNAPSHOT = {"lpga": {"leagues": [{"id": "1107", "uid": "s:1100~l:
     const n = name.replace(/\s*\(.*\)$/, '');
     const sponsor = sponsors.find(([label]) => n.toLowerCase().includes(label.toLowerCase()));
     const im = getImg('ev', n) || eventImages.get(name) || '';
-    return `<span class="emb ${tag || ''}" style="position:relative;overflow:hidden"><span>${im?'': '—'}</span>${im ? `<img class="event-logo" src="${SL.esc(im)}" alt="" loading="lazy" onerror="this.remove()">` : ''}</span>`;
+    return `<span class="emb ${tag || ''}" style="position:relative;overflow:hidden"><span>${im?'': SL.esc(mono(n))}</span>${im ? `<img class="event-logo" src="${SL.esc(im)}" alt="" loading="lazy" onerror="this.remove()">` : ''}</span>`;
   };
 
   // ---------- ESPN 공개 스코어 데이터 (PGA·LPGA) ----------
@@ -4216,6 +4220,7 @@ window.SL_TOUR_SNAPSHOT = {"lpga": {"leagues": [{"id": "1107", "uid": "s:1100~l:
     cal.forEach(c => { const u = sourceImage(c); if(u) eventImages.set(c.label, u); });
     if(ev && sourceImage(ev)) eventImages.set(ev.name, sourceImage(ev));
     if(ev && thumb(ev)) eventThumbs.set(ev.name,thumb(ev));
+    if(ev){ const h=ev.competitions?.[0]?.highlights?.[0]||ev.highlights?.[0]; const u=imageURL(h?.thumbnail)||imageURL(h?.images?.[0]); if(u)eventThumbs.set(ev.name,u); }
     if (!ev) return { calendar: cal };
     const comp = (ev.competitions || [])[0] || {}, cst = comp.status || {}, st = (ev.status && ev.status.type) || cst.type || {};
     const round = cst.period || Math.max(0, ...(comp.competitors || []).map(c => (c.linescores || []).filter(l => l.value).length));
@@ -4234,7 +4239,7 @@ window.SL_TOUR_SNAPSHOT = {"lpga": {"leagues": [{"id": "1107", "uid": "s:1100~l:
       p.pos = p.tv == null ? '-' : (same > 1 ? 'T' : '') + (first + 1);
     });
     const state = st.state || (cst.type && cst.type.state) || (new Date(ev.endDate) < new Date() ? 'post' : 'pre');
-    return { id: ev.id, name: ev.name, start: new Date(ev.date), end: new Date(ev.endDate), state, round, players, calendar: cal, lg, snapshot: !!j.snapshot };
+    return { id: ev.id, name: ev.name, start: new Date(ev.date), end: new Date(ev.endDate), state, round, players, course:eventMeta(ev).course, calendar: cal, lg, snapshot: !!j.snapshot };
   };
   // ---------- KPGA 공식 데이터 (api.kpga.co.kr, KPGA 투어 tourId 11) ----------
   const KP = 'https://api.kpga.co.kr';
@@ -4353,7 +4358,7 @@ window.SL_TOUR_SNAPSHOT = {"lpga": {"leagues": [{"id": "1107", "uid": "s:1100~l:
     const renderLive = () => {
       const T = SL.TOURS[key], D = season === "2026" || picked ? L() : null, d0 = day0(new Date());
       const evs = (Array.isArray(schedules[key+season]) ? schedules[key+season] : []).map(c=>({id:c.gid,n:c.label,st:c.startDate,en:c.endDate,c:c.course||''}));
-      const next = evs.find(e => status(e, d0) === 'live') || evs.find(e => status(e, d0) === 'up');
+      const next = evs.find(e => status(e, d0) === 'live') || evs.find(e => status(e, d0) === 'up') || evs[evs.length-1];
       let h = picked && picked.key === key ? `<button class="btn sm" id="backlive" style="margin-top:12px">‹ 현재 대회로</button>` : '';
       if (D && D.players && D.players.length && D.state !== 'pre') {
         const isLive = D.state === 'in', favs = getL(LS.pl);
@@ -4370,7 +4375,7 @@ window.SL_TOUR_SNAPSHOT = {"lpga": {"leagues": [{"id": "1107", "uid": "s:1100~l:
       } else if (next) {
         const isLive = status(next, d0) === 'live', dd = Math.round((next.st - d0) / DAY);
         h += hero({ ev: next.id, title: next.n, sub: `${fmtD(next.st)} ~ ${fmtD(next.en)} · ${next.c}`,
-          badge: isLive ? '<span class="livebadge">● LIVE</span>' : `<span class="ddbadge">D-${dd}</span>`, play: yt(`${next.n.replace(/\s*\(.*\)$/, '')} highlights`) });
+          badge: isLive ? '<span class="livebadge">● LIVE</span>' : dd<0 ? '<span class="donebadge">종료</span>' : `<span class="ddbadge">D-${dd}</span>`, play: yt(`${next.n.replace(/\s*\(.*\)$/, '')} highlights`) });
         h += `<div class="lbempty">${HAS_LIVE(key) ? (D === undefined ? '리더보드 불러오는 중…' : D === false ? '리더보드를 불러오지 못했어요. 잠시 후 다시 열어 주세요.' : '대회가 시작되면 여기에 리더보드가 나와요.') : `${T.name} 리더보드는 아직 지원하지 않아요.`}</div>`;
       } else if (!T.events.length) {
         h += hero({ title: '', sub: '', badge: '', play: yt(`${T.name} highlights`) }).replace('<div class="thinfo">', `<div class="thinfo"><div><b>${season} ${T.name}</b><span>일정 및 경기 결과는 아래에서 확인</span></div>`);
@@ -4385,7 +4390,7 @@ window.SL_TOUR_SNAPSHOT = {"lpga": {"leagues": [{"id": "1107", "uid": "s:1100~l:
       const list = schedules[key + season];
       body.innerHTML = `<div class="utabs" id="utab"><button data-u="all" class="${tab==='all'?'on':''}">전체</button><button data-u="up" class="${tab==='up'?'on':''}">예정</button><button data-u="done" class="${tab==='done'?'on':''}">완료</button></div>` + (list === undefined ? '<div class="lbempty">일정 불러오는 중…</div>' : list === false ? '<div class="lbempty">일정 요청 실패 · 잠시 후 다시 열어 주세요.</div>' : (() => {
         const shown = list.filter(c => tab === 'all' || (tab === 'done' ? c.endDate < now : c.endDate >= now));
-        return `<p class="small muted">${season} ${key} · ${shown.length}개 대회</p>` + (shown.length ? shown.map(c => `<article class="schedule-row" ${c.endDate < now && key!=='KLPGA' ? `data-done="${SL.esc(ESPN[key] ? ymd(c.startDate) : c.gid || ymd(c.startDate))}"` : ''}><div class="schedule-info"><span class="schedule-date">${fmtD(c.startDate)} – ${fmtD(c.endDate)}</span><b>${SL.esc(c.label)}${c.endDate < now && key!=='KLPGA'?' ›':''}</b><span>${SL.esc(c.course || '')}</span>${c.location?`<span>${SL.esc(c.location)}</span>`:''}${key==='KLPGA'?`<a href="${T.site}" target="_blank" rel="noopener">공식 경기 결과 ↗</a>`:''}</div><div class="schedule-logo">${emblem(c.label)}</div><div class="schedule-results"><div><small>PURSE</small><strong>${c.prize? (ESPN[key]?'$':'₩')+Number(c.prize).toLocaleString():'—'}</strong></div><div><small>WINNER</small><strong>${SL.esc(c.winner||'—')}</strong></div></div></article>`).join('') : '<div class="lbempty">해당 시즌에 표시할 대회가 없어요.</div>') + `<a class="btn block" href="${T.site}" target="_blank" rel="noopener">공식 사이트</a>`;
+        return `<p class="small muted">${season} ${key} · ${shown.length}개 대회</p>` + (shown.length ? shown.map(c => `<article class="schedule-row" ${c.endDate < now && key!=='KLPGA' ? `data-done="${SL.esc(ESPN[key] ? ymd(c.startDate) : c.gid || ymd(c.startDate))}"` : ''}><div class="schedule-info"><span class="schedule-date">${fmtD(c.startDate)} – ${fmtD(c.endDate)}</span><b>${SL.esc(c.label)}${c.endDate < now && key!=='KLPGA'?' ›':''}</b><span>${SL.esc(c.course || '')}</span>${c.location?`<span>${SL.esc(c.location)}</span>`:''}${key==='KLPGA'?`<a href="${T.site}" target="_blank" rel="noopener">공식 경기 결과 ↗</a>`:''}</div><div class="schedule-logo">${emblem(c.label)}</div><div class="schedule-results"><div><small>PURSE</small><strong>${Number(c.prize)>0? (ESPN[key]?'$':'₩')+Number(c.prize).toLocaleString():'—'}</strong></div><div><small>WINNER</small><strong>${SL.esc(c.winner||'—')}</strong></div></div></article>`).join('') : '<div class="lbempty">해당 시즌에 표시할 대회가 없어요.</div>') + `<a class="btn block" href="${T.site}" target="_blank" rel="noopener">공식 사이트</a>`;
       })());
 
     };
@@ -4394,16 +4399,21 @@ window.SL_TOUR_SNAPSHOT = {"lpga": {"leagues": [{"id": "1107", "uid": "s:1100~l:
     const loadLive = async () => {
       const k = key, y = season, cacheKey = k+y;
       try {
-        const j = await api(k,y);
+        let j = await api(k,y);
+        if(ESPN[k] && !j.leagues?.[0]?.calendar?.length) j=await api(k);
         let cal;
         const raw = Array.isArray(j) ? j : (j.gameList || j.data || j.leagues?.[0]?.calendar || []);
         raw.forEach(g=>{const n=g.gameName||g.gameTitle||g.label||g.enName; if(thumb(g)) eventThumbs.set(n,thumb(g)); const u=[g.imageGameLogo,g.gameLogoUrl,g.gameLogo,g.logo,g.logos?.[0]].map(imageURL).find(Boolean); if(u) eventImages.set(g.gameName||g.gameTitle||g.label||g.enName,u);});
         if(k==='KPGA') cal = (Array.isArray(j)?j:(j.gameList||j.data||[])).filter(g=>g.gameCancelYn!=='Y').map(g=>({gid:g.gameId,label:g.gameName||g.enName,startDate:d8(g.gameOpenDate),endDate:d8(g.gameCloseDate),winner:g.winnerName||g.winnerEnName,winnerPhoto:sourceImage({winnerImg:g.winnerImg,imageProfile:g.winnerImage,imageMember:g.winnerImageMember}),course:g.gameCourseName||g.gameCourseEnName,prize:g.gamePrize}));
         else if(k==='KLPGA') cal = (j.gameList||[]).map(g=>({gid:g.gameCode,label:g.gameTitle||g.gameEngTitle,startDate:d8(g.startDate),endDate:d8(g.endDate),winner:g.winnerName,winnerPhoto:sourceImage({winnerImg:g.winnerImg}),course:g.courseText,prize:g.prizeMoney}));
-        else cal = (((j.leagues||[])[0]||{}).calendar||[]).map(g=>({gid:g.id,label:g.label,startDate:new Date(g.startDate),endDate:new Date(g.endDate)}));
+        else { const saved=window.SL_TOUR_SNAPSHOT?.[ESPN[k]]; const calendar=[...(saved?.leagues?.[0]?.calendar||[]),...(j.leagues?.[0]?.calendar||[])]; const unique=new Map(calendar.map(g=>[g.id,g])); const events=[...(saved?.events||[]),...(j.events||[])]; cal=[...unique.values()].map(g=>({gid:g.id,label:g.label,startDate:new Date(g.startDate),endDate:new Date(g.endDate),...eventMeta(events.findLast(e=>e.id===g.id)||{})})); }
         schedules[cacheKey] = cal.filter(c=>c.startDate && c.endDate && c.startDate.getFullYear()===Number(y)).sort((a,b)=>a.startDate-b.startDate);
       } catch(e) { schedules[cacheKey]=false; }
       if(k===key && y===season) render();
+      if(ESPN[k] && Array.isArray(schedules[cacheKey])) {
+        const rows=schedules[cacheKey]; let i=0;
+        Promise.all(Array.from({length:4},async()=>{while(i<rows.length){const c=rows[i++];const e=await eventDetail(ESPN[k],c.gid);if(!e)continue;const m=eventMeta(e);for(const f of Object.keys(m))if(m[f] && (f!=="prize"||Number.isFinite(Number(m[f]))))c[f]=m[f];const logo=logoFields(e);if(logo)eventImages.set(c.label,logo);const t=thumb(e);if(t)eventThumbs.set(c.label,t);if(k===key&&y===season)renderList();}})).catch(()=>{});
+      }
       try { if(k==='KPGA') live[k]=await SL.kpga.board(); else if(ESPN[k]) live[k]=await SL.tourLive(k); else live[k]=null; } catch(e) {live[k]=false;}
       if(k===key && y===season) render();
       if(k==='KPGA' && live[k]?.players) hydratePhotos(live[k]);
