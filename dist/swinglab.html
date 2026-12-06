@@ -565,6 +565,10 @@ table.t td{padding:9px 4px;border-bottom:1px solid var(--line);font-variant-nume
 #tbody .winner-line img{width:38px;height:38px;object-fit:cover;border-radius:50%}
 /* Tournament schedule: horizontal editorial layout */
 .schedule-row{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(74px,.65fr) minmax(0,1fr);align-items:center;gap:14px;padding:22px 4px;border-top:1px solid #7775;cursor:default}.schedule-row[data-done]{cursor:pointer}.schedule-info{display:flex;flex-direction:column;gap:7px;min-width:0}.schedule-info>b{font-size:clamp(15px,2vw,23px);line-height:1.22;overflow-wrap:anywhere}.schedule-info>span,.schedule-info>a{font-size:12px;color:var(--muted,#999)}.schedule-date{font-weight:700}.schedule-logo{display:flex;justify-content:center;align-items:center}.schedule-logo .emb{width:clamp(72px,12vw,112px)!important;height:clamp(72px,12vw,112px)!important;min-width:0!important;border-radius:50%!important;background:white!important;border:1px solid #bbb;color:#888;display:grid;place-items:center}.schedule-logo .event-logo{width:100%!important;height:100%!important;object-fit:contain!important;padding:12%;box-sizing:border-box}.schedule-results{border-left:1px solid #7775;padding-left:14px;display:grid;gap:16px}.schedule-results small,.schedule-results strong{display:block;overflow-wrap:anywhere}.schedule-results small{font-size:10px;color:var(--muted,#999);font-weight:700;margin-bottom:4px}.schedule-results strong{font-size:14px}@media(max-width:420px){.schedule-row{grid-template-columns:minmax(0,1fr) 76px;gap:10px}.schedule-results{grid-column:1/-1;border-left:0;padding-left:0;grid-template-columns:1fr 1fr}}
+/* Compact schedule, original aspect ratio for tournament marks. */
+.schedule-row{grid-template-columns:minmax(0,1.65fr) minmax(66px,.8fr) minmax(0,1fr);gap:12px;padding:20px 2px}.schedule-logo .emb{border-radius:8px!important;border:0!important;background:transparent!important;width:100%!important;max-width:140px;height:90px!important}.schedule-logo .event-logo{padding:3px;background:#fff;border-radius:6px}.schedule-results{gap:12px}.tour-thumb{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.thshade{z-index:1}.thtop,.thinfo,.thplay{z-index:2}@media(max-width:420px){.schedule-row{grid-template-columns:minmax(0,1fr) 82px}.schedule-results{grid-column:1/-1;grid-template-columns:1fr 1fr}}
+
+.pro-portrait{position:relative;width:48px;height:48px;flex:0 0 48px;border-radius:50%;overflow:hidden;background:#30343a;display:grid;place-items:center;color:#ddd;font-weight:700}.pro-portrait img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#e8e8e8}
 
 </style>
 </head>
@@ -2049,6 +2053,17 @@ window.SL = window.SL || {};
     { ko: '유해란', en: 'Hae Ran Ryu', g: 'F', kr: true },
     { ko: '윤이나', en: 'Yoon Ina', g: 'F', kr: true },
   ];
+  // ESPN athlete IDs; unknown IDs are resolved by exact name via public Wikipedia summaries.
+  const proIds = {'Scottie Scheffler':9478,'Rory McIlroy':3470,'Tiger Woods':462,'Xander Schauffele':10140,'Collin Morikawa':10592,'Jon Rahm':9780,'Justin Thomas':4848,'Adam Scott':388,'Phil Mickelson':308,'Nelly Korda':9012,'Jeeno Thitikul':10982};
+  const portrait = p => `<div class="pro-portrait" data-person="${SL.esc(p.en)}"><span>${SL.esc(p.ko.slice(0,1))}</span>${proIds[p.en] ? `<img src="https://a.espncdn.com/i/headshots/golf/players/full/${proIds[p.en]}.png" alt="" loading="lazy" onerror="this.remove()">` : ''}</div>`;
+  const portraitCache = new Map();
+  async function fillPortraits(root) {
+    for (const el of root.querySelectorAll('.pro-portrait[data-person]')) {
+      const name = el.dataset.person; if (!name || el.querySelector('img')) continue;
+      if (!portraitCache.has(name)) portraitCache.set(name, fetch('https://en.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(name.replace(/ /g,'_'))).then(r=>r.ok?r.json():null).then(j=>j && /golf/i.test(j.description||'') ? j.thumbnail?.source : '').catch(()=>''));
+      portraitCache.get(name).then(url=>{if(url && el.isConnected && !el.querySelector('img')){const im=new Image();im.alt='';im.onerror=()=>im.remove();im.src=url;el.append(im);}});
+    }
+  }
   // 클럽 종류 → 검색어
   SL.PRO_CLUBS = [
     { k: 'driver', ko: '드라이버', q: 'driver' },
@@ -2142,12 +2157,13 @@ window.SL = window.SL || {};
           <div class="chips" id="pf" style="margin-top:10px">${[['all', '전체'], ['kr', '한국'], ['intl', '해외'], ['M', '남자'], ['F', '여자']].map(([k, n]) => `<button class="chip ${st.f === k ? 'on' : ''}" data-f="${k}">${n}</button>`).join('')}</div>
           ${recentHtml()}
           <div id="plist" style="margin-top:6px">${list.map(p => `<div class="rec" data-pro="${SL.PROS.indexOf(p)}" style="cursor:pointer;margin-top:8px">
-              <div class="th ph">${SL.icon('club')}</div>
+              ${portrait(p)}
               <div class="meta"><b>${SL.esc(p.ko)}</b><span>${SL.esc(p.en)}${p.lh ? ' · 왼손' : ''}</span></div></div>`).join('')}
             ${q && !list.length ? `<div class="rec" data-free="1" style="cursor:pointer;margin-top:8px"><div class="th ph">${SL.icon('search') || ''}</div>
               <div class="meta"><b>"${SL.esc(st.q)}" 로 찾기</b><span>목록에 없는 선수</span></div></div>` : ''}</div>
           <div class="small muted" style="margin:18px 0 6px">유튜브 주소로 직접 넣기</div>
           <div class="row"><input class="input" id="purl" placeholder="https://youtu.be/..." style="flex:1" autocomplete="off"><button class="btn sm primary" id="pgo">열기</button></div>`;
+        fillPortraits(root);
         const inp = SL.$('#pq', root);
         inp.addEventListener('input', () => { st.q = inp.value; const pos = inp.selectionStart; listStep(); const n = SL.$('#pq', root); n.focus(); n.setSelectionRange(pos, pos); });
         SL.$('#pgo', root).onclick = () => {
@@ -2158,12 +2174,13 @@ window.SL = window.SL || {};
       };
       const clubStep = async () => {
         const p = st.pro;
-        root.innerHTML = `<div class="row" style="align-items:center;margin-bottom:8px"><button class="tbtn" data-back="1">${SL.icon('back') || '‹'}</button><h3 style="margin:0">${SL.esc(p.ko)}</h3></div>
+        root.innerHTML = `<div class="row" style="align-items:center;margin-bottom:8px"><button class="tbtn" data-back="1">${SL.icon('back') || '‹'}</button>${portrait(p)}<h3 style="margin:0">${SL.esc(p.ko)}</h3></div>
           <div class="small muted" style="margin-bottom:6px">클럽</div>
           <div class="chips" id="pc">${SL.PRO_CLUBS.map(c => `<button class="chip ${st.club.k === c.k ? 'on' : ''}" data-c="${c.k}">${c.ko}</button>`).join('')}</div>
           <div class="small muted" style="margin:12px 0 6px">촬영 방향</div>
           <div class="seg" id="pv"><button data-v="side" class="${st.view === 'side' ? 'on' : ''}">측면 (뒤에서)</button><button data-v="front" class="${st.view === 'front' ? 'on' : ''}">정면</button></div>
           <div id="pres" style="margin-top:12px"></div>`;
+        fillPortraits(root);
         const res = SL.$('#pres', root), q = SL.proQuery(p, st.club, st.view);
         const ytLink = `https://www.youtube.com/results?search_query=${encodeURIComponent(q)}`;
         if (!SL.yt.hasKey()) {
@@ -4155,9 +4172,10 @@ window.SL_TOUR_SNAPSHOT = {"lpga": {"leagues": [{"id": "1107", "uid": "s:1100~l:
     const src = key.length ? key : w;
     return (src.length === 1 ? src[0].slice(0, 3) : src.slice(0, 3).map(x => /^\d/.test(x) ? x : x[0]).join('')).toUpperCase();
   };
-  const eventImages = new Map();
+  const eventImages = new Map(), eventThumbs = new Map();
+  const thumb = o => [o?.thumbnail,o?.thumbnailUrl,o?.imageUrl,o?.images?.[0],o?.courseImage,o?.gameImage].map(imageURL).find(Boolean) || "";
   const imageURL = (v) => { const u = typeof v === 'string' ? v : v && (v.href || v.url); return typeof u === 'string' && /^https:\/\//i.test(u) ? u : ''; };
-  const sourceImage = (o) => o && [o.imageGameLogo, o.imageMember, o.imagePlayer, o.memberImage, o.memberImg, o.winnerImg, o.imageProfile, o.profileImg,o.headshot, o.logo, o.image, o.profileImageUrl, o.profilePhotoUrl, o.photoUrl, o.logoUrl, o.gameLogoUrl, o.gameLogo, o.profileImage, o.profilePhoto, o.logos && o.logos[0]].map(imageURL).find(Boolean) || '';
+  const sourceImage = (o) => o && [o.imageGameLogo, o.imageMember, o.imagePlayer, o.memberImage, o.memberImg, o.winnerImg, o.imageProfile, o.profileImg,o.headshot, o.logo, o.image, o.profileImageUrl, o.profilePhotoUrl, o.photoUrl, o.logoUrl, o.gameLogoUrl, o.gameLogo, o.profileImage, o.profilePhoto, o.imageMemberUrl, o.memberPhoto, o.memberPhotoUrl, o.playerImage, o.playerImageUrl, o.photo, o.imageUrl, o.logos && o.logos[0]].map(imageURL).find(Boolean) || '';
   const sponsors = [
     ['American Express','americanexpress.com'],['AT&T','att.com'],['WM Phoenix','wm.com'],['Genesis','genesis.com'],['제네시스','genesis.com'],['Cognizant','cognizant.com'],['Cadillac','cadillac.com'],['Texas Children','texaschildrens.org'],['Valero','valero.com'],['RBC','rbc.com'],['Zurich','zurich.com'],['CJ CUP','cj.net'],['Valspar','valspar.com'],['Truist','truist.com'],['ONEflight','oneflight.net'],['Charles Schwab','schwab.com'],['Travelers','travelers.com'],['John Deere','deere.com'],['ISCO','isco-pipe.com'],['3M Open','3m.com'],['Sompo','sompo-hd.com'],['Raymond James','raymondjames.com'],['FedEx','fedex.com'],['BMW','bmw.com'],['Hilton','hiltongrandvacations.com'],['Honda','honda.com'],['HSBC','hsbc.com'],['Futu','futuholdings.com'],['LOTTE','lotte.co.kr'],['Ford','ford.com'],['Fortinet','fortinet.com'],['JM Eagle','jmeagle.com'],['셰브론','chevron.com'],['Mizuho','mizuhogroup.com'],['ShopRite','shoprite.com'],['Meijer','meijer.com'],['KPMG','kpmg.com'],['에비앙','evian.com'],['AIG','aig.com'],['CPKC','cpkcr.com'],['FM Championship','fm.com'],['Hanwha','hanwha.com'],['The Standard','standard.com'],['Walmart','walmart.com'],['Dow','dow.com'],['Buick','buick.com'],['Maybank','maybank.com'],['CME Group','cmegroup.com'],['마스터스','masters.com'],['PGA 챔피언십','pgachampionship.com'],['US 오픈','usopen.com'],['US 여자오픈','uswomensopen.com'],['디 오픈','theopen.com'],['THE PLAYERS','theplayers.com'],['Arnold Palmer','arnoldpalmerinvitational.com'],['Memorial Tournament','thememorialtournament.com'],['TOUR Championship','tourchampionship.com'],['ANNIKA','theannika.com']
   ];
@@ -4177,6 +4195,7 @@ window.SL_TOUR_SNAPSHOT = {"lpga": {"leagues": [{"id": "1107", "uid": "s:1100~l:
     const cal = ((j.leagues || [])[0] || {}).calendar || [];
     cal.forEach(c => { const u = sourceImage(c); if(u) eventImages.set(c.label, u); });
     if(ev && sourceImage(ev)) eventImages.set(ev.name, sourceImage(ev));
+    if(ev && thumb(ev)) eventThumbs.set(ev.name,thumb(ev));
     if (!ev) return { calendar: cal };
     const comp = (ev.competitions || [])[0] || {}, cst = comp.status || {}, st = (ev.status && ev.status.type) || cst.type || {};
     const round = cst.period || Math.max(0, ...(comp.competitors || []).map(c => (c.linescores || []).filter(l => l.value).length));
@@ -4295,7 +4314,7 @@ window.SL_TOUR_SNAPSHOT = {"lpga": {"leagues": [{"id": "1107", "uid": "s:1100~l:
           <rect width="400" height="200" fill="url(#sky)"/><path d="M0 120 Q80 95 170 108 T400 100 V200 H0Z" fill="#17301a"/>
           <path d="M0 150 Q120 118 230 128 T400 122 V200 H0Z" fill="url(#fw)"/><ellipse cx="290" cy="128" rx="46" ry="9" fill="#5fae47" opacity=".9"/>
           <path d="M296 126 V92" stroke="#eee" stroke-width="1.6"/><path d="M296 92 l14 5 -14 5Z" fill="#C6FF00"/></svg>
-        <div class="thshade"></div>
+        ${eventThumbs.get(o.title) ? `<img class="tour-thumb" src="${SL.esc(eventThumbs.get(o.title))}" alt="" onerror="this.remove()">` : ""}<div class="thshade"></div>
         <div class="thtop"><span class="thtour">${SL.TOURS[key].name.replace(' 투어', ' TOUR')}</span>${o.badge || ''}</div>
         <div class="thinfo">${o.title ? `<button class="thmark" data-mark="${SL.esc(o.title)}" aria-label="대회 마크 이미지">${emblem(o.title)}</button>` : ''}<div><b>${SL.esc(o.title)}</b><span>${SL.esc(o.sub)}</span></div></div>
         <a class="thplay" href="${o.play}" target="_blank" rel="noopener" aria-label="영상 보기">${SL.icon('play')}</a></div>`;
@@ -4313,7 +4332,7 @@ window.SL_TOUR_SNAPSHOT = {"lpga": {"leagues": [{"id": "1107", "uid": "s:1100~l:
 
     const renderLive = () => {
       const T = SL.TOURS[key], D = season === "2026" || picked ? L() : null, d0 = day0(new Date());
-      const evs = (schedules[key+season] || []).map(c=>({id:c.gid,n:c.label,st:c.startDate,en:c.endDate,c:c.course||''}));
+      const evs = (Array.isArray(schedules[key+season]) ? schedules[key+season] : []).map(c=>({id:c.gid,n:c.label,st:c.startDate,en:c.endDate,c:c.course||''}));
       const next = evs.find(e => status(e, d0) === 'live') || evs.find(e => status(e, d0) === 'up');
       let h = picked && picked.key === key ? `<button class="btn sm" id="backlive" style="margin-top:12px">‹ 현재 대회로</button>` : '';
       if (D && D.players && D.players.length && D.state !== 'pre') {
@@ -4344,9 +4363,9 @@ window.SL_TOUR_SNAPSHOT = {"lpga": {"leagues": [{"id": "1107", "uid": "s:1100~l:
       SL.$$('#tours button', view).forEach(b => b.classList.toggle('on', b.dataset.t === key));
       const T = SL.TOURS[key], now = day0(new Date()), fv = getL(LS.ev);
       const list = schedules[key + season];
-      body.innerHTML = `<div class="utabs" id="utab"><button data-u="all" class="${tab==='all'?'on':''}">전체</button><button data-u="up" class="${tab==='up'?'on':''}">예정</button><button data-u="done" class="${tab==='done'?'on':''}">완료</button></div>` + (list === undefined ? '<div class="lbempty">일정 불러오는 중…</div>' : list === false ? '<div class="lbempty">일정 요청 실패 · 시즌을 다시 선택해 주세요.</div>' : (() => {
+      body.innerHTML = `<div class="utabs" id="utab"><button data-u="all" class="${tab==='all'?'on':''}">전체</button><button data-u="up" class="${tab==='up'?'on':''}">예정</button><button data-u="done" class="${tab==='done'?'on':''}">완료</button></div>` + (list === undefined ? '<div class="lbempty">일정 불러오는 중…</div>' : list === false ? '<div class="lbempty">일정 요청 실패 · 잠시 후 다시 열어 주세요.</div>' : (() => {
         const shown = list.filter(c => tab === 'all' || (tab === 'done' ? c.endDate < now : c.endDate >= now));
-        return `<p class="small muted">${season} ${key} · ${shown.length}개 대회</p>` + (shown.length ? shown.map(c => `<article class="schedule-row" ${c.endDate < now && key!=='KLPGA' ? `data-done="${SL.esc(c.gid || ymd(c.startDate))}"` : ''}><div class="schedule-info"><span class="schedule-date">${fmtD(c.startDate)} – ${fmtD(c.endDate)}</span><b>${SL.esc(c.label)}${c.endDate < now && key!=='KLPGA'?' ›':''}</b><span>${SL.esc(c.course || '')}</span>${c.location?`<span>${SL.esc(c.location)}</span>`:''}${key==='KLPGA'?`<a href="${T.site}" target="_blank" rel="noopener">공식 경기 결과 ↗</a>`:''}</div><div class="schedule-logo">${emblem(c.label)}</div><div class="schedule-results"><div><small>PURSE</small><strong>${c.prize? (ESPN[key]?'$':'₩')+Number(c.prize).toLocaleString():'—'}</strong></div><div><small>WINNER</small><strong>${SL.esc(c.winner||'—')}</strong></div></div></article>`).join('') : '<div class="lbempty">해당 시즌에 표시할 대회가 없어요.</div>') + `<a class="btn block" href="${T.site}" target="_blank" rel="noopener">공식 사이트</a>`;
+        return `<p class="small muted">${season} ${key} · ${shown.length}개 대회</p>` + (shown.length ? shown.map(c => `<article class="schedule-row" ${c.endDate < now && key!=='KLPGA' ? `data-done="${SL.esc(ESPN[key] ? ymd(c.startDate) : c.gid || ymd(c.startDate))}"` : ''}><div class="schedule-info"><span class="schedule-date">${fmtD(c.startDate)} – ${fmtD(c.endDate)}</span><b>${SL.esc(c.label)}${c.endDate < now && key!=='KLPGA'?' ›':''}</b><span>${SL.esc(c.course || '')}</span>${c.location?`<span>${SL.esc(c.location)}</span>`:''}${key==='KLPGA'?`<a href="${T.site}" target="_blank" rel="noopener">공식 경기 결과 ↗</a>`:''}</div><div class="schedule-logo">${emblem(c.label)}</div><div class="schedule-results"><div><small>PURSE</small><strong>${c.prize? (ESPN[key]?'$':'₩')+Number(c.prize).toLocaleString():'—'}</strong></div><div><small>WINNER</small><strong>${SL.esc(c.winner||'—')}</strong></div></div></article>`).join('') : '<div class="lbempty">해당 시즌에 표시할 대회가 없어요.</div>') + `<a class="btn block" href="${T.site}" target="_blank" rel="noopener">공식 사이트</a>`;
       })());
 
     };
@@ -4358,10 +4377,10 @@ window.SL_TOUR_SNAPSHOT = {"lpga": {"leagues": [{"id": "1107", "uid": "s:1100~l:
         const j = await api(k,y);
         let cal;
         const raw = Array.isArray(j) ? j : (j.gameList || j.data || j.leagues?.[0]?.calendar || []);
-        raw.forEach(g=>{const u=[g.imageGameLogo,g.gameLogoUrl,g.gameLogo,g.logo,g.logos?.[0]].map(imageURL).find(Boolean); if(u) eventImages.set(g.gameName||g.gameTitle||g.label||g.enName,u);});
+        raw.forEach(g=>{const n=g.gameName||g.gameTitle||g.label||g.enName; if(thumb(g)) eventThumbs.set(n,thumb(g)); const u=[g.imageGameLogo,g.gameLogoUrl,g.gameLogo,g.logo,g.logos?.[0]].map(imageURL).find(Boolean); if(u) eventImages.set(g.gameName||g.gameTitle||g.label||g.enName,u);});
         if(k==='KPGA') cal = (Array.isArray(j)?j:(j.gameList||j.data||[])).filter(g=>g.gameCancelYn!=='Y').map(g=>({gid:g.gameId,label:g.gameName||g.enName,startDate:d8(g.gameOpenDate),endDate:d8(g.gameCloseDate),winner:g.winnerName||g.winnerEnName,winnerPhoto:sourceImage({winnerImg:g.winnerImg,imageProfile:g.winnerImage,imageMember:g.winnerImageMember}),course:g.gameCourseName||g.gameCourseEnName,prize:g.gamePrize}));
         else if(k==='KLPGA') cal = (j.gameList||[]).map(g=>({gid:g.gameCode,label:g.gameTitle||g.gameEngTitle,startDate:d8(g.startDate),endDate:d8(g.endDate),winner:g.winnerName,winnerPhoto:sourceImage({winnerImg:g.winnerImg}),course:g.courseText,prize:g.prizeMoney}));
-        else cal = (((j.leagues||[])[0]||{}).calendar||[]).map(g=>({label:g.label,startDate:new Date(g.startDate),endDate:new Date(g.endDate)}));
+        else cal = (((j.leagues||[])[0]||{}).calendar||[]).map(g=>({gid:g.id,label:g.label,startDate:new Date(g.startDate),endDate:new Date(g.endDate)}));
         schedules[cacheKey] = cal.filter(c=>c.startDate && c.endDate && c.startDate.getFullYear()===Number(y)).sort((a,b)=>a.startDate-b.startDate);
       } catch(e) { schedules[cacheKey]=false; }
       if(k===key && y===season) render();
@@ -4371,7 +4390,7 @@ window.SL_TOUR_SNAPSHOT = {"lpga": {"leagues": [{"id": "1107", "uid": "s:1100~l:
     };
     const hydratePhotos = async (board) => {
       const queue=board.players.filter(p=>!p.photo); let i=0;
-      await Promise.all(Array.from({length:4},async()=>{while(i<queue.length){const p=queue[i++];try{const a=await kj(`/association/player/${encodeURIComponent(p.id)}?`);p.photo=sourceImage(a?.member)||sourceImage(a);if(p.photo && key==='KPGA' && L()===board) renderLive();}catch{}}}));
+      await Promise.all(Array.from({length:4},async()=>{while(i<queue.length){const p=queue[i++];try{const a=await kj(`/association/player/${encodeURIComponent(p.id)}?`);p.photo=sourceImage(a?.member)||sourceImage(a?.player)||sourceImage(a?.data?.member)||sourceImage(a?.data)||sourceImage(a);if(p.photo && key==='KPGA' && L()===board) renderLive();}catch{}}}));
     };
     const openDone = async (date) => {
       const k = key; picked = { key: k, data: undefined }; renderLive(); window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -4494,7 +4513,7 @@ window.SL_TOUR_SNAPSHOT = {"lpga": {"leagues": [{"id": "1107", "uid": "s:1100~l:
     const toggleEv = (id) => { const l = getL(LS.ev), i = l.indexOf(id); if (i >= 0) l.splice(i, 1); else l.push(id); setL(LS.ev, l); SL.toast(i >= 0 ? '관심 대회에서 뺐어요' : '관심 대회에 추가했어요'); renderList(); };
 
     view.addEventListener('click', e => {
-      const yr = e.target.closest('[data-year]'); if(yr){season=yr.dataset.year; picked=null; SL.$$('#seasons button',view).forEach(b=>b.classList.toggle('on',b===yr)); render(); loadLive(); return;}
+      
       const t = e.target.closest('#tours button'); if (t) { key = t.dataset.t; filter = 'all'; tab = 'all'; showAll = false; picked = null; SL.settings.tour = key; SL.saveSettings(); render(); loadLive(); return; }
       if (e.target.closest('#backlive')) { picked = null; showAll = false; renderLive(); return; }
       if (e.target.closest('#lball')) { showAll = !showAll; renderLive(); return; }

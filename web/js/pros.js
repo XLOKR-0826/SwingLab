@@ -37,6 +37,17 @@
     { ko: '유해란', en: 'Hae Ran Ryu', g: 'F', kr: true },
     { ko: '윤이나', en: 'Yoon Ina', g: 'F', kr: true },
   ];
+  // ESPN athlete IDs; unknown IDs are resolved by exact name via public Wikipedia summaries.
+  const proIds = {'Scottie Scheffler':9478,'Rory McIlroy':3470,'Tiger Woods':462,'Xander Schauffele':10140,'Collin Morikawa':10592,'Jon Rahm':9780,'Justin Thomas':4848,'Adam Scott':388,'Phil Mickelson':308,'Nelly Korda':9012,'Jeeno Thitikul':10982};
+  const portrait = p => `<div class="pro-portrait" data-person="${SL.esc(p.en)}"><span>${SL.esc(p.ko.slice(0,1))}</span>${proIds[p.en] ? `<img src="https://a.espncdn.com/i/headshots/golf/players/full/${proIds[p.en]}.png" alt="" loading="lazy" onerror="this.remove()">` : ''}</div>`;
+  const portraitCache = new Map();
+  async function fillPortraits(root) {
+    for (const el of root.querySelectorAll('.pro-portrait[data-person]')) {
+      const name = el.dataset.person; if (!name || el.querySelector('img')) continue;
+      if (!portraitCache.has(name)) portraitCache.set(name, fetch('https://en.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(name.replace(/ /g,'_'))).then(r=>r.ok?r.json():null).then(j=>j && /golf/i.test(j.description||'') ? j.thumbnail?.source : '').catch(()=>''));
+      portraitCache.get(name).then(url=>{if(url && el.isConnected && !el.querySelector('img')){const im=new Image();im.alt='';im.onerror=()=>im.remove();im.src=url;el.append(im);}});
+    }
+  }
   // 클럽 종류 → 검색어
   SL.PRO_CLUBS = [
     { k: 'driver', ko: '드라이버', q: 'driver' },
@@ -130,12 +141,13 @@
           <div class="chips" id="pf" style="margin-top:10px">${[['all', '전체'], ['kr', '한국'], ['intl', '해외'], ['M', '남자'], ['F', '여자']].map(([k, n]) => `<button class="chip ${st.f === k ? 'on' : ''}" data-f="${k}">${n}</button>`).join('')}</div>
           ${recentHtml()}
           <div id="plist" style="margin-top:6px">${list.map(p => `<div class="rec" data-pro="${SL.PROS.indexOf(p)}" style="cursor:pointer;margin-top:8px">
-              <div class="th ph">${SL.icon('club')}</div>
+              ${portrait(p)}
               <div class="meta"><b>${SL.esc(p.ko)}</b><span>${SL.esc(p.en)}${p.lh ? ' · 왼손' : ''}</span></div></div>`).join('')}
             ${q && !list.length ? `<div class="rec" data-free="1" style="cursor:pointer;margin-top:8px"><div class="th ph">${SL.icon('search') || ''}</div>
               <div class="meta"><b>"${SL.esc(st.q)}" 로 찾기</b><span>목록에 없는 선수</span></div></div>` : ''}</div>
           <div class="small muted" style="margin:18px 0 6px">유튜브 주소로 직접 넣기</div>
           <div class="row"><input class="input" id="purl" placeholder="https://youtu.be/..." style="flex:1" autocomplete="off"><button class="btn sm primary" id="pgo">열기</button></div>`;
+        fillPortraits(root);
         const inp = SL.$('#pq', root);
         inp.addEventListener('input', () => { st.q = inp.value; const pos = inp.selectionStart; listStep(); const n = SL.$('#pq', root); n.focus(); n.setSelectionRange(pos, pos); });
         SL.$('#pgo', root).onclick = () => {
@@ -146,12 +158,13 @@
       };
       const clubStep = async () => {
         const p = st.pro;
-        root.innerHTML = `<div class="row" style="align-items:center;margin-bottom:8px"><button class="tbtn" data-back="1">${SL.icon('back') || '‹'}</button><h3 style="margin:0">${SL.esc(p.ko)}</h3></div>
+        root.innerHTML = `<div class="row" style="align-items:center;margin-bottom:8px"><button class="tbtn" data-back="1">${SL.icon('back') || '‹'}</button>${portrait(p)}<h3 style="margin:0">${SL.esc(p.ko)}</h3></div>
           <div class="small muted" style="margin-bottom:6px">클럽</div>
           <div class="chips" id="pc">${SL.PRO_CLUBS.map(c => `<button class="chip ${st.club.k === c.k ? 'on' : ''}" data-c="${c.k}">${c.ko}</button>`).join('')}</div>
           <div class="small muted" style="margin:12px 0 6px">촬영 방향</div>
           <div class="seg" id="pv"><button data-v="side" class="${st.view === 'side' ? 'on' : ''}">측면 (뒤에서)</button><button data-v="front" class="${st.view === 'front' ? 'on' : ''}">정면</button></div>
           <div id="pres" style="margin-top:12px"></div>`;
+        fillPortraits(root);
         const res = SL.$('#pres', root), q = SL.proQuery(p, st.club, st.view);
         const ytLink = `https://www.youtube.com/results?search_query=${encodeURIComponent(q)}`;
         if (!SL.yt.hasKey()) {
