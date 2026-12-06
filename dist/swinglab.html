@@ -4401,7 +4401,7 @@ window.SL_TOUR_SNAPSHOT = {"lpga": {"leagues": [{"id": "1107", "uid": "s:1100~l:
       liveEl.innerHTML = h;
       const card = liveEl.querySelector('.thero[data-title]');
       const title = card?.dataset.title;
-      const year = String(D?.name === title && D.start ? D.start.getFullYear() : next?.st?.getFullYear() || season);
+      const year = String((title && D && D.name === title && D.start instanceof Date && !isNaN(D.start) ? D.start.getFullYear() : next?.st?.getFullYear()) || season);
       if(title) videoLookup(key,title,year).then(v=>{
         if(!v || !card.isConnected || !/^[\w-]{11}$/.test(v.id) || !imageURL(v.thumb)) return;
         const img=document.createElement('img'); img.className='tour-thumb'; img.alt='대회 영상 썸네일';
