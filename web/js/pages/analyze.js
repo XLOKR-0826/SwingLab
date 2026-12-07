@@ -17,11 +17,14 @@
     const v = document.createElement('video');
     v.style.cssText = 'position:fixed;left:-9999px;width:2px;height:2px'; document.body.appendChild(v);
     const url = URL.createObjectURL(rec.blob);
+    SL.busy(true);
     try {
       await SL.loadVideo(v, url);
       ov.set(0.02, 'AI 자세 인식 모델 불러오는 중…');
       await SL.pose.get('full');
       await SL.analyzer.analyzeRecord(rec, v, (p, msg) => ov.set(0.05 + p * 0.85, `${msg || '프레임 분석'} ${Math.round(p * 100)}%`));
+      // 샷 데이터 전에 자세 모델 메모리 반환 (분석은 끝났으므로)
+      try { await SL.pose.release(); } catch (e) {}
       if (rec.phases) {
         try { await SL.shot.measure(rec, v, p => ov.set(0.9 + p * 0.06, `샷 데이터 측정 ${Math.round(p * 100)}%`)); }
         catch (e) { console.warn('shot', e); }
@@ -37,7 +40,8 @@
       SL.toast('AI 모델을 불러오지 못했어요(인터넷 확인). 영상은 저장됐어요', 3500);
     } finally {
       await SL.db.put(rec);
-      ov.close(); URL.revokeObjectURL(url); v.remove();
+      SL.busy(false);
+      ov.close(); URL.revokeObjectURL(url); v.removeAttribute('src'); v.load(); v.remove();
     }
     return rec;
   };
@@ -48,12 +52,13 @@
     const v = document.createElement('video');
     v.style.cssText = 'position:fixed;left:-9999px;width:2px;height:2px'; document.body.appendChild(v);
     const url = URL.createObjectURL(rec.blob);
+    SL.busy(true);
     try {
       await SL.loadVideo(v, url);
       await SL.shot.measure(rec, v, p => ov.set(p, `볼 찾는 중 ${Math.round(p * 100)}%`));
       await SL.db.put(rec);
     } catch (e) { console.error(e); SL.toast('측정하지 못했어요'); }
-    finally { ov.close(); URL.revokeObjectURL(url); v.remove(); }
+    finally { SL.busy(false); ov.close(); URL.revokeObjectURL(url); v.removeAttribute('src'); v.load(); v.remove(); }
     return rec;
   };
 

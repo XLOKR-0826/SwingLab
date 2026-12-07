@@ -43,8 +43,9 @@
         <div class="list-row"><span>이름</span><input id="nm" value="${SL.esc(s.name)}" style="background:none;border:0;text-align:right;color:var(--sub);outline:0;width:50%"></div>
         <div class="list-row"><span>스윙 방향</span><div class="seg" id="hand" style="width:170px"><button data-h="right" class="${s.hand === 'right' ? 'on' : ''}">오른손</button><button data-h="left" class="${s.hand === 'left' ? 'on' : ''}">왼손</button></div></div>
         <div class="list-row"><span>분석 프레임</span><div class="seg" id="fps" style="width:170px"><button data-f="30" class="${s.analysisFps == 30 ? 'on' : ''}">30fps</button><button data-f="60" class="${s.analysisFps == 60 ? 'on' : ''}">60fps</button></div></div>
+        <div class="list-row"><span>클럽헤드 인식</span><div class="seg" id="club" style="width:170px"><button data-c="on" class="${SL.clubOn() ? 'on' : ''}">켜기</button><button data-c="off" class="${SL.clubOn() ? '' : 'on'}">끄기</button></div></div>
       </div>
-      <p class="tiny dim" style="margin:8px 4px 0">60fps는 더 정밀하지만 분석 시간이 2배 걸려요.</p>
+      <p class="tiny dim" style="margin:8px 4px 0">60fps는 더 정밀하지만 분석 시간이 2배 걸려요.<br>클럽헤드 인식은 메모리를 많이 써서 폰에서는 기본으로 꺼져 있어요. 끄면 궤적은 손 경로로, 헤드 스피드·클럽 궤도는 빠져요.</p>
       <h2 class="sec">유튜브 연결</h2>
       <div class="card">
         <div class="small muted" style="margin-bottom:8px">YouTube Data API 키를 넣으면 추천 드릴에 실제 영상 썸네일·제목이 표시돼요. 키는 이 기기에만 저장돼요.</div>
@@ -65,6 +66,7 @@
       <p class="tiny dim" style="margin-top:16px;text-align:center">SwingLab v${SL.VERSION} · 영상은 이 기기 브라우저에만 저장돼요</p>`;
     SL.$('#nm', view).addEventListener('change', e => { s.name = e.target.value.trim() || '사용자'; SL.saveSettings(); SL.toast('저장했어요'); });
     SL.$('#hand', view).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; s.hand = b.dataset.h; SL.saveSettings(); SL.$$('#hand button', view).forEach(x => x.classList.toggle('on', x === b)); });
+    SL.$('#club', view).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; s.clubDetect = b.dataset.c; SL.saveSettings(); SL.$$('#club button', view).forEach(x => x.classList.toggle('on', x === b)); if (b.dataset.c === 'on' && SL.isPhone) SL.toast('폰에서는 분석 중 새로고침될 수 있어요. 그러면 자동으로 다시 꺼져요', 3500); });
     SL.$('#fps', view).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; s.analysisFps = +b.dataset.f; SL.saveSettings(); SL.$$('#fps button', view).forEach(x => x.classList.toggle('on', x === b)); });
     const ytSave = () => { s.ytKey = SL.$('#ytk', view).value.trim(); SL.saveSettings(); SL.yt.clearCache(); };
     SL.$('#ytSave', view).onclick = () => { ytSave(); SL.toast(s.ytKey ? '키를 저장했어요' : '키를 지웠어요'); };
