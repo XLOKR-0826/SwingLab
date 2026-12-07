@@ -1,12 +1,39 @@
 // 추후 기능 페이지(샷데이터·대회·스토어) + 더보기(설정)
 (function (SL) {
-  SL.route('shotdata', (view) => {
-    const items = [['클럽 헤드스피드', '임팩트 직전 클럽헤드 이동 속도 추정 (고속 촬영 필요)'], ['스윙 템포', '백스윙:다운스윙 비율 — 현재 구현됨'], ['스윙 궤도', '인-아웃 / 아웃-인 경로 각도'], ['어택 앵글', '임팩트 직전 헤드의 상하 진입각'], ['구질 추정', '궤도 + 페이스 방향으로 페이드/드로우 예측'], ['볼 출발 방향', '임팩트 직후 공 이동 방향 (정면 촬영)']];
+  SL.route('shotdata', async (view) => {
+    const all = (await SL.db.all()).filter(r => r.shot);
+    const avg = (arr) => arr.length ? +(arr.reduce((a, b) => a + b, 0) / arr.length).toFixed(1) : null;
+    // 클럽별 평균 (정면 영상의 볼 스피드·발사각·캐리)
+    const byClub = {};
+    all.forEach(r => { const s = r.shot, k = r.club || '기타'; (byClub[k] = byClub[k] || []).push(s); });
+    const rows = Object.entries(byClub).map(([club, ss]) => {
+      const pick = f => ss.map(s => s[f]).filter(v => v != null);
+      const bs = pick('ballSpeed'), la = pick('launch'), ca = pick('carry'), hs = pick('headSpeed'), dr = pick('startDir');
+      return `<tr><td>${SL.esc(club)}</td><td>${ss.length}</td><td>${avg(bs) ?? '-'}</td><td>${avg(la) ?? '-'}</td><td>${avg(hs) ?? '-'}</td><td>${avg(ca) != null ? Math.round(avg(ca)) : '-'}</td><td>${avg(dr) == null ? '-' : (avg(dr) > 0 ? 'R' : 'L') + Math.abs(avg(dr))}</td></tr>`;
+    }).join('');
+    const items = [
+      ['a', '스윙', '템포 · 백스윙/다운스윙 시간 · 머리 이동 · 스웨이 · 어깨/골반 회전(정면)', '모든 영상'],
+      ['b', '볼·클럽', '볼 스피드 · 발사각 · 헤드 스피드 · 스매시 팩터 (정면) / 출발 방향 · 클럽 궤도 (후방)', '240fps 슬로모션'],
+      ['c', '비거리', '캐리 · 최고 높이 — 볼 스피드와 발사각에 클럽별 평균 스핀을 넣어 계산한 추정치', '정면 슬로모션'],
+    ];
     view.innerHTML = `${SL.pageHead('샷 데이터')}
-      <div class="soon-hero"><span class="tag">준비중</span><h2>휴대폰 카메라로 샷 데이터 측정</h2>
-        <p>트랙맨·GC 같은 장비 없이, 슬로모션 영상에서 측정 가능한 항목부터 단계적으로 추가할 예정이에요.</p></div>
-      <h2 class="sec">측정 예정 항목</h2>
-      <div class="card" style="padding:4px 16px">${items.map(([a, b], i) => `<div class="cause"><span class="ci ${i === 1 ? '' : 'warn'}">${SL.icon(i === 1 ? 'check' : 'shot')}</span><div><b>${a}</b><p>${b}</p></div></div>`).join('')}</div>`;
+      <div class="soon-hero"><span class="tag">카메라 측정</span><h2>휴대폰 슬로모션으로 재는 샷 데이터</h2>
+        <p>볼 지름(42.67mm)을 화면 속 자로 써서 따로 보정 없이 속도와 각도를 계산해요. 스핀·페이스 각도는 카메라로 잴 수 없어 넣지 않았어요.</p></div>
+      <a class="btn primary block" style="margin-top:14px" href="#/analyze">${SL.icon('upload')}슬로모션 영상 올리기</a>
+      <h2 class="sec">측정 항목</h2>
+      <div class="card" style="padding:4px 16px">${items.map(([k, a, b, c]) => `<div class="cause"><span class="ci"><i class="sd-dot ${k}" style="width:10px;height:10px"></i></span><div><b>${a} <span class="tiny muted">${c}</span></b><p>${b}</p></div></div>`).join('')}</div>
+      <h2 class="sec">촬영 방법</h2>
+      <div class="card">
+        <div class="tip"><i>1</i>삼각대 고정, 카메라 앱 '슬로모'(240fps)</div>
+        <div class="tip"><i>2</i>정면: 허리 높이, 볼에서 3m 정도 떨어져 몸과 볼이 다 보이게</div>
+        <div class="tip"><i>3</i>후방: 볼 뒤 타깃 라인 위, 볼이 날아가는 쪽이 화면 위쪽으로</div>
+        <div class="tip"><i>4</i>업로드할 때 '슬로모 240fps'와 촬영 방향을 꼭 골라 주세요</div>
+      </div>
+      <h2 class="sec">클럽별 평균</h2>
+      ${all.length ? `<div class="card"><table class="t"><tr><th>클럽</th><th>샷</th><th>볼 m/s</th><th>발사각</th><th>헤드 m/s</th><th>캐리 m</th><th>방향°</th></tr>${rows}</table>
+        <p class="tiny muted" style="margin-top:8px">캐리는 추정치예요.</p></div>
+        <div style="margin-top:10px">${all.slice(0, 10).map(SL.recCard).join('')}</div>`
+        : `<div class="empty">${SL.icon('chart')}아직 측정한 샷이 없어요</div>`}`;
   });
 
   SL.route('more', async (view) => {
@@ -26,7 +53,7 @@
         <div class="tiny muted" id="ytMsg" style="margin-top:8px"></div>
       </div>
       <div class="card" style="margin-top:14px">
-        <a class="list-row" href="#/shotdata"><span>샷 데이터 (준비중)</span><span class="r">${SL.icon('chev').replace('<svg', '<svg width="16" height="16"')}</span></a>
+        <a class="list-row" href="#/shotdata"><span>샷 데이터</span><span class="r">${SL.icon('chev').replace('<svg', '<svg width="16" height="16"')}</span></a>
         <button class="list-row" id="homePhoto" style="width:100%">
           <span>홈 사진 바꾸기</span><span class="r">${SL.icon('chev').replace('<svg', '<svg width="16" height="16"')}</span></button>
         <a class="list-row" href="#/tour"><span>대회 정보 (준비중)</span><span class="r">${SL.icon('chev').replace('<svg', '<svg width="16" height="16"')}</span></a>

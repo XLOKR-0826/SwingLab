@@ -21,7 +21,11 @@
       await SL.loadVideo(v, url);
       ov.set(0.02, 'AI 자세 인식 모델 불러오는 중…');
       await SL.pose.get('full');
-      await SL.analyzer.analyzeRecord(rec, v, (p, msg) => ov.set(0.05 + p * 0.9, `${msg || '프레임 분석'} ${Math.round(p * 100)}%`));
+      await SL.analyzer.analyzeRecord(rec, v, (p, msg) => ov.set(0.05 + p * 0.85, `${msg || '프레임 분석'} ${Math.round(p * 100)}%`));
+      if (rec.phases) {
+        try { await SL.shot.measure(rec, v, p => ov.set(0.9 + p * 0.06, `샷 데이터 측정 ${Math.round(p * 100)}%`)); }
+        catch (e) { console.warn('shot', e); }
+      }
       ov.set(0.97, '진단 정리 중…');
       const tt = rec.phases ? rec.phases.t.top : v.duration / 2;
       await SL.seek(v, tt); rec.thumb = SL.thumbOf(v) || rec.thumb;
@@ -35,6 +39,21 @@
       await SL.db.put(rec);
       ov.close(); URL.revokeObjectURL(url); v.remove();
     }
+    return rec;
+  };
+
+  // 예전에 분석한 영상: 저장된 관절 데이터는 그대로 두고 샷 데이터만 측정
+  SL.runShot = async (rec) => {
+    const ov = progressOverlay('샷 데이터를 측정하고 있어요');
+    const v = document.createElement('video');
+    v.style.cssText = 'position:fixed;left:-9999px;width:2px;height:2px'; document.body.appendChild(v);
+    const url = URL.createObjectURL(rec.blob);
+    try {
+      await SL.loadVideo(v, url);
+      await SL.shot.measure(rec, v, p => ov.set(p, `볼 찾는 중 ${Math.round(p * 100)}%`));
+      await SL.db.put(rec);
+    } catch (e) { console.error(e); SL.toast('측정하지 못했어요'); }
+    finally { ov.close(); URL.revokeObjectURL(url); v.remove(); }
     return rec;
   };
 
@@ -54,6 +73,13 @@
         <div class="tip"><i>1</i>삼각대로 고정 — 카메라가 움직이면 궤적이 틀어져요</div>
         <div class="tip"><i>2</i>머리부터 발끝, 클럽 끝까지 화면 안에</div>
         <div class="tip"><i>3</i>측면은 손 높이, 타겟 라인 뒤에서 촬영</div>
+      </div>
+      <div class="card" style="margin-top:12px">
+        <div style="font-weight:700;margin-bottom:6px">샷 데이터까지 보려면</div>
+        <div class="tip"><i>1</i>카메라 앱 '슬로모'(240fps)로 찍고 위에서 '슬로모 240fps' 선택</div>
+        <div class="tip"><i>2</i>정면 → 볼 스피드·발사각·헤드 스피드·캐리 / 후방 → 출발 방향·클럽 궤도</div>
+        <div class="tip"><i>3</i>볼이 화면 아래쪽에 보이고, 날아가는 쪽이 3~4m 이상 화면에 담기게</div>
+        <div class="tip"><i>4</i>밝은 곳에서 찍을수록 볼이 덜 번져서 정확해요</div>
       </div>
       <a class="btn ghost block" style="margin-top:12px" href="#/compare">${SL.icon('compare')}내 스윙 vs 프로 스윙 비교하기</a>`;
     const segBind = (id, key, attr, num) => SL.$('#' + id, view).addEventListener('click', e => {
@@ -90,6 +116,9 @@
           <div class="metric"><span>다운스윙</span><b>${t.down}<small>s</small></b></div></div>
         <div class="tempo-bar"><i style="width:${t.back / (t.back + t.down) * 100}%;background:#40C8E0"></i><i style="width:${t.down / (t.back + t.down) * 100}%;background:#FF453A"></i></div>
         <div class="tiny muted" style="margin-top:6px">투어 프로 평균 약 3:1 (백스윙 0.7~0.9초 / 다운스윙 0.25~0.3초)${rec.slow > 1 ? ` · 슬로모 ×${rec.slow} 보정됨` : ''}</div>` : ''}
+      ${rec.shot ? SL.shot.card(rec) : rec.analyzed ? `<div class="card sd" style="margin-top:16px"><b>샷 데이터</b>
+          <p class="small muted" style="margin-top:4px">볼 스피드·발사각·캐리(추정)를 영상에서 재요. 240fps 슬로모션 영상에서 정확해요</p>
+          <button class="btn block" id="shotRun" style="margin-top:12px">${SL.icon('ai')}샷 데이터 측정</button></div>` : ''}
       ${d ? `<a class="ai-result" href="#/report?id=${rec.id}" style="margin-top:16px">
           <span class="ai-badge">AI</span><div style="flex:1"><b>${SL.esc(d.headline)}</b><p>${SL.esc(d.sub)} · 진단과 드릴 보기 ›</p></div></a>`
         : `<div class="card" style="margin-top:16px"><b>아직 분석하지 않은 영상이에요</b><p class="small muted" style="margin-top:4px">AI가 관절을 인식해 구간·템포·궤적을 계산해요</p>
@@ -99,6 +128,8 @@
         <a class="btn primary" href="#/report?id=${rec.id}" ${d ? '' : 'style="pointer-events:none;opacity:.4"'}>${SL.icon('drill')}AI 진단 & 드릴</a>
       </div></div>`);
     view.appendChild(info);
+    const sr = SL.$('#shotRun', info);
+    if (sr) sr.onclick = async () => { player.destroy(); await SL.runShot(rec); SL.render(); };
     const run = SL.$('#run', info);
     if (run) run.onclick = async () => { player.destroy(); await SL.runAnalysis(rec); SL.render(); };
     SL.$('#del', view).onclick = async () => {

@@ -175,6 +175,7 @@
       <div class="th ${r.thumb ? '' : 'ph'}" style="${r.thumb ? `background-image:url(${r.thumb})` : ''}">${r.thumb ? '' : SL.icon('club')}</div>
       <div class="meta"><b>${SL.esc(r.club || '스윙')} ${r.source === 'practice' ? '<span class="badge">연습</span>' : ''}</b>
         <span>${SL.fmtDate(r.createdAt)}${r.tempo && r.tempo.ratio ? ` · 템포 ${r.tempo.ratio}:1` : ''}</span><br>
+        ${r.shot && SL.shot && SL.shot.summary(r) ? `<span class="sd-line">${SL.esc(SL.shot.summary(r))}</span><br>` : ''}
         <span class="${r.diagnosis && r.diagnosis.issues.length ? '' : 'dim'}">${r.diagnosis ? SL.esc(r.diagnosis.headline) : '분석 전'}</span></div>
       <span class="go">${SL.icon('play')}</span></a>`;
 
@@ -232,9 +233,9 @@
       <h2 class="sec">최근 분석 <a href="#/records">더보기 ›</a></h2>
       <div class="hlist">${list.length ? list.slice(0, 3).map(homeRow).join('') : `
         <div class="empty">${SL.icon('upload')}첫 스윙 영상을 올려 보세요<br><a class="btn primary sm" style="margin-top:14px" href="#/analyze">영상 업로드</a></div>`}</div>
-      <h2 class="sec">곧 추가될 기능</h2>
+      <h2 class="sec">새 기능</h2>
       <div class="grid3">
-        <a class="card" href="#/shotdata"><span class="badge acc">준비중</span><div style="margin-top:8px;font-weight:700;font-size:14px">샷데이터</div><div class="tiny muted">카메라로 측정</div></a>
+        <a class="card" href="#/shotdata"><span class="badge">NEW</span><div style="margin-top:8px;font-weight:700;font-size:14px">샷데이터</div><div class="tiny muted">슬로모션으로 측정</div></a>
         <a class="card" href="#/tour"><span class="badge">NEW</span><div style="margin-top:8px;font-weight:700;font-size:14px">대회정보</div><div class="tiny muted">2027 투어 일정</div></a>
         <a class="card" href="#/store"><span class="badge">NEW</span><div style="margin-top:8px;font-weight:700;font-size:14px">스토어</div><div class="tiny muted">내 스윙 맞춤 용품</div></a>
       </div></div>`;
