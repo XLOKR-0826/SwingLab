@@ -105,12 +105,7 @@ const clubs='타이틀리스트|테일러메이드|캘러웨이|PING|SRIXON|PXG|
 const apparel='WAAC|타이틀리스트|테일러메이드|나이키|아디다스|PXG|ANEW|말본|언더아머|아페쎄 골프|지포어|제이린더버그|PING|파리게이츠|까스텔바작|와이드앵글|루이까스텔|어메이징크리|마스터바니에디션'.split('|');
 const gear={볼:'타이틀리스트|테일러메이드|캘러웨이|브리지스톤|SRIXON|볼빅',장갑:'풋조이|타이틀리스트|캘러웨이|테일러메이드',골프화:'나이키|풋조이|아디다스|데상트|ECCO|지포어',거리측정기:'부쉬넬|보이스캐디|가민|니콘',골프백:'타이틀리스트|PING|선마운틴|베셀|테일러메이드|캘러웨이|말본'};
 const extra={웨지:['보키','클리브랜드'],퍼터:['스카티카메론','오디세이','베티나르디','스파이더','L.A.B. Golf','이븐롤']};
-const brands=(c,t)=>c==='클럽'?[...clubs,...(t==='전체'?Object.values(extra).flat():extra[t]||[])]:c==='어패럴'?apparel:t==='전체'?[...new Set(Object.values(gear).join('|').split('|'))]:(gear[t]||'').split('|').filter(Boolean);
-// Local starter model index, not a live inventory or price feed.
-const rows=[
-['타이틀리스트','드라이버','GT2|GT3|GT4|GT1'],['타이틀리스트','우드','GT2|GT3|GT1'],['타이틀리스트','유틸리티','GT1|GT2|GT3'],['타이틀리스트','아이언','T100|T150|T200|T350'],['테일러메이드','드라이버','Qi35|Qi35 MAX|Qi35 LS|Qi35 MAX Lite'],['테일러메이드','우드','Qi35|Qi35 MAX|Qi35 Tour'],['테일러메이드','유틸리티','Qi35 Rescue|Qi35 MAX Rescue'],['테일러메이드','아이언','P790|P770|P7MB|P7CB|Qi'],['캘러웨이','드라이버','Elyte|Elyte X|Elyte Triple Diamond|Elyte Max Fast'],['캘러웨이','우드','Elyte|Elyte X|Elyte Triple Diamond'],['캘러웨이','유틸리티','Elyte|Elyte X'],['캘러웨이','아이언','Apex Pro|Apex Ai200|Apex Ai300|Elyte'],['PING','드라이버','G440 MAX|G440 LST|G440 SFT'],['PING','우드','G440 MAX|G440 LST|G440 SFT'],['PING','유틸리티','G440 Hybrid'],['PING','아이언','G440|i230|i530|Blueprint T|Blueprint S'],['SRIXON','드라이버','ZXi|ZXi LS|ZXi MAX'],['SRIXON','우드','ZXi'],['SRIXON','유틸리티','ZXi Hybrid'],['SRIXON','아이언','ZXi4|ZXi5|ZXi7'],['PXG','드라이버','0311 Black Ops|0311 Black Ops Tour-1'],['PXG','아이언','0311 P GEN7|0311 XP GEN7'],['미즈노','아이언','Mizuno Pro 241|Mizuno Pro 243|Mizuno Pro 245|JPX 925 Forged|JPX 925 Hot Metal'],['젝시오','드라이버','XXIO 13|XXIO X'],['브리지스톤','아이언','221CB|222CB+'],['보키','웨지','SM10|SM9'],['클리브랜드','웨지','RTX 6 ZipCore|RTZ|CBX 4 ZipCore'],['스카티카메론','퍼터','Newport|Newport 2|Phantom 5|Phantom 7|Phantom 9'],['오디세이','퍼터','Ai-ONE #1|Ai-ONE #7|Ai-ONE Jailbird'],['베티나르디','퍼터','BB1|BB8|Queen B 6'],['스파이더','퍼터','Spider Tour|Spider Tour X|Spider Tour Z'],['L.A.B. Golf','퍼터','DF3|MEZZ.1|LINK.1'],['이븐롤','퍼터','ER2|ER5'],['타이틀리스트','볼','Pro V1|Pro V1x|AVX|Tour Soft|Velocity|TruFeel'],['테일러메이드','볼','TP5|TP5x|Tour Response|Distance+'],['캘러웨이','볼','Chrome Tour|Chrome Tour X|Chrome Soft|Supersoft'],['브리지스톤','볼','Tour B X|Tour B XS|Tour B RX|Tour B RXS|e12 Contact'],['SRIXON','볼','Z-Star|Z-Star XV|Z-Star Diamond|Q-Star Tour|Soft Feel'],['볼빅','볼','Vivid|Vivid Soft'],['풋조이','골프화','Pro/SLX|Premiere Series|HyperFlex|Fuel'],['나이키','골프화','Air Zoom Victory Tour|Infinity Tour|Air Max 90 G'],['아디다스','골프화','Tour360|Codechaos|S2G'],['ECCO','골프화','BIOM C4|BIOM H4'],['부쉬넬','거리측정기','Tour V6|Tour V6 Shift|Pro X3+'],['가민','거리측정기','Approach S70|Approach S62|Approach Z82'],['보이스캐디','거리측정기','T11 Pro|SL3|TL1'],['니콘','거리측정기','COOLSHOT PRO II STABILIZED|COOLSHOT 50i'],['풋조이','장갑','StaSof|WeatherSof|Pure Touch'],['타이틀리스트','장갑','Players|Perma-Soft'],['젝시오','드라이버','XXIO 13 Ladies','여성'],['젝시오','아이언','XXIO 13 Ladies','여성'],['캘러웨이','드라이버','REVA','여성']];
-rows.push(['테일러메이드','골프백','FlexTech Stand Bag'],['캘러웨이','골프백','Fairway C'],['말본','골프백','Buckets Stand Bag'],['타이틀리스트','골프백','Players 4'],['PING','골프백','Hoofer'],['선마운틴','골프백','4.5 LS'],['베셀','골프백','Player IV']);
-const shoeTypes={'Pro/SLX':'스파이크리스','Premiere Series':'스파이크','HyperFlex':'스파이크','Fuel':'스파이크리스','Air Zoom Victory Tour':'스파이크','Infinity Tour':'스파이크','Air Max 90 G':'스파이크리스','Tour360':'스파이크','Codechaos':'스파이크리스','BIOM C4':'스파이크리스','BIOM H4':'스파이크리스'};
+const knownBrands=(c,t)=>c==='클럽'?[...clubs,...(t==='전체'?Object.values(extra).flat():extra[t]||[])]:c==='어패럴'?apparel:t==='전체'?[...new Set(Object.values(gear).join('|').split('|'))]:(gear[t]||'').split('|').filter(Boolean);
 const ballInfo={
 '타이틀리스트':[['Pro V1',3,'균형형 투어볼 · 부드러운 타감과 숏게임 컨트롤'],['Pro V1x',4,'높은 탄도와 스핀 성향'],['AVX',3,'낮은 탄도와 부드러운 타감'],['Tour Soft',2,'부드러운 타감과 거리'],['Velocity',2,'거리 중심'],['TruFeel',2,'소프트 타감 중심']],
 '테일러메이드':[['TP5',5,'투어 컨트롤과 부드러운 타감'],['TP5x',5,'볼 스피드와 높은 탄도'],['Tour Response',3,'우레탄 커버와 부드러운 타감'],['Distance+',2,'거리 중심']],
@@ -121,27 +116,377 @@ const ballInfo={
 const clubGuide=[['투어·상급자용','타이틀리스트 T100, 테일러메이드 P7MB, PING Blueprint, 캘러웨이 Apex Pro, 미즈노 Pro, SRIXON ZXi7','정교한 거리 조절과 타구 피드백. 관용성은 모델마다 다릅니다.'],['프리미엄·고가','PXG, 스카티카메론','소재, 피팅 옵션, 마감과 가격을 비교하세요.'],['경량·시니어·여성용','젝시오, 캘러웨이 REVA, 타이틀리스트 GT1, 테일러메이드 MAX Lite','전체 무게와 샤프트, 로프트를 시타로 확인하세요. 성별보다 실제 스윙에 맞는 피팅이 중요합니다.'],['가성비','클리브랜드, 이전 세대 모델','예산과 관용성, 보증 조건을 비교하세요. 브랜드 전체의 가격 등급은 아닙니다.']];
 const layers=['#dfb76d','#81b7b0','#7796d5','#bba3d9','#f4f4f4'];
 function ballDiagram(n){return `<svg viewBox="0 0 120 120" role="img" aria-label="${n}피스 단면 개념도">${Array.from({length:n},(_,i)=>`<circle cx="60" cy="60" r="${52-i*44/n}" fill="${layers[n-1-i]}" stroke="#252525" stroke-width="1.5"/>`).join('')}</svg>`;}
-const official={"타이틀리스트":"https://www.titleist.co.kr/","테일러메이드":"https://www.taylormadegolf.co.kr/","캘러웨이":"https://www.callawaygolfkorea.co.kr/","PING":"https://ping.com/","SRIXON":"https://www.srixon.com/","PXG":"https://www.pxg.com/","미즈노":"https://mizunogolf.com/","젝시오":"https://www.xxio.com/","브리지스톤":"https://www.bridgestonegolf.com/","보키":"https://www.vokey.com/","스카티카메론":"https://www.scottycameron.com/","오디세이":"https://odyssey.callawaygolf.com/","클리브랜드":"https://www.clevelandgolf.com/","풋조이":"https://www.footjoy.com/","나이키":"https://www.nike.com/kr/","아디다스":"https://www.adidas.co.kr/","가민":"https://www.garmin.co.kr/","ECCO":"https://www.ecco.com/"};
-rows.push(['테일러메이드','드라이버','Qi4D|Qi4D MAX|Qi4D LS|Qi4D MAX Lite'],['테일러메이드','아이언','P790|P770|P7MB|P7MC'],['테일러메이드','퍼터','Spider Tour|Spider ZT'],['보키','웨지','SM10'],['캘러웨이','볼','Chrome Tour|Chrome Tour X|Chrome Soft|Supersoft'],['타이틀리스트','볼','Pro V1|Pro V1x|AVX|Tour Soft|Velocity|TruFeel']);
-let items=rows.flatMap(([brand,type,names,sex])=>names.split('|').map(name=>({brand,type,name,sex:sex||'미확인',cat:groups.클럽.includes(type)?'클럽':groups.어패럴.includes(type)?'어패럴':'용품',price:null}))); 
-// Optional locally verified catalog: no invented prices or image URLs.
-const unique=new Map(items.map(p=>[[p.brand,p.type,p.name].join('|'),p]));items=[...unique.values()];
-SL.route('store', (view,params)=>{
-if(params.c==='fit'){SL.routes['store-fit'](view,params);return;}
-let cat='클럽',type='전체',brand='전체',sex='전체',query='',sort='default',only=false,limit=40,slide=0,shoe='전체',guideBrand='전체';
-let compare=[]; let fav=[];try{fav=JSON.parse(localStorage.getItem('sl.store.fav')||'[]')}catch(e){}
-const verifiedLocal=[{"brand":"타이틀리스트","cat":"용품","type":"볼","name":"Pro V1","sex":"공용","price":73000,"url":"https://www.titleist.co.kr/golf-balls/","description":"국내 공식 골프볼 목록 표시 가격입니다. 판매 여부와 최신 가격은 공식 목록에서 확인하세요.","source":"https://www.titleist.co.kr/golf-balls/"},{"brand":"타이틀리스트","cat":"용품","type":"볼","name":"Pro V1x","sex":"공용","price":73000,"url":"https://www.titleist.co.kr/golf-balls/","description":"국내 공식 골프볼 목록 표시 가격입니다. 판매 여부와 최신 가격은 공식 목록에서 확인하세요.","source":"https://www.titleist.co.kr/golf-balls/"},{"brand":"타이틀리스트","cat":"용품","type":"볼","name":"Pro V1x Left Dash","sex":"공용","price":73000,"url":"https://www.titleist.co.kr/golf-balls/","description":"국내 공식 골프볼 목록 표시 가격입니다. 판매 여부와 최신 가격은 공식 목록에서 확인하세요.","source":"https://www.titleist.co.kr/golf-balls/"},{"brand":"타이틀리스트","cat":"용품","type":"볼","name":"Pro V1 AIM Performance","sex":"공용","price":73000,"url":"https://www.titleist.co.kr/golf-balls/","description":"국내 공식 골프볼 목록 표시 가격입니다. 판매 여부와 최신 가격은 공식 목록에서 확인하세요.","source":"https://www.titleist.co.kr/golf-balls/"},{"brand":"타이틀리스트","cat":"용품","type":"볼","name":"Pro V1x AIM Performance","sex":"공용","price":73000,"url":"https://www.titleist.co.kr/golf-balls/","description":"국내 공식 골프볼 목록 표시 가격입니다. 판매 여부와 최신 가격은 공식 목록에서 확인하세요.","source":"https://www.titleist.co.kr/golf-balls/"},{"brand":"타이틀리스트","cat":"용품","type":"볼","name":"Pro V1 AIM Enhanced","sex":"공용","price":73000,"url":"https://www.titleist.co.kr/golf-balls/","description":"국내 공식 골프볼 목록 표시 가격입니다. 판매 여부와 최신 가격은 공식 목록에서 확인하세요.","source":"https://www.titleist.co.kr/golf-balls/"},{"brand":"타이틀리스트","cat":"용품","type":"볼","name":"Pro V1 RCT","sex":"공용","price":88000,"url":"https://www.titleist.co.kr/golf-balls/","description":"국내 공식 골프볼 목록 표시 가격입니다. 판매 여부와 최신 가격은 공식 목록에서 확인하세요.","source":"https://www.titleist.co.kr/golf-balls/"},{"brand":"타이틀리스트","cat":"용품","type":"볼","name":"Pro V1x RCT","sex":"공용","price":88000,"url":"https://www.titleist.co.kr/golf-balls/","description":"국내 공식 골프볼 목록 표시 가격입니다. 판매 여부와 최신 가격은 공식 목록에서 확인하세요.","source":"https://www.titleist.co.kr/golf-balls/"},{"brand":"타이틀리스트","cat":"용품","type":"볼","name":"AVX","sex":"공용","price":66000,"url":"https://www.titleist.co.kr/golf-balls/","description":"국내 공식 골프볼 목록 표시 가격입니다. 판매 여부와 최신 가격은 공식 목록에서 확인하세요.","source":"https://www.titleist.co.kr/golf-balls/"},{"brand":"타이틀리스트","cat":"용품","type":"볼","name":"AVX AIM","sex":"공용","price":66000,"url":"https://www.titleist.co.kr/golf-balls/","description":"국내 공식 골프볼 목록 표시 가격입니다. 판매 여부와 최신 가격은 공식 목록에서 확인하세요.","source":"https://www.titleist.co.kr/golf-balls/"},{"brand":"타이틀리스트","cat":"용품","type":"볼","name":"Tour Soft","sex":"공용","price":53000,"url":"https://www.titleist.co.kr/golf-balls/","description":"국내 공식 골프볼 목록 표시 가격입니다. 판매 여부와 최신 가격은 공식 목록에서 확인하세요.","source":"https://www.titleist.co.kr/golf-balls/"},{"brand":"타이틀리스트","cat":"용품","type":"볼","name":"Tour Soft AIM Performance","sex":"공용","price":53000,"url":"https://www.titleist.co.kr/golf-balls/","description":"국내 공식 골프볼 목록 표시 가격입니다. 판매 여부와 최신 가격은 공식 목록에서 확인하세요.","source":"https://www.titleist.co.kr/golf-balls/"},{"brand":"타이틀리스트","cat":"용품","type":"볼","name":"Velocity","sex":"공용","price":42000,"url":"https://www.titleist.co.kr/golf-balls/","description":"국내 공식 골프볼 목록 표시 가격입니다. 판매 여부와 최신 가격은 공식 목록에서 확인하세요.","source":"https://www.titleist.co.kr/golf-balls/"},{"brand":"타이틀리스트","cat":"용품","type":"볼","name":"Velocity AIM Performance","sex":"공용","price":42000,"url":"https://www.titleist.co.kr/golf-balls/","description":"국내 공식 골프볼 목록 표시 가격입니다. 판매 여부와 최신 가격은 공식 목록에서 확인하세요.","source":"https://www.titleist.co.kr/golf-balls/"},{"brand":"타이틀리스트","cat":"용품","type":"볼","name":"TruFeel","sex":"공용","price":34000,"url":"https://www.titleist.co.kr/golf-balls/","description":"국내 공식 골프볼 목록 표시 가격입니다. 판매 여부와 최신 가격은 공식 목록에서 확인하세요.","source":"https://www.titleist.co.kr/golf-balls/"},{"brand":"타이틀리스트","cat":"용품","type":"볼","name":"TruFeel AIM 360","sex":"공용","price":34000,"url":"https://www.titleist.co.kr/golf-balls/","description":"국내 공식 골프볼 목록 표시 가격입니다. 판매 여부와 최신 가격은 공식 목록에서 확인하세요.","source":"https://www.titleist.co.kr/golf-balls/"},{"brand":"타이틀리스트","cat":"용품","type":"볼","name":"Pro V1 AIM Enhanced Pink","sex":"공용","price":73000,"url":"https://www.titleist.co.kr/golf-balls/","description":"국내 공식 골프볼 목록 표시 가격입니다. 판매 여부와 최신 가격은 공식 목록에서 확인하세요.","source":"https://www.titleist.co.kr/golf-balls/"},{"brand":"타이틀리스트","cat":"용품","type":"볼","name":"Pro V1x AIM Enhanced","sex":"공용","price":73000,"url":"https://www.titleist.co.kr/golf-balls/","description":"국내 공식 골프볼 목록 표시 가격입니다. 판매 여부와 최신 가격은 공식 목록에서 확인하세요.","source":"https://www.titleist.co.kr/golf-balls/"},{"brand":"타이틀리스트","cat":"용품","type":"볼","name":"Pro V1x Left Dash RCT","sex":"공용","price":88000,"url":"https://www.titleist.co.kr/golf-balls/","description":"국내 공식 골프볼 목록 표시 가격입니다. 판매 여부와 최신 가격은 공식 목록에서 확인하세요.","source":"https://www.titleist.co.kr/golf-balls/"}]; let catalog=[...new Map([...items,...verifiedLocal].map(p=>[[p.brand,p.type,p.name].join('|'),p])).values()]; const esc=SL.esc, id=p=>[p.brand,p.type,p.name].join('|');
-view.innerHTML=SL.pageHead('스토어')+`<section class="slshop"><div class="ss-banner" id="ssbanner"></div><div class="ss-tabs" id="sstabs"></div><input id="ssquery" placeholder="브랜드 · 상품 검색" aria-label="상품 검색"><div id="sssex" class="ss-scroll"></div><div id="sstypes" class="ss-scroll"></div><div id="ssbrands" class="ss-scroll"></div><div id="ssshoe" class="ss-scroll"></div><div class="ss-tools"><span id="sscount"></span><button id="ssguide">ⓘ 구매 팁</button><button id="ssfav">♡ 관심상품</button><button id="sscompare">비교 (0)</button><select id="sssort"><option value="default">추천순</option><option value="name">이름순</option><option value="low">가격 낮은순</option></select></div><div id="ssguidepanel" hidden></div><div id="ssgrid" class="ss-grid"></div><dialog id="ssdetail"></dialog><dialog id="sscomparison"></dialog><button id="ssmore">더 보기</button><a class="btn" href="#/store?c=fit">내 스윙 맞춤 연습용품</a><p class="tiny dim"><span id="sssync">Cloudflare 상품 연결 확인 중…</span> · 판매 여부 및 최신 가격은 공식 사이트 확인 필요.</p></section>`;
-const $=s=>view.querySelector(s), buttons=(list,active,key)=>list.map(x=>`<button data-${key}="${esc(x)}" class="${x===active?'active':''}">${esc(x)}</button>`).join('');
-const banners=[['THE PRO SHOP','클럽 컬렉션','클럽'],['GEAR UP','라운드 용품','용품'],['BEYOND THE COURSE','골프 어패럴','어패럴']];
-function banner(){const b=banners[slide];$('#ssbanner').innerHTML=`<small>SWING LAB / COLLECTION 0${slide+1}</small><button class="ss-prev" data-slide="${(slide+banners.length-1)%banners.length}" aria-label="이전 배너">‹</button><button class="ss-next" data-slide="${(slide+1)%banners.length}" aria-label="다음 배너">›</button><h2>${b[0]}</h2><p>${b[1]}</p><button data-banner="${b[2]}">컬렉션 보기 →</button><div>${banners.map((_,i)=>`<button class="ss-dot ${i===slide?'active':''}" data-slide="${i}" aria-label="배너 ${i+1}"></button>`).join('')}</div>`;}
-function guide(){const panel=$('#ssguidepanel');const isBall=cat==='용품'&&type==='볼';const isShoe=cat==='용품'&&type==='골프화';let content='';if(cat==='클럽'){content=clubGuide.map(([t,b,d])=>`<article><h3>${t}</h3><b>${b}</b><p>${d}</p></article>`).join('');}else if(isBall){content=`<div class="ss-balllayers">${[5,4,3,2].map((n,i)=>`<article>${ballDiagram(n)}<h3>${n}피스</h3><p>${['여러 중간층으로 샷별 반응 조절','다층 구조로 거리와 스핀 조절','코어·중간층·커버의 균형','코어와 커버의 단순 구조'][i]}</p></article>`).join('')}</div><p>단면은 개념도입니다. 피스 수만으로 거리, 타감, 성능을 판단할 수 없습니다.</p><div class="ss-scroll">${buttons(['전체',...Object.keys(ballInfo)],guideBrand,'guidebrand')}</div>${Object.entries(ballInfo).filter(([b])=>guideBrand==='전체'||guideBrand===b).map(([b,models])=>`<h3>${b}</h3>${models.map(([n,p,d])=>`<article><b>${n} · ${p?p+'피스':'사양 확인'}</b><p>${d}</p></article>`).join('')}`).join('')}<p>대표 모델의 일반적 특성입니다. 출시 연도별 공식 사양 확인이 필요합니다.</p>`;}else if(isShoe){content='<article><h3>스파이크</h3><p>돌기형 클리트로 잔디 접지력을 확보하는 구조. 교체 가능 여부와 코스 규정을 확인하세요.</p></article><article><h3>스파이크리스</h3><p>밑창 패턴으로 접지력을 확보하며 일상 이동에도 편리한 모델이 많습니다.</p></article>';}else{content='<article><h3>구매 전 확인</h3><p>제품 사양, 사이즈, 공식 판매처, 보증과 반품 조건을 확인하세요.</p></article>';}panel.innerHTML=`<div class="ss-guidehead"><h2>구매 가이드</h2><button id="ssguideclose" aria-label="닫기">✕</button></div>${content}`;}
-function filters(){ $('#sstabs').innerHTML=buttons(Object.keys(groups),cat,'cat');$('#sssex').innerHTML=cat==='용품'?'':buttons(['전체','남성','여성'],sex,'sex');$('#sstypes').innerHTML=buttons(['전체',...groups[cat]],type,'type');$('#ssbrands').innerHTML=buttons(['전체',...brands(cat,type)],brand,'brand');$('#ssshoe').innerHTML=cat==='용품'&&type==='골프화'?buttons(['전체','스파이크','스파이크리스','미확인'],shoe,'shoe'):'';if(!$('#ssguidepanel').hidden)guide();}
-function render(){let list=catalog.filter(p=>p.cat===cat&&(type!=='골프화'||shoe==='전체'||(shoeTypes[p.name]||'미확인')===shoe)&&(type==='전체'||p.type===type)&&(brand==='전체'||p.brand===brand)&&(sex==='전체'||p.sex===sex||p.sex==='공용')&&(!only||fav.includes(id(p)))&&`${p.brand} ${p.name} ${p.type}`.toLowerCase().includes(query.toLowerCase()));if(sort==='name')list.sort((a,b)=>a.name.localeCompare(b.name));if(sort==='low')list.sort((a,b)=>(a.price??Infinity)-(b.price??Infinity));$('#sscompare').textContent=`비교 (${compare.length})`;$('#sscount').textContent=`${list.length} PRODUCTS`;$('#ssfav').classList.toggle('active',only);$('#ssgrid').innerHTML=list.slice(0,limit).map(p=>`<article><div class="ss-photo" role="button" tabindex="0" data-detail="${esc(id(p))}">${p.image?`<img loading="lazy" referrerpolicy="no-referrer" src="${esc(p.image)}" alt="${esc(p.name)}">`:SL.icon(p.cat==='클럽'?'club':p.type==='볼'?'ball':'bag')}${p.image?'':'<small>이미지 준비 중</small>'}</div><div class="ss-meta"><small>${esc(p.brand)}</small><button data-fav="${esc(id(p))}" aria-label="관심 상품">${fav.includes(id(p))?'♥':'♡'}</button></div><button class="ss-name" data-detail="${esc(id(p))}">${esc(p.name)}</button><small>${esc(p.type)}</small><button class="ss-compare-toggle" data-compare="${esc(id(p))}" aria-pressed="${compare.includes(id(p))}">${compare.includes(id(p))?'✓ 비교 선택':'+ 비교'}</button><strong>${p.price==null?'가격 미확인':p.price.toLocaleString()+'원'}</strong></article>`).join('')||'<p class="ss-empty">등록된 상품이 없습니다. 카탈로그 연동 후 추가됩니다.</p>';$('#ssmore').hidden=list.length<=limit;}
-function detail(key){const p=catalog.find(x=>id(x)===key);if(!p)return;const url=p.url||official[p.brand];const dialog=$('#ssdetail');dialog.innerHTML=`<button id="ssdetailclose" aria-label="닫기">✕</button><small>${esc(p.brand)}</small><h2>${esc(p.name)}</h2>${p.image?`<img src="${esc(p.image)}" alt="${esc(p.name)}">`:''}<p>${esc(p.type)} · ${esc(p.sex)}</p><strong>${p.price==null?'공식 가격 미확인':p.price.toLocaleString('ko-KR')+'원'}</strong><p>${esc(p.description||'세부 사양은 브랜드 공식 사이트에서 확인하세요.')}</p>${p.source?'<small>공식 목록 확인 가격 · 실시간 가격 아님</small>':''}${url?`<a class="btn" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${p.source?'공식 상품 목록':p.url?'공식 상품 페이지':'브랜드 홈페이지'}</a>`:''}`;dialog.showModal();}
-function comparison(){const d=$('#sscomparison');const selected=compare.map(k=>catalog.find(p=>id(p)===k)).filter(Boolean);d.innerHTML=`<button id="sscompareclose">닫기 ✕</button><h2>상품 비교</h2>${selected.length?`<div class="ss-comparison-grid">${selected.map(p=>`<article><small>${esc(p.brand)}</small><h3>${esc(p.name)}</h3><p>${esc(p.type)} · ${esc(p.sex)}</p><strong>${p.price==null?'가격 미확인':p.price.toLocaleString('ko-KR')+'원'}</strong><p>${esc(p.description||'공식 사양 확인 필요')}</p>${p.url||official[p.brand]?`<a href="${esc(p.url||official[p.brand])}" target="_blank" rel="noopener noreferrer">공식 사이트</a>`:''}</article>`).join('')}</div>`:'<p>상품 카드에서 비교할 상품을 최대 3개 선택하세요.</p>'}`;d.showModal();}
-function reset(c){cat=c;type=brand=sex=shoe=guideBrand='전체';limit=40;filters();render();}
-view.querySelector('.slshop').addEventListener('click',e=>{const b=e.target.closest('button,[data-detail]');if(!b)return;const d=b.dataset;if(b.id==='sscompare'){comparison();return;}if(b.id==='sscompareclose'){$('#sscomparison').close();return;}if(d.compare){if(compare.includes(d.compare))compare=compare.filter(k=>k!==d.compare);else if(compare.length<3)compare.push(d.compare);else{alert('최대 3개까지 비교할 수 있습니다.');return;}render();return;}if(d.detail){detail(d.detail);return;}if(b.id==='ssdetailclose'){$('#ssdetail').close();return;}if(d.cat||d.banner)reset(d.cat||d.banner);else if(d.slide!=null){slide=+d.slide;banner();}else if(d.type){type=d.type;brand=shoe=guideBrand='전체';filters();render();}else if(d.shoe){shoe=d.shoe;filters();render();}else if(d.guidebrand){guideBrand=d.guidebrand;guide();}else if(b.id==='ssguide'){const p=$('#ssguidepanel');p.hidden=!p.hidden;if(!p.hidden){guideBrand=brand in ballInfo?brand:'전체';guide();}}else if(b.id==='ssguideclose'){$('#ssguidepanel').hidden=true;}else if(d.brand){brand=d.brand;filters();render();}else if(d.sex){sex=d.sex;filters();render();}else if(d.fav){fav=fav.includes(d.fav)?fav.filter(x=>x!==d.fav):[...fav,d.fav];try{localStorage.setItem('sl.store.fav',JSON.stringify(fav))}catch(e){}render();}else if(b.id==='ssfav'){only=!only;render();}else if(b.id==='ssmore'){limit+=40;render();}});
-$('#ssquery').oninput=e=>{query=e.target.value;limit=40;render()};$('#sssort').onchange=e=>{sort=e.target.value;render()};banner();filters();render();const root=$('.slshop');root.addEventListener('error',e=>{if(e.target.tagName==='IMG'&&e.target.closest('.ss-photo')){const box=e.target.closest('.ss-photo');e.target.remove();box.textContent='이미지 불러오기 실패';}},true);fetch('store-catalog.json').then(r=>{if(!r.ok)throw Error('catalog');return r.json()}).then(data=>{if(!root.isConnected)return;const safe=u=>typeof u==='string'&&/^https:\/\//i.test(u);const map=new Map(catalog.map(p=>[id(p),p]));for(const p of (Array.isArray(data.products)?data.products:[])){if(!p||!groups[p.cat]?.includes(p.type)||!brands(p.cat,p.type).includes(p.brand)||typeof p.name!=='string'||!safe(p.url))continue;map.set(id(p),{...p,image:safe(p.image)?p.image:null,price:Number.isFinite(p.price)&&p.price>=0?p.price:null,sex:['남성','여성','공용'].includes(p.sex)?p.sex:'미확인'});}catalog=[...map.values()];render();}).catch(()=>{}).then(()=>{fetch('https://swinglab-store.king030826.workers.dev/?action=products',{signal:typeof AbortSignal.timeout==='function'?AbortSignal.timeout(15000):undefined}).then(r=>{if(!r.ok)throw Error('API '+r.status);return r.json()}).then(data=>{if(!root.isConnected)return;const aliases={titleist:'타이틀리스트',taylormade:'테일러메이드',callaway:'캘러웨이',ping:'PING',srixon:'SRIXON',pxg:'PXG',mizuno:'미즈노',xxio:'젝시오',bridgestone:'브리지스톤',cleveland:'클리브랜드',footjoy:'풋조이',volvik:'볼빅',nike:'나이키',adidas:'아디다스',ecco:'ECCO',bushnell:'부쉬넬',voicecaddie:'보이스캐디',garmin:'가민',malbon:'말본'};const safe=u=>typeof u==='string'&&/^https:\/\//i.test(u);const map=new Map(catalog.map(p=>[id(p),p]));let count=0;for(const p of (Array.isArray(data.products)?data.products:[])){if(!p||typeof p.name!=='string')continue;const b=aliases[p.brand]||p.brand;const matches=catalog.filter(x=>x.brand===b&&x.name.toLowerCase()===p.name.toLowerCase());const base=matches.length===1?matches[0]:{};const c=p.cat||base.cat,t=p.type||base.type,u=p.url||p.source;if(!groups[c]?.includes(t)||!brands(c,t).includes(b)||!safe(u))continue;const next={...base,brand:b,cat:c,type:t,name:p.name,sex:['남성','여성','공용'].includes(p.sex)?p.sex:base.sex||'미확인',url:u,source:safe(p.source)?p.source:u,description:typeof p.description==='string'?p.description:base.description,image:safe(p.image)?p.image:(Array.isArray(p.images)?p.images.find(safe):null)||base.image||null,price:p.currency==='KRW'&&Number.isFinite(p.price)&&p.price>=0?p.price:base.price??null};map.set(id(next),next);count++;}catalog=[...map.values()];$('#sssync').textContent='Cloudflare 연결 · 반영 상품 '+count+'개';render();}).catch(()=>{if(root.isConnected)$('#sssync').textContent='Cloudflare 연결 실패 · 기존 목록 표시';});});const timer=setInterval(()=>{if(!root.isConnected){clearInterval(timer);return;}if(!root.querySelector('.ss-banner:hover')&&!document.hidden){slide=(slide+1)%banners.length;banner();}},5000);
+const collator = new Intl.Collator('ko-KR');
+const money = new Intl.NumberFormat('ko-KR');
+const esc = SL.esc;
+const priceLabel = p => p.price == null ? '공식 가격 미확인' : money.format(p.price) + '원';
+
+function https(value) {
+  try { return new URL(value).protocol === 'https:'; }
+  catch (_) { return false; }
+}
+
+function validate(data) {
+  if (data?.schema !== 1 || !Array.isArray(data.products)) throw Error('Invalid catalog');
+  const products = new Map();
+  for (const p of data.products) {
+    if (!p || !Object.hasOwn(groups, p.cat) || !groups[p.cat].includes(p.type) ||
+        ![p.id, p.brand, p.name, p.sex].every(v => typeof v === 'string' && v.trim()) ||
+        !https(p.url) || !https(p.source)) continue;
+    products.set(p.id, {
+      ...p,
+      price: p.currency === 'KRW' && Number.isSafeInteger(p.price) && p.price > 0 ? p.price : null,
+      image: https(p.image) ? p.image : null,
+      logo: https(p.logo) ? p.logo : null
+    });
+  }
+  if (!products.size) throw Error('Empty catalog');
+  return { ...data, products: [...products.values()] };
+}
+
+async function loadCatalog(url, signal) {
+  const response = await fetch(url, { signal });
+  if (!response.ok || !response.headers.get('Content-Type')?.includes('application/json')) {
+    throw Error('Catalog unavailable');
+  }
+  return { data: validate(await response.json()), source: response.headers.get('X-Store-Catalog') };
+}
+
+SL.route('store', (view, params) => {
+  if (params.c === 'fit') return SL.routes['store-fit'](view, params);
+
+  let cat = '클럽', type = '전체', brand = '전체', sex = '전체', shoe = '전체';
+  let guideBrand = '전체', query = '', sort = 'default', only = false, limit = 40, slide = 0;
+  let catalog = [], checked = '', selected = [];
+  const favorites = new Set();
+  try {
+    const stored = JSON.parse(localStorage.getItem('sl.store.fav') || '[]');
+    if (Array.isArray(stored)) stored.filter(key => typeof key === 'string').forEach(key => favorites.add(key));
+  } catch (_) {}
+
+  const categories = Object.keys(groups);
+  const banners = [
+    ['클럽 컬렉션', '클럽별 공식 사양 살펴보기', '클럽'],
+    ['라운드 용품', '골프볼부터 골프백까지', '용품'],
+    ['골프 어패럴', '라운드를 위한 의류와 액세서리', '어패럴']
+  ];
+  const byId = key => catalog.find(p => p.id === key);
+  const legacyKey = p => [p.brand, p.type, p.name].join('|');
+  const isFavorite = p => favorites.has(p.id) || favorites.has(legacyKey(p));
+
+  view.innerHTML = SL.pageHead('스토어') + `
+    <section class="slshop">
+      <section class="ss-banner" id="ssbanner" aria-label="컬렉션 홍보"></section>
+      <div class="ss-tabs" id="sstabs"></div>
+      <input id="ssquery" type="search" placeholder="브랜드 · 상품 검색" aria-label="상품 검색">
+      <div id="sssex" class="ss-scroll"></div><div id="sstypes" class="ss-scroll"></div>
+      <div id="ssbrands" class="ss-scroll"></div><div id="ssshoe" class="ss-scroll"></div>
+      <div class="ss-tools">
+        <span id="sscount" aria-live="polite"></span>
+        <button id="ssguide" aria-controls="ssguidepanel" aria-expanded="false">ⓘ 구매 팁</button>
+        <button id="ssfav" aria-pressed="false">♡ 관심상품</button>
+        <button id="sscompare">비교 (0)</button>
+        <select id="sssort" aria-label="상품 정렬"><option value="default">추천순</option>
+          <option value="name">이름순</option><option value="low">가격 낮은순</option></select>
+      </div>
+      <div id="ssguidepanel" hidden></div>
+      <div id="ssgrid" class="ss-grid"></div>
+      <dialog id="ssdetail" aria-labelledby="ssdetail-title"></dialog>
+      <dialog id="sscomparison" aria-labelledby="sscomparison-title"></dialog>
+      <button id="ssmore" hidden>더 보기</button>
+      <a class="btn" href="#/store?c=fit">내 스윙 맞춤 연습용품</a>
+      <p class="tiny dim"><span id="sssync" role="status">공식 카탈로그 불러오는 중…</span>
+        · 표시 가격과 판매 여부는 공식 페이지에서 확인하세요.</p>
+    </section>`;
+
+  const root = view.querySelector('.slshop');
+  const $ = selector => root.querySelector(selector);
+  const buttons = (values, active, key) => values.map(value =>
+    `<button data-${key}="${esc(value)}" aria-pressed="${value === active}" class="${value === active ? 'active' : ''}">${esc(value)}</button>`
+  ).join('');
+  const image = (src, name, lazy = true) => src
+    ? `<img ${lazy ? 'loading="lazy"' : ''} decoding="async" src="${esc(src)}" alt="${esc(name)}">`
+    : '';
+  const link = (url, label) => `<a class="btn" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${label}</a>`;
+
+  function banner() {
+    const [title, copy, category] = banners[slide];
+    const feature = catalog.find(p => p.cat === category && p.image);
+    $('#ssbanner').innerHTML = `
+      ${feature ? `<div class="ss-banner-image">${image(feature.image, '')}</div>` : ''}
+      <div class="ss-banner-copy"><small>SWING LAB 컬렉션</small><h2>${title}</h2>
+        <p>${copy}</p><button data-banner="${category}">컬렉션 보기 →</button>
+        <div class="ss-banner-nav">
+          <button data-slide="${(slide + banners.length - 1) % banners.length}" aria-label="이전 배너">‹</button>
+          ${banners.map(([name], i) => `<button class="ss-dot ${i === slide ? 'active' : ''}"
+            data-slide="${i}" aria-pressed="${i === slide}" aria-label="${name} 배너"></button>`).join('')}
+          <button data-slide="${(slide + 1) % banners.length}" aria-label="다음 배너">›</button>
+        </div>
+      </div>`;
+  }
+
+  function guide() {
+    const panel = $('#ssguidepanel');
+    let content;
+    if (cat === '클럽') {
+      content = clubGuide.map(([title, models, copy]) =>
+        `<article><h3>${title}</h3><b>${models}</b><p>${copy}</p></article>`
+      ).join('');
+    } else if (cat === '용품' && type === '볼') {
+      const pieces = ['여러 중간층으로 샷별 반응 조절', '다층 구조로 거리와 스핀 조절',
+        '코어·중간층·커버의 균형', '코어와 커버의 단순 구조'];
+      const layers = [5, 4, 3, 2].map((n, i) =>
+        `<article>${ballDiagram(n)}<h3>${n}피스</h3><p>${pieces[i]}</p></article>`
+      ).join('');
+      const models = Object.entries(ballInfo).filter(([b]) => guideBrand === '전체' || guideBrand === b)
+        .map(([b, entries]) => `<h3>${b}</h3>${entries.map(([name, count, copy]) =>
+          `<article><b>${name} · ${count ? count + '피스' : '사양 확인'}</b><p>${copy}</p></article>`
+        ).join('')}`).join('');
+      content = `<div class="ss-balllayers">${layers}</div>
+        <p>단면은 개념도입니다. 피스 수만으로 거리, 타감, 성능을 판단할 수 없습니다.</p>
+        <div class="ss-scroll">${buttons(['전체', ...Object.keys(ballInfo)], guideBrand, 'guidebrand')}</div>
+        ${models}<p>대표 모델의 일반적 특성입니다. 출시 연도별 공식 사양 확인이 필요합니다.</p>`;
+    } else if (cat === '용품' && type === '골프화') {
+      content = `<article><h3>스파이크</h3><p>돌기형 클리트로 잔디 접지력을 확보하는 구조.
+        교체 가능 여부와 코스 규정을 확인하세요.</p></article>
+        <article><h3>스파이크리스</h3><p>밑창 패턴으로 접지력을 확보하며 일상 이동에도 편리한 모델이 많습니다.</p></article>`;
+    } else {
+      content = '<article><h3>구매 전 확인</h3><p>제품 사양, 사이즈, 공식 판매처, 보증과 반품 조건을 확인하세요.</p></article>';
+    }
+    panel.innerHTML = `<div class="ss-guidehead"><h2>구매 가이드</h2>
+      <button id="ssguideclose" aria-label="닫기">✕</button></div>${content}`;
+  }
+
+  function filters() {
+    const inCategory = catalog.filter(p => p.cat === cat && (type === '전체' || p.type === type));
+    const confirmedBrands = new Set(inCategory.map(p => p.brand));
+    const brands = [...confirmedBrands].sort(collator.compare);
+    brands.push(...knownBrands(cat, type).filter(name => !confirmedBrands.has(name)).sort(collator.compare));
+    if (!brands.includes(brand)) brand = '전체';
+    $('#sstabs').innerHTML = buttons(categories, cat, 'cat');
+    $('#sssex').innerHTML = cat === '용품' ? '' : buttons(['전체', '남성', '여성'], sex, 'sex');
+    $('#sstypes').innerHTML = buttons(['전체', ...groups[cat]], type, 'type');
+    const logos = new Map(catalog.filter(p => p.logo).map(p => [p.brand, p.logo]));
+    $('#ssbrands').innerHTML = buttons(['전체'], brand, 'brand') + brands.map(name =>
+      `<button data-brand="${esc(name)}" aria-pressed="${name === brand}" class="${name === brand ? 'active' : ''}">
+        ${image(logos.get(name), '')}<span>${esc(name)}</span></button>`
+    ).join('');
+    $('#ssshoe').innerHTML = cat === '용품' && type === '골프화'
+      ? buttons(['전체', '스파이크', '스파이크리스', '미확인'], shoe, 'shoe') : '';
+    if (!$('#ssguidepanel').hidden) guide();
+  }
+
+  function render() {
+    const term = query.trim().toLocaleLowerCase('ko-KR');
+    const list = catalog.filter(p => p.cat === cat
+      && (type === '전체' || p.type === type)
+      && (brand === '전체' || p.brand === brand)
+      && (sex === '전체' || p.sex === sex || p.sex === '공용')
+      && (type !== '골프화' || shoe === '전체' || (p.shoeType || '미확인') === shoe)
+      && (!only || isFavorite(p))
+      && `${p.brand} ${p.name} ${p.type} ${p.sku || ''}`.toLocaleLowerCase('ko-KR').includes(term));
+    if (sort === 'name') list.sort((a, b) => collator.compare(a.name, b.name));
+    if (sort === 'low') list.sort((a, b) => (a.price ?? Infinity) - (b.price ?? Infinity));
+    $('#sscompare').textContent = `비교 (${selected.length})`;
+    $('#sscount').textContent = `상품 ${list.length}개`;
+    $('#ssfav').classList.toggle('active', only);
+    $('#ssfav').setAttribute('aria-pressed', only);
+    $('#ssgrid').innerHTML = list.slice(0, limit).map(p => {
+      const id = esc(p.id);
+      const favorite = isFavorite(p);
+      const compared = selected.includes(p.id);
+      return `<article>
+        <button class="ss-photo" data-detail="${id}" aria-label="${esc(p.name)} 상세 보기">
+          ${image(p.image, '') || '<small>공식 이미지 미확인</small>'}</button>
+        <div class="ss-meta"><small>${esc(p.brand)}</small>
+          <button data-fav="${id}" aria-label="관심 상품" aria-pressed="${favorite}">${favorite ? '♥' : '♡'}</button>
+        </div>
+        <button class="ss-name" data-detail="${id}">${esc(p.name)}</button>
+        <small>${esc(p.type)}</small><strong>${priceLabel(p)}</strong>
+        <button class="ss-compare-toggle" data-compare="${id}" aria-pressed="${compared}">
+          ${compared ? '✓ 비교 선택' : '+ 비교'}</button>
+      </article>`;
+    }).join('') || '<p class="ss-empty">조건에 맞는 확인 상품이 없습니다.</p>';
+    $('#ssmore').hidden = list.length <= limit;
+  }
+
+  function detailAddress(key) {
+    const hash = key ? '#/store?' + new URLSearchParams({ product: key }) : '#/store';
+    try {
+      history.replaceState(history.state, '', hash);
+      return true;
+    } catch (_) {
+      // Embedded HTML can prohibit changing the frame URL.
+      return false;
+    }
+  }
+
+  function detail(key) {
+    const p = byId(key);
+    const dialog = $('#ssdetail');
+    dialog.innerHTML = `<button id="ssdetailclose" aria-label="닫기" autofocus>✕</button>
+      ${p ? `${image(p.logo, p.brand) && `<div class="ss-logo">${image(p.logo, p.brand)}</div>`}
+        <small>${esc(p.brand)}</small><h2 id="ssdetail-title">${esc(p.name)}</h2>
+        <div class="ss-detail-image">${image(p.image, p.name, false)}</div>
+        <p>${esc(p.cat)} · ${esc(p.type)} · ${esc(p.sex)}${p.sku ? ' · ' + esc(p.sku) : ''}</p>
+        <strong>${priceLabel(p)}</strong>
+        ${p.description ? `<p>${esc(p.description)}</p>` : ''}
+        <p class="tiny dim">${p.price == null ? '' : '국내 공식 페이지 표시 가격 · '}${esc(p.checked || checked)}</p>
+        ${link(p.url, '공식 상품 페이지')}
+        ${p.source !== p.url ? link(p.source, '확인 출처') : ''}
+        <button id="ssshare">상세 링크 복사</button><span id="ssshare-status" role="status"></span>`
+      : '<h2 id="ssdetail-title">상품 정보가 없습니다</h2><p>카탈로그에서 상품을 다시 선택해 주세요.</p>'}`;
+    if (p && !detailAddress(key)) $('#ssshare').hidden = true;
+    dialog.showModal();
+  }
+
+  function comparison() {
+    const dialog = $('#sscomparison');
+    const products = selected.map(byId).filter(Boolean);
+    const rows = [
+      ['브랜드', p => esc(p.brand)],
+      ['분류', p => esc(p.type)],
+      ['대상', p => esc(p.sex)],
+      ['국내 공식 가격', priceLabel],
+      ['모델 번호', p => esc(p.sku || '—')],
+      ['공식 페이지', p => link(p.url, '상품 보기')]
+    ];
+    dialog.innerHTML = `<button id="sscompareclose" autofocus>닫기 ✕</button><h2 id="sscomparison-title">상품 비교</h2>
+      ${products.length ? `<div class="ss-table-scroll" tabindex="0" role="region" aria-label="상품 비교 표">
+        <table><thead><tr><th scope="col">항목</th>${products.map(p =>
+          `<th scope="col">${image(p.image, '')}${esc(p.name)}</th>`).join('')}</tr></thead>
+        <tbody>${rows.map(([label, value]) => `<tr><th scope="row">${label}</th>
+          ${products.map(p => `<td>${value(p)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`
+        : '<p>상품 카드에서 최대 3개를 선택하세요.</p>'}`;
+    dialog.showModal();
+  }
+
+  function reset(category) {
+    cat = category;
+    type = brand = sex = shoe = guideBrand = '전체';
+    limit = 40;
+    filters();
+    render();
+  }
+
+  function toggleGuide(show) {
+    $('#ssguidepanel').hidden = !show;
+    $('#ssguide').setAttribute('aria-expanded', show);
+    if (show) {
+      guideBrand = Object.hasOwn(ballInfo, brand) ? brand : '전체';
+      guide();
+    }
+  }
+
+  root.addEventListener('click', event => {
+    const button = event.target.closest('button');
+    if (!button) return;
+    const d = button.dataset;
+    const product = byId(d.fav);
+    if (d.detail) detail(d.detail);
+    else if (button.id === 'ssdetailclose') $('#ssdetail').close();
+    else if (button.id === 'sscompare') comparison();
+    else if (button.id === 'sscompareclose') $('#sscomparison').close();
+    else if (button.id === 'ssshare') {
+      const status = $('#ssshare-status');
+      if (navigator.clipboard) navigator.clipboard.writeText(location.href).then(
+        () => { status.textContent = '링크를 복사했습니다.'; },
+        () => { status.textContent = '주소 표시줄에서 링크를 복사하세요.'; }
+      );
+      else status.textContent = '주소 표시줄에서 링크를 복사하세요.';
+    } else if (d.slide != null) {
+      slide = Number(d.slide);
+      banner();
+      $('#ssbanner .ss-dot.active').focus();
+    } else if (d.cat || d.banner) reset(d.cat || d.banner);
+    else if (d.guidebrand) { guideBrand = d.guidebrand; guide(); }
+    else if (button.id === 'ssguide') toggleGuide($('#ssguidepanel').hidden);
+    else if (button.id === 'ssguideclose') { toggleGuide(false); $('#ssguide').focus(); }
+    else if (d.type || d.shoe || d.brand || d.sex) {
+      if (d.type) { type = d.type; brand = shoe = guideBrand = '전체'; }
+      if (d.shoe) shoe = d.shoe;
+      if (d.brand) brand = d.brand;
+      if (d.sex) sex = d.sex;
+      limit = 40;
+      filters();
+      render();
+    } else if (d.compare) {
+      if (selected.includes(d.compare)) selected = selected.filter(key => key !== d.compare);
+      else if (selected.length < 3) selected.push(d.compare);
+      else { $('#sscount').textContent = '최대 3개까지 비교할 수 있습니다.'; return; }
+      render();
+    } else if (product) {
+      if (isFavorite(product)) { favorites.delete(product.id); favorites.delete(legacyKey(product)); }
+      else favorites.add(product.id);
+      try { localStorage.setItem('sl.store.fav', JSON.stringify([...favorites])); } catch (_) {}
+      render();
+    } else if (button.id === 'ssfav') { only = !only; limit = 40; render(); }
+    else if (button.id === 'ssmore') { limit += 40; render(); }
+    if (!button.isConnected && (d.compare || d.fav || d.type || d.shoe || d.brand || d.sex || d.cat || d.banner || d.guidebrand)) {
+      const entries = Object.entries(d);
+      const [name, value] = entries[0];
+      [...root.querySelectorAll('button')].find(el =>
+        el.dataset[name === 'banner' ? 'cat' : name] === value)?.focus();
+    }
+  });
+
+  $('#ssdetail').addEventListener('close', () => {
+    if (root.isConnected) detailAddress();
+  });
+  $('#ssquery').addEventListener('input', e => { query = e.target.value; limit = 40; render(); });
+  $('#sssort').addEventListener('change', e => { sort = e.target.value; limit = 40; render(); });
+  root.addEventListener('error', e => {
+    if (e.target.tagName !== 'IMG') return;
+    const parent = e.target.parentElement;
+    e.target.remove();
+    if (parent.matches('.ss-photo, .ss-detail-image')) parent.textContent = '이미지를 불러오지 못했습니다.';
+  }, true);
+
+  function apply(data, status) {
+    if (!root.isConnected) return;
+    catalog = data.products;
+    checked = data.checked || '';
+    selected = selected.filter(byId);
+    $('#sssync').textContent = `${status} · 확인 상품 ${catalog.length}개`;
+    banner();
+    filters();
+    render();
+    if (params.product && !$('#ssdetail').open) {
+      const p = byId(params.product);
+      if (p) reset(p.cat);
+      detail(params.product);
+      delete params.product;
+    }
+  }
+
+  banner();
+  filters();
+  const controller = new AbortController();
+  const fallback = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 5000);
+  const embedded = document.getElementById('sl-store-catalog');
+  if (window.SL_STORE_CATALOG) {
+    clearTimeout(timer);
+    try { apply(validate(window.SL_STORE_CATALOG), '포함된 공식 카탈로그'); }
+    catch (_) { $('#sssync').textContent = '공식 카탈로그 형식 오류'; }
+  } else if (embedded) {
+    clearTimeout(timer);
+    try { apply(validate(JSON.parse(embedded.textContent)), '포함된 공식 카탈로그'); }
+    catch (_) { $('#sssync').textContent = '공식 카탈로그 형식 오류'; }
+  } else {
+    loadCatalog('/api/store', controller.signal)
+      .then(({data, source}) => apply(data, source === 'kv' ? 'Cloudflare KV' : '포함된 공식 카탈로그'))
+      .catch(async () => {
+        if (!root.isConnected) return;
+        const fallbackTimer = setTimeout(() => fallback.abort(), 5000);
+        try {
+          const { data } = await loadCatalog('store-catalog.json', fallback.signal);
+          apply(data, '포함된 공식 카탈로그');
+        } catch (_) {
+          if (root.isConnected) $('#sssync').textContent = '공식 카탈로그를 불러오지 못했습니다.';
+        } finally { clearTimeout(fallbackTimer); }
+      }).finally(() => clearTimeout(timer));
+  }
+  return () => { clearTimeout(timer); controller.abort(); fallback.abort(); };
 });
 })(window.SL);
