@@ -661,3 +661,20 @@ table.t td{padding:9px 4px;border-bottom:1px solid var(--line);font-variant-nume
 }
 #ssbrands button img { width: 68px; height: 20px; object-fit: contain; }
 #ssbrands button span { width: 100%; overflow: hidden; text-overflow: ellipsis; }
+
+/* 샷 데이터 */
+.sd{margin-top:16px}
+.sd-sec{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;margin:14px 0 8px}
+.sd-sec .tiny{font-weight:500}
+.sd-dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+.sd-dot.a{background:#40C8E0}.sd-dot.b{background:var(--accent)}.sd-dot.c{background:#FFD60A}
+.sd-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.sd-cell{background:rgba(255,255,255,.05);border-radius:14px;padding:11px 12px}
+.sd-cell span{font-size:11px;color:var(--sub);display:block}
+.sd-cell b{font-size:21px;font-weight:800;letter-spacing:-.02em}
+.sd-cell b small{font-size:12px;font-weight:600;color:var(--sub);margin-left:2px}
+.sd-cell em{font-style:normal;font-size:11px;color:var(--sub);display:block;margin-top:2px}
+.sd-cell.b b{color:var(--accent)}.sd-cell.c b{color:#FFD60A}
+.sd-notes{margin-top:10px;font-size:12px;color:#FF9F0A}
+.sd-notes p{margin:2px 0}
+.sd-line{font-size:12px;color:var(--accent)}
