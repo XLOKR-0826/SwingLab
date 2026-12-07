@@ -78,7 +78,7 @@
           if (this.showPosture && !this._postTip) { this._postTip = 1; SL.toast('점선 = 어드레스 때 위치 · 실선 = 지금 위치'); }
         }
         if (a === 'src') {
-          if (!SwingPlayer.hasClub(this.rec)) { SL.toast(this.rec.clubVer ? '클럽헤드를 찾지 못한 영상이에요 — 손 경로로 표시해요' : '예전에 분석한 영상이에요. 다시 올리면 클럽헤드 궤적이 나와요'); return; }
+          if (!SwingPlayer.hasClub(this.rec)) { SL.toast(this.rec.clubSkipped ? '클럽헤드 인식을 끈 상태로 분석했어요 — MY에서 켜고 다시 올리면 나와요' : this.rec.clubVer ? '클럽헤드를 찾지 못한 영상이에요 — 손 경로로 표시해요' : '예전에 분석한 영상이에요. 다시 올리면 클럽헤드 궤적이 나와요'); return; }
           this.source = this.source === 'club' ? 'hands' : 'club'; b.textContent = this.source === 'club' ? '클럽헤드 β' : '손 경로';
         }
       });

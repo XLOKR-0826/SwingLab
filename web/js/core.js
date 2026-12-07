@@ -124,7 +124,7 @@ window.SL = window.SL || {};
   };
 
   // 새 버전 감지: 서버의 version.json이 지금 실행 중인 버전과 다르면 한 번 새로고침
-  SL.VERSION = '1.0.16';
+  SL.VERSION = '1.0.17';
   SL.checkUpdate = async () => {
     try {
       const r = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' });
@@ -139,7 +139,20 @@ window.SL = window.SL || {};
     } catch (e) {}
   };
 
+  // 폰(특히 아이폰 사파리)은 탭 하나가 쓸 수 있는 메모리가 작아서, 클럽헤드 인식 모델(20MB)까지 올리면
+  // 페이지가 강제로 새로고침될 수 있음 → 폰에서는 기본으로 끄고, 분석 중 새로고침이 나면 자동으로 끔
+  SL.isPhone = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  SL.clubOn = () => (SL.settings.clubDetect || (SL.isPhone ? 'off' : 'on')) === 'on';
+  SL.busy = (on) => { try { on ? localStorage.setItem('sl.busy', String(Date.now())) : localStorage.removeItem('sl.busy'); } catch (e) {} };
+
   SL.start = () => {
+    let crashed = false;
+    try { crashed = !!localStorage.getItem('sl.busy'); } catch (e) {}
+    if (crashed) {
+      SL.busy(false);
+      if (SL.clubOn()) { SL.settings.clubDetect = 'off'; SL.saveSettings(); }
+      setTimeout(() => SL.toast('메모리가 부족해 분석이 멈췄어요. 클럽헤드 인식을 끄고 가벼운 모드로 바꿨어요 (MY에서 변경)', 5000), 600);
+    }
     SL.checkUpdate();
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') SL.checkUpdate(); });
     SL.$$('#tabbar .ti').forEach(s => s.innerHTML = SL.icon(s.dataset.icon));

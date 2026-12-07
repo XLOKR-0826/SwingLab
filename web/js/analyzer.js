@@ -551,7 +551,8 @@
     }
     rec.tempo = A.tempo(rec.phases, rec.fps, rec.slow || 1);
     // 클럽헤드: 인식 모델을 못 불러오면(오프라인 등) 손 경로만 씀
-    if (rec.phases) {
+    if (rec.phases && SL.clubOn && !SL.clubOn()) rec.clubSkipped = true;
+    else if (rec.phases) {
       try { await A.findClubs(rec, video, (p, msg) => onProgress(0.75 + 0.25 * p, msg)); }
       catch (e) { console.warn('club', e); rec.clubErr = String(e.message || e); }
       finally { SL.clubnet.release(); }

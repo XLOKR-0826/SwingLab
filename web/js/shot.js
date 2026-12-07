@@ -220,7 +220,8 @@
   S.measure = async (rec, video, onProgress = () => {}) => {
     const W = Math.min(720, video.videoWidth), H = Math.round(video.videoHeight * W / video.videoWidth);
     const frameAt = async (tv) => { await SL.seek(video, tv + 0.001); return grab(video, W); };
-    return S.run(rec, frameAt, { W, H, duration: video.duration }, onProgress);
+    try { return await S.run(rec, frameAt, { W, H, duration: video.duration }, onProgress); }
+    finally { if (grab.c) { grab.c.width = grab.c.height = 1; grab.c = null; } }   // 캔버스 메모리 반환
   };
 
   // 측정 본체: frameAt(영상 시간) → 픽셀. 테스트에서는 이미지 파일로 대신함
@@ -309,10 +310,10 @@
           if (sm > 0.9 && sm < 1.65) shot.smash = +sm.toFixed(2);
           else shot.notes.push('볼·헤드 속도 비율이 범위를 벗어나 스매시 팩터는 빼 두었어요');
         }
-      } else if (!rec.clubVer) shot.notes.push('클럽헤드 인식을 켠 분석에서만 헤드 스피드가 나와요');
+      } else if (!rec.clubVer) shot.notes.push('헤드 스피드는 클럽헤드 인식을 켠 분석에서 나와요 (MY → 클럽헤드 인식)');
     }
     // 후방: 임팩트 앞뒤 헤드 이동 방향 → 인-아웃(+) / 아웃-인(-)
-    if (rec.view !== 'front' && !rec.clubVer) shot.notes.push('클럽헤드 인식을 켠 분석에서만 클럽 궤도가 나와요');
+    if (rec.view !== 'front' && !rec.clubVer) shot.notes.push('클럽 궤도는 클럽헤드 인식을 켠 분석에서 나와요 (MY → 클럽헤드 인식)');
     if (rec.view !== 'front') {
       const a = [imp - 2, imp - 1, imp].find(real), b = [imp + 2, imp + 1].find(real);
       if (a != null && b != null && a < b) {
