@@ -568,4 +568,96 @@ table.t td{padding:9px 4px;border-bottom:1px solid var(--line);font-variant-nume
 
 .ss-photo img{width:100%;height:100%;object-fit:contain;border-radius:8px}.ss-name{background:none!important;border:0!important;text-align:left;padding:0!important;color:inherit;font-weight:600;min-height:2.8em;overflow-wrap:anywhere}.slshop #ssdetail{background:#171717;color:#fff;border:1px solid #444;border-radius:16px;width:min(520px,90vw);padding:24px}.slshop #ssdetail::backdrop{background:#000a}.slshop #ssdetail img{width:100%;max-height:280px;object-fit:contain;background:#fff}.slshop #ssdetailclose{float:right}.slshop #ssdetail a{margin-top:16px}#ssbrands button{width:88px;height:36px;padding:2px;overflow:hidden;text-overflow:ellipsis;flex:none}
 
-.ss-compare-toggle{font-size:10px!important;padding:4px!important;min-height:24px}.ss-compare-toggle[aria-pressed=true]{border-color:#ddd;color:#fff}.ss-comparison-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}.ss-comparison-grid article{min-width:0;padding:10px;border:1px solid #555;border-radius:8px;overflow-wrap:anywhere}#sscomparison{background:#171717;color:white;border:1px solid #555;border-radius:14px;width:min(92vw,760px);max-height:85vh;overflow:auto}#sscomparison::backdrop{background:#0009}.ss-banner{position:relative}.ss-banner .ss-prev,.ss-banner .ss-next{position:absolute;top:45%;padding:4px 8px;z-index:1}.ss-banner .ss-prev{left:4px}.ss-banner .ss-next{right:4px}.ss-banner h2{padding-inline:22px}
+/* Store collection banners, cards and comparison */
+.slshop .ss-banner {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  align-items: center;
+  gap: 12px;
+  padding: clamp(16px, 4vw, 32px);
+  min-height: 220px;
+  background: linear-gradient(130deg, #202335, #101218);
+  overflow: hidden;
+}
+.ss-banner-image {
+  grid-column: 2;
+  grid-row: 1;
+  aspect-ratio: 1.2;
+  min-width: 0;
+  padding: 10px;
+  border-radius: 12px;
+  background: #f1f2f4;
+}
+.ss-banner-image img { width: 100%; height: 100%; object-fit: contain; }
+.ss-banner-copy { grid-column: 1; grid-row: 1; min-width: 0; }
+.ss-banner-copy small { color: #c6f432; }
+.ss-banner-copy h2 { margin: 5px 0; }
+.ss-banner-copy p { font-size: 13px; color: #e1e4eb; }
+.ss-banner-nav { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; margin-top: 8px; }
+.slshop .ss-banner-nav button { width: 28px; height: 28px; padding: 0; margin: 0; }
+.slshop .ss-banner-nav .ss-dot { border: 0; background: transparent; }
+.ss-banner-nav .ss-dot::after {
+  content: '';
+  display: block;
+  margin: auto;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #a3a9b2;
+}
+.ss-banner-nav .ss-dot.active::after { background: #c6f432; }
+.slshop .ss-photo { width: 100%; padding: 0; overflow: hidden; background: #f1f2f4; color: #303841; }
+.ss-grid .ss-compare-toggle { align-self: start; font-size: 11px; min-height: 32px; }
+.ss-grid .ss-compare-toggle[aria-pressed=true] { border-color: #c6f432; color: #c6f432; }
+.slshop #ssdetail, .slshop #sscomparison {
+  box-sizing: border-box;
+  max-width: calc(100vw - 24px);
+  max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  background: #171717;
+  color: white;
+  border: 1px solid #555;
+  border-radius: 14px;
+  padding: clamp(12px, 4vw, 24px);
+  overflow: auto;
+}
+.slshop #sscomparison { width: min(92vw, 760px); }
+.slshop #sscomparison::backdrop { background: #000a; }
+#sscompareclose { float: right; }
+#ssdetail-title, #sscomparison-title { overflow-wrap: anywhere; margin-bottom: 12px; }
+.slshop #ssdetail .ss-logo img { width: auto; max-width: 110px; height: 32px; padding: 5px; border-radius: 4px; }
+.ss-detail-image { overflow: hidden; border-radius: 8px; }
+.ss-detail-image:empty { display: none; }
+#ssshare { margin-top: 8px; }
+#ssshare-status { display: block; font-size: 12px; }
+.ss-table-scroll { margin-top: 16px; overflow-x: auto; }
+.ss-table-scroll table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.ss-table-scroll th, .ss-table-scroll td {
+  padding: 8px;
+  border: 1px solid #494949;
+  text-align: left;
+  vertical-align: top;
+}
+.ss-table-scroll th:first-child { min-width: 80px; }
+.ss-table-scroll td { min-width: 118px; }
+.ss-table-scroll img { display: block; width: 110px; height: 95px; object-fit: contain; background: #fff; border-radius: 6px; }
+.slshop :focus-visible { outline: 2px solid #c6f432; outline-offset: 2px; }
+.slshop [hidden] { display: none; }
+@media (max-width: 540px) {
+  .ss-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ss-balllayers { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.slshop #ssbrands button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 3px;
+  height: 50px;
+  padding: 4px;
+}
+#ssbrands button img { width: 68px; height: 20px; object-fit: contain; }
+#ssbrands button span { width: 100%; overflow: hidden; text-overflow: ellipsis; }
