@@ -19,6 +19,7 @@
       <h2 class="sec" style="margin-top:6px"><span class="row">${SL.icon('ai').replace('<svg', '<svg width="18" height="18" style="color:#C6F432"')} AI 분석 결과</span>
 </h2>
       <div class="ai-result"><span class="ai-badge">AI</span><div><b>${SL.esc(d.headline)}</b><p>${SL.esc(rec.club || '')} · ${rec.view === 'front' ? '정면' : '측면'} · ${SL.fmtDate(rec.createdAt)}</p></div>${spark}</div>
+      ${d.coach ? `<a class="lv-coach" href="#/more"><span class="lv-tag">${SL.esc((SL.analyzer.LEVELS[d.level] || {}).name || '')}</span><p>${SL.esc(d.coach)}</p><em>수준 변경 ›</em></a>` : ''}
 
       <h2 class="sec">원인 분석</h2>
       <div class="card" style="padding:4px 16px">${d.issues.length ? d.issues.map(i => `
@@ -26,6 +27,7 @@
           <div style="flex:1"><b>${SL.esc(i.title)}</b><p>${SL.esc(i.detail)}</p>
           <button class="badge" data-jump="${i.phase}" style="margin-top:6px">${SL.phaseName(i.phase)} 장면 보기 ›</button></div></div>`).join('')
         : `<div class="cause"><span class="ci">${SL.icon('check')}</span><div><b>뚜렷한 문제가 보이지 않아요</b><p>측정한 항목이 모두 기준 범위 안이에요.</p></div></div>`}</div>
+      ${d.allIssues && d.allIssues.length > d.issues.length ? `<p class="tiny muted" style="margin:8px 4px 0">지금 수준에서는 우선순위가 낮은 ${d.allIssues.length - d.issues.length}가지는 빼 두었어요. 수준을 올리면 함께 보여요.</p>` : ''}
 
       <h2 class="sec">구간별 진단</h2>
       <div class="card phase-list" style="padding:4px 16px">${SL.PHASES.map(p => {

@@ -36,11 +36,22 @@
         : `<div class="empty">${SL.icon('chart')}아직 측정한 샷이 없어요</div>`}`;
   });
 
+  // 처음 쓸 때 한 번: 실력 수준 고르기 (진단 기준·피드백 개수·코칭 문구가 달라짐)
+  SL.levelSheet = (onDone) => SL.sheet(`<h3 style="margin:4px 0 4px">골프 실력을 알려 주세요</h3>
+      <p class="small muted" style="margin-bottom:12px">수준에 맞춰 진단 기준과 피드백 개수를 바꿔요. MY에서 언제든 바꿀 수 있어요.</p>
+      <div class="lv-pick">${Object.entries(SL.analyzer.LEVELS).map(([k, v]) => `<button data-l="${k}"><b>${v.name}</b><span>${v.desc}</span></button>`).join('')}</div>`,
+    (sheet, close) => sheet.addEventListener('click', e => {
+      const b = e.target.closest('[data-l]'); if (!b) return;
+      SL.settings.level = b.dataset.l; SL.saveSettings(); close();
+      SL.toast(`${SL.analyzer.LEVELS[b.dataset.l].name} 기준으로 맞췄어요`); onDone && onDone();
+    }));
+
   SL.route('more', async (view) => {
     const s = SL.settings;
     view.innerHTML = `<header class="pagehead left" style="margin:0 0 8px"><h1 style="font-size:22px">MY</h1></header>
       <div class="card">
         <div class="list-row"><span>이름</span><input id="nm" value="${SL.esc(s.name)}" style="background:none;border:0;text-align:right;color:var(--sub);outline:0;width:50%"></div>
+        <div class="list-row" style="flex-direction:column;align-items:flex-start;gap:10px"><span>내 수준</span><div class="chips" id="lvl" style="margin:0;flex-wrap:wrap;overflow:visible;width:100%">${Object.entries(SL.analyzer.LEVELS).map(([k, v]) => `<button class="chip ${s.level === k ? 'on' : ''}" data-l="${k}">${v.name}</button>`).join('')}</div></div>
         <div class="list-row"><span>스윙 방향</span><div class="seg" id="hand" style="width:170px"><button data-h="right" class="${s.hand === 'right' ? 'on' : ''}">오른손</button><button data-h="left" class="${s.hand === 'left' ? 'on' : ''}">왼손</button></div></div>
         <div class="list-row"><span>분석 프레임</span><div class="seg" id="fps" style="width:170px"><button data-f="30" class="${s.analysisFps == 30 ? 'on' : ''}">30fps</button><button data-f="60" class="${s.analysisFps == 60 ? 'on' : ''}">60fps</button></div></div>
         <div class="list-row"><span>클럽헤드 인식</span><div class="seg" id="club" style="width:170px"><button data-c="on" class="${SL.clubOn() ? 'on' : ''}">켜기</button><button data-c="off" class="${SL.clubOn() ? '' : 'on'}">끄기</button></div></div>
@@ -66,6 +77,7 @@
       <p class="tiny dim" style="margin-top:16px;text-align:center">SwingLab v${SL.VERSION} · 영상은 이 기기 브라우저에만 저장돼요</p>`;
     SL.$('#nm', view).addEventListener('change', e => { s.name = e.target.value.trim() || '사용자'; SL.saveSettings(); SL.toast('저장했어요'); });
     SL.$('#hand', view).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; s.hand = b.dataset.h; SL.saveSettings(); SL.$$('#hand button', view).forEach(x => x.classList.toggle('on', x === b)); });
+    SL.$('#lvl', view).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; s.level = b.dataset.l; SL.saveSettings(); SL.$$('#lvl button', view).forEach(x => x.classList.toggle('on', x === b)); SL.toast(`${SL.analyzer.LEVELS[s.level].name} 기준으로 진단과 피드백을 맞췄어요`); });
     SL.$('#club', view).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; s.clubDetect = b.dataset.c; SL.saveSettings(); SL.$$('#club button', view).forEach(x => x.classList.toggle('on', x === b)); if (b.dataset.c === 'on' && SL.isPhone) SL.toast('폰에서는 분석 중 새로고침될 수 있어요. 그러면 자동으로 다시 꺼져요', 3500); });
     SL.$('#fps', view).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; s.analysisFps = +b.dataset.f; SL.saveSettings(); SL.$$('#fps button', view).forEach(x => x.classList.toggle('on', x === b)); });
     const ytSave = () => { s.ytKey = SL.$('#ytk', view).value.trim(); SL.saveSettings(); SL.yt.clearCache(); };
