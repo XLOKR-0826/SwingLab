@@ -48,17 +48,24 @@
     ],
   };
   const CATS = [['fit', '내 스윙 맞춤', 'ai'], ['practice', '연습용품', 'drill'], ['club', '클럽', 'club'], ['ball', '볼', 'ball'], ['gear', '장비·촬영', 'camera'], ['wear', '웨어', 'shirt']];
-  const shopLinks = (q) => `<div class="shop"><a href="https://search.shopping.naver.com/search/all?query=${encodeURIComponent(q)}" target="_blank" rel="noopener">네이버쇼핑</a>
-    <a href="https://www.coupang.com/np/search?q=${encodeURIComponent(q)}" target="_blank" rel="noopener">쿠팡</a></div>`;
-  const card = (it, why) => `<div class="sitem"><span class="si">${SL.icon(it.icon)}</span><div class="sm">
-      <b>${SL.esc(it.n)}</b>${why ? `<div class="why">${SL.esc(why)}</div>` : ''}<p>${SL.esc(it.d)}</p>${it.use ? `<p class="tiny dim">쓰는 법 · ${SL.esc(it.use)}</p>` : ''}${shopLinks(it.q)}</div></div>`;
+  const shopLinks = (q) => `<div class="sf-shop"><a href="https://search.shopping.naver.com/search/all?query=${encodeURIComponent(q)}" target="_blank" rel="noopener">네이버쇼핑 →</a>
+    <a href="https://www.coupang.com/np/search?q=${encodeURIComponent(q)}" target="_blank" rel="noopener">쿠팡 →</a></div>`;
+  const num = i => String(i + 1).padStart(2, '0');
+  const card = (it, why, i = 0) => `<article class="sf-item"><span class="sf-no">${num(i)}</span><div>
+      ${why ? `<small class="sf-why">${SL.esc(why)}</small>` : ''}<h3><span class="sf-ic">${SL.icon(it.icon)}</span>${SL.esc(it.n)}</h3><p>${SL.esc(it.d)}</p>
+      ${it.use ? `<p class="sf-use"><b>HOW TO</b>${SL.esc(it.use)}</p>` : ''}${shopLinks(it.q)}</div></article>`;
 
   SL.route('store-fit', async (view, params) => {
     let cat = params.c || 'fit';
     view.innerHTML = `${SL.pageHead('스토어')}
-      <div class="chips" id="scat">${CATS.map(([k, n, i]) => `<button class="chip" data-c="${k}">${n}</button>`).join('')}</div>
-      <div id="sbody" style="margin-top:12px"></div>
-      <p class="tiny dim" style="margin-top:18px;line-height:1.6">SwingLab은 상품을 직접 판매하지 않아요. 버튼을 누르면 각 쇼핑몰 검색 결과로 이동하며, 가격·재고는 쇼핑몰에서 확인하세요. 제휴(수수료) 링크가 아니에요.</p>`;
+      <section class="slshop sf">
+      <div class="ss-mast"><b>SWINGLAB <i>SELECT</i></b><span>FOR YOUR SWING</span></div>
+      <div class="sf-intro"><h2>내 스윙에 맞춘<br>연습용품</h2><p>최근 분석 결과에서 나온 문제를 기준으로 골랐어요.</p></div>
+      <div class="ss-scroll ss-types" id="scat">${CATS.map(([k, n]) => `<button data-c="${k}">${n}</button>`).join('')}</div>
+      <div id="sbody"></div>
+      <a class="sf-back" href="#/store">← 전체 컬렉션 보기</a>
+      <p class="ss-note">SwingLab은 상품을 직접 판매하지 않아요. 버튼을 누르면 각 쇼핑몰 검색 결과로 이동하고, 가격과 재고는 쇼핑몰에서 확인하세요. 제휴(수수료) 링크가 아니에요.</p>
+      </section>`;
     const body = SL.$('#sbody', view);
 
     // 가장 최근 분석 기록의 진단
@@ -69,7 +76,7 @@
     } catch (e) {}
 
     const render = () => {
-      SL.$$('#scat .chip', view).forEach(b => b.classList.toggle('on', b.dataset.c === cat));
+      SL.$$('#scat button', view).forEach(b => b.classList.toggle('active', b.dataset.c === cat));
       if (cat === 'fit') {
         const issues = latest ? latest.diagnosis.issues : [];
         const picks = [];
@@ -80,18 +87,18 @@
         }));
         picks.sort((a, b) => b.why.length - a.why.length || b.sev - a.sev);
         body.innerHTML = !latest
-          ? `<div class="soon-hero"><span class="tag">맞춤 추천</span><h2>스윙을 먼저 분석해 주세요</h2><p>분석 결과의 문제점에 맞는 연습용품을 골라 드려요.</p>
-              <a class="btn sm primary" style="margin-top:12px" href="#/analyze">${SL.icon('upload')}스윙 분석하기</a></div>`
+          ? `<div class="sf-empty"><b>스윙을 먼저 분석해 주세요</b><p>분석 결과의 문제점에 맞는 연습용품을 골라 드려요.</p>
+              <a class="ss-cta" href="#/analyze">스윙 분석하기</a></div>`
           : !picks.length
-            ? `<div class="soon-hero"><span class="tag">맞춤 추천</span><h2>눈에 띄는 문제가 없었어요</h2><p>최근 분석(${SL.fmtDate(latest.createdAt)})에서 큰 문제가 발견되지 않았어요. 기본 연습용품을 둘러보세요.</p></div>
-               <div style="margin-top:10px">${ITEMS.filter(i => i.cat === 'practice').slice(0, 3).map(i => card(i)).join('')}</div>`
-            : `<div class="small muted" style="margin:0 2px 8px">최근 분석 ${SL.fmtDate(latest.createdAt)} 진단 기준</div>
-               ${picks.slice(0, 5).map(p => card(p.it, '→ ' + p.why.join(', ') + ' 교정에 도움')).join('')}`;
+            ? `<div class="sf-empty"><b>눈에 띄는 문제가 없었어요</b><p>최근 분석(${SL.fmtDate(latest.createdAt)})에서 큰 문제가 보이지 않았어요. 기본 연습용품을 둘러보세요.</p></div>
+               ${ITEMS.filter(i => i.cat === 'practice').slice(0, 3).map((it, i) => card(it, '', i)).join('')}`
+            : `<p class="sf-basis">최근 분석 ${SL.fmtDate(latest.createdAt)} 기준 · ${picks.length > 5 ? 5 : picks.length}개</p>
+               ${picks.slice(0, 5).map((p, i) => card(p.it, p.why.join(' · ') + ' 교정', i)).join('')}`;
       } else if (GUIDES[cat]) {
-        body.innerHTML = `<div class="small muted" style="margin:0 2px 8px">고르는 법</div>` + GUIDES[cat].map(([t, d, q]) =>
-          `<div class="sitem"><span class="si">${SL.icon(cat)}</span><div class="sm"><b>${t}</b><p>${SL.esc(d)}</p>${shopLinks(q)}</div></div>`).join('');
+        body.innerHTML = `<p class="sf-basis">고르는 법</p>` + GUIDES[cat].map(([t, d, q], i) =>
+          `<article class="sf-item"><span class="sf-no">${num(i)}</span><div><h3>${t}</h3><p>${SL.esc(d)}</p>${shopLinks(q)}</div></article>`).join('');
       } else {
-        body.innerHTML = ITEMS.filter(i => i.cat === cat).map(i => card(i)).join('');
+        body.innerHTML = ITEMS.filter(i => i.cat === cat).map((it, i) => card(it, '', i)).join('');
       }
     };
     SL.$('#scat', view).addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (b) { cat = b.dataset.c; render(); } });
@@ -166,37 +173,42 @@ SL.route('store', (view, params) => {
 
   const categories = Object.keys(groups);
   const banners = [
-    ['클럽 컬렉션', '클럽별 공식 사양 살펴보기', '클럽'],
-    ['라운드 용품', '골프볼부터 골프백까지', '용품'],
-    ['골프 어패럴', '라운드를 위한 의류와 액세서리', '어패럴']
+    ['CLUB EDIT', '클럽 컬렉션', '브랜드별 드라이버부터 퍼터까지, 공식 사양 그대로', '클럽'],
+    ['ROUND ESSENTIALS', '라운드 용품', '볼 · 장갑 · 골프화 · 거리측정기 · 골프백', '용품'],
+    ['APPAREL', '골프 어패럴', '필드 위 룩을 완성하는 의류와 액세서리', '어패럴']
   ];
+  const EN = { 클럽: 'CLUB', 용품: 'GEAR', 어패럴: 'APPAREL' };
+  const heart = on => `<svg viewBox="0 0 24 24" width="20" height="20" fill="${on ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.6"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"/></svg>`;
   const byId = key => catalog.find(p => p.id === key);
   const legacyKey = p => [p.brand, p.type, p.name].join('|');
   const isFavorite = p => favorites.has(p.id) || favorites.has(legacyKey(p));
 
   view.innerHTML = SL.pageHead('스토어') + `
     <section class="slshop">
-      <section class="ss-banner" id="ssbanner" aria-label="컬렉션 홍보"></section>
-      <div class="ss-tabs" id="sstabs"></div>
-      <input id="ssquery" type="search" placeholder="브랜드 · 상품 검색" aria-label="상품 검색">
-      <div id="sssex" class="ss-scroll"></div><div id="sstypes" class="ss-scroll"></div>
-      <div id="ssbrands" class="ss-scroll"></div><div id="ssshoe" class="ss-scroll"></div>
+      <div class="ss-mast"><b>SWINGLAB <i>SELECT</i></b><span>2026 WINTER</span></div>
+      <section class="ss-banner" id="ssbanner" aria-label="컬렉션"></section>
+      <nav class="ss-tabs" id="sstabs" aria-label="카테고리"></nav>
+      <label class="ss-search">${SL.icon('search')}<input id="ssquery" type="search" placeholder="브랜드, 상품명으로 검색" aria-label="상품 검색"></label>
+      <div id="sstypes" class="ss-scroll ss-types"></div>
+      <div class="ss-brandhead"><b>BRANDS</b><div id="sssex" class="ss-sex"></div></div>
+      <div id="ssbrands" class="ss-scroll ss-brands"></div><div id="ssshoe" class="ss-scroll ss-types"></div>
       <div class="ss-tools">
         <span id="sscount" aria-live="polite"></span>
-        <button id="ssguide" aria-controls="ssguidepanel" aria-expanded="false">ⓘ 구매 팁</button>
-        <button id="ssfav" aria-pressed="false">♡ 관심상품</button>
-        <button id="sscompare">비교 (0)</button>
+        <button id="ssguide" aria-controls="ssguidepanel" aria-expanded="false">구매 가이드</button>
+        <button id="ssfav" aria-pressed="false">관심</button>
+        <button id="sscompare">비교 0</button>
         <select id="sssort" aria-label="상품 정렬"><option value="default">추천순</option>
-          <option value="name">이름순</option><option value="low">가격 낮은순</option></select>
+          <option value="name">이름순</option><option value="low">낮은 가격순</option></select>
       </div>
       <div id="ssguidepanel" hidden></div>
       <div id="ssgrid" class="ss-grid"></div>
       <dialog id="ssdetail" aria-labelledby="ssdetail-title"></dialog>
       <dialog id="sscomparison" aria-labelledby="sscomparison-title"></dialog>
       <button id="ssmore" hidden>더 보기</button>
-      <a class="btn" href="#/store?c=fit">내 스윙 맞춤 연습용품</a>
-      <p class="tiny dim"><span id="sssync" role="status">공식 카탈로그 불러오는 중…</span>
-        · 표시 가격과 판매 여부는 공식 페이지에서 확인하세요.</p>
+      <a class="ss-fit" href="#/store?c=fit"><small>FOR YOUR SWING</small><b>내 스윙에 맞춘 연습용품</b>
+        <span>최근 분석에서 나온 문제를 고치는 데 도움이 되는 도구를 골라 드려요</span><em>보러 가기 →</em></a>
+      <p class="ss-note"><span id="sssync" role="status">공식 카탈로그 불러오는 중…</span>
+        · SwingLab은 상품을 판매하지 않아요. 가격과 재고는 각 브랜드 공식 페이지에서 확인하세요.</p>
     </section>`;
 
   const root = view.querySelector('.slshop');
@@ -210,19 +222,16 @@ SL.route('store', (view, params) => {
   const link = (url, label) => `<a class="btn" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${label}</a>`;
 
   function banner() {
-    const [title, copy, category] = banners[slide];
+    const [kicker, title, copy, category] = banners[slide];
     const feature = catalog.find(p => p.cat === category && p.image);
     $('#ssbanner').innerHTML = `
-      ${feature ? `<div class="ss-banner-image">${image(feature.image, '')}</div>` : ''}
-      <div class="ss-banner-copy"><small>SWING LAB 컬렉션</small><h2>${title}</h2>
-        <p>${copy}</p><button data-banner="${category}">컬렉션 보기 →</button>
-        <div class="ss-banner-nav">
-          <button data-slide="${(slide + banners.length - 1) % banners.length}" aria-label="이전 배너">‹</button>
-          ${banners.map(([name], i) => `<button class="ss-dot ${i === slide ? 'active' : ''}"
-            data-slide="${i}" aria-pressed="${i === slide}" aria-label="${name} 배너"></button>`).join('')}
-          <button data-slide="${(slide + 1) % banners.length}" aria-label="다음 배너">›</button>
-        </div>
-      </div>`;
+      <button class="ss-banner-image" data-banner="${category}" aria-label="${title} 보기">
+        ${feature ? image(feature.image, '') : ''}<span class="ss-kicker">${kicker}</span>
+        <span class="ss-index">0${slide + 1} / 0${banners.length}</span></button>
+      <div class="ss-banner-copy"><h2>${title}</h2><p>${copy}</p>
+        <button class="ss-link" data-banner="${category}">컬렉션 보기</button></div>
+      <div class="ss-banner-nav">${banners.map(([k], i) => `<button class="ss-dot ${i === slide ? 'active' : ''}"
+        data-slide="${i}" aria-pressed="${i === slide}" aria-label="${k}"></button>`).join('')}</div>`;
   }
 
   function guide() {
@@ -253,7 +262,7 @@ SL.route('store', (view, params) => {
     } else {
       content = '<article><h3>구매 전 확인</h3><p>제품 사양, 사이즈, 공식 판매처, 보증과 반품 조건을 확인하세요.</p></article>';
     }
-    panel.innerHTML = `<div class="ss-guidehead"><h2>구매 가이드</h2>
+    panel.innerHTML = `<div class="ss-guidehead"><h2><small>BUYING GUIDE</small>구매 가이드</h2>
       <button id="ssguideclose" aria-label="닫기">✕</button></div>${content}`;
   }
 
@@ -263,14 +272,14 @@ SL.route('store', (view, params) => {
     const brands = [...confirmedBrands].sort(collator.compare);
     brands.push(...knownBrands(cat, type).filter(name => !confirmedBrands.has(name)).sort(collator.compare));
     if (!brands.includes(brand)) brand = '전체';
-    $('#sstabs').innerHTML = buttons(categories, cat, 'cat');
+    $('#sstabs').innerHTML = categories.map(c => `<button data-cat="${c}" aria-pressed="${c === cat}" class="${c === cat ? 'active' : ''}"><small>${EN[c]}</small>${c}</button>`).join('');
     $('#sssex').innerHTML = cat === '용품' ? '' : buttons(['전체', '남성', '여성'], sex, 'sex');
     $('#sstypes').innerHTML = buttons(['전체', ...groups[cat]], type, 'type');
     const logos = new Map(catalog.filter(p => p.logo).map(p => [p.brand, p.logo]));
-    $('#ssbrands').innerHTML = buttons(['전체'], brand, 'brand') + brands.map(name =>
-      `<button data-brand="${esc(name)}" aria-pressed="${name === brand}" class="${name === brand ? 'active' : ''}">
-        ${image(logos.get(name), '')}<span>${esc(name)}</span></button>`
-    ).join('');
+    const tile = (name, inner) => `<button data-brand="${esc(name)}" aria-pressed="${name === brand}" class="${name === brand ? 'active' : ''}">
+        <i>${inner}</i><span>${esc(name)}</span></button>`;
+    $('#ssbrands').innerHTML = tile('전체', '<em>ALL</em>') + brands.map(name =>
+      tile(name, image(logos.get(name), '') || `<em class="txt">${esc(name)}</em>`)).join('');
     $('#ssshoe').innerHTML = cat === '용품' && type === '골프화'
       ? buttons(['전체', '스파이크', '스파이크리스', '미확인'], shoe, 'shoe') : '';
     if (!$('#ssguidepanel').hidden) guide();
@@ -287,8 +296,9 @@ SL.route('store', (view, params) => {
       && `${p.brand} ${p.name} ${p.type} ${p.sku || ''}`.toLocaleLowerCase('ko-KR').includes(term));
     if (sort === 'name') list.sort((a, b) => collator.compare(a.name, b.name));
     if (sort === 'low') list.sort((a, b) => (a.price ?? Infinity) - (b.price ?? Infinity));
-    $('#sscompare').textContent = `비교 (${selected.length})`;
-    $('#sscount').textContent = `상품 ${list.length}개`;
+    $('#sscompare').textContent = `비교 ${selected.length}`;
+    $('#sscompare').classList.toggle('active', selected.length > 0);
+    $('#sscount').innerHTML = `<b>${list.length}</b> ITEMS`;
     $('#ssfav').classList.toggle('active', only);
     $('#ssfav').setAttribute('aria-pressed', only);
     $('#ssgrid').innerHTML = list.slice(0, limit).map(p => {
@@ -296,17 +306,18 @@ SL.route('store', (view, params) => {
       const favorite = isFavorite(p);
       const compared = selected.includes(p.id);
       return `<article>
-        <button class="ss-photo" data-detail="${id}" aria-label="${esc(p.name)} 상세 보기">
-          ${image(p.image, '') || '<small>공식 이미지 미확인</small>'}</button>
-        <div class="ss-meta"><small>${esc(p.brand)}</small>
-          <button data-fav="${id}" aria-label="관심 상품" aria-pressed="${favorite}">${favorite ? '♥' : '♡'}</button>
+        <div class="ss-photo-wrap">
+          <button class="ss-photo" data-detail="${id}" aria-label="${esc(p.name)} 상세 보기">
+            ${image(p.image, '') || '<small>NO IMAGE</small>'}</button>
+          <button class="ss-heart ${favorite ? 'on' : ''}" data-fav="${id}" aria-label="관심 상품" aria-pressed="${favorite}">${heart(favorite)}</button>
+          <button class="ss-cmp" data-compare="${id}" aria-pressed="${compared}">${compared ? '✓ 비교' : '+ 비교'}</button>
         </div>
+        <small class="ss-brand">${esc(p.brand)}</small>
         <button class="ss-name" data-detail="${id}">${esc(p.name)}</button>
-        <small>${esc(p.type)}</small><strong>${priceLabel(p)}</strong>
-        <button class="ss-compare-toggle" data-compare="${id}" aria-pressed="${compared}">
-          ${compared ? '✓ 비교 선택' : '+ 비교'}</button>
+        <span class="ss-sub">${esc(p.type)}${['남성', '여성'].includes(p.sex) && p.cat !== '용품' ? ' · ' + esc(p.sex) : ''}</span>
+        <strong class="${p.price == null ? 'na' : ''}">${p.price == null ? '공식몰에서 확인' : priceLabel(p)}</strong>
       </article>`;
-    }).join('') || '<p class="ss-empty">조건에 맞는 확인 상품이 없습니다.</p>';
+    }).join('') || '<p class="ss-empty">조건에 맞는 상품이 없어요.<br><small>필터를 바꾸거나 검색어를 지워 보세요.</small></p>';
     $('#ssmore').hidden = list.length <= limit;
   }
 
@@ -324,17 +335,18 @@ SL.route('store', (view, params) => {
   function detail(key) {
     const p = byId(key);
     const dialog = $('#ssdetail');
-    dialog.innerHTML = `<button id="ssdetailclose" aria-label="닫기" autofocus>✕</button>
-      ${p ? `${image(p.logo, p.brand) && `<div class="ss-logo">${image(p.logo, p.brand)}</div>`}
-        <small>${esc(p.brand)}</small><h2 id="ssdetail-title">${esc(p.name)}</h2>
-        <div class="ss-detail-image">${image(p.image, p.name, false)}</div>
-        <p>${esc(p.cat)} · ${esc(p.type)} · ${esc(p.sex)}${p.sku ? ' · ' + esc(p.sku) : ''}</p>
-        <strong>${priceLabel(p)}</strong>
-        ${p.description ? `<p>${esc(p.description)}</p>` : ''}
-        <p class="tiny dim">${p.price == null ? '' : '국내 공식 페이지 표시 가격 · '}${esc(p.checked || checked)}</p>
-        ${link(p.url, '공식 상품 페이지')}
-        ${p.source !== p.url ? link(p.source, '확인 출처') : ''}
-        <button id="ssshare">상세 링크 복사</button><span id="ssshare-status" role="status"></span>`
+    dialog.innerHTML = `<button id="ssdetailclose" class="ss-x" aria-label="닫기" autofocus>✕</button>
+      ${p ? `<div class="ss-detail-image">${image(p.image, p.name, false)}</div>
+        <div class="ss-detail-body">
+        <div class="ss-detail-brand">${image(p.logo, p.brand) && `<span class="ss-logo">${image(p.logo, p.brand)}</span>`}<small>${esc(p.brand)}</small></div>
+        <h2 id="ssdetail-title">${esc(p.name)}</h2>
+        <p class="ss-meta-line">${esc(p.type)}${['남성', '여성', '공용'].includes(p.sex) ? ' · ' + esc(p.sex) : ''}${p.sku ? ' · ' + esc(p.sku) : ''}</p>
+        <strong class="ss-detail-price ${p.price == null ? 'na' : ''}">${p.price == null ? '가격은 공식몰에서 확인' : priceLabel(p)}</strong>
+        ${p.description ? `<p class="ss-desc">${esc(p.description)}</p>` : ''}
+        <a class="ss-cta" href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">공식 상품 페이지에서 보기</a>
+        <div class="ss-detail-links">${p.source !== p.url ? `<a href="${esc(p.source)}" target="_blank" rel="noopener noreferrer">확인 출처</a>` : ''}
+          <button id="ssshare">링크 복사</button><span id="ssshare-status" role="status"></span></div>
+        <p class="ss-note">${p.price == null ? '' : '국내 공식 페이지 표시 가격 · '}${esc(p.checked || checked)}</p></div>`
       : '<h2 id="ssdetail-title">상품 정보가 없습니다</h2><p>카탈로그에서 상품을 다시 선택해 주세요.</p>'}`;
     if (p && !detailAddress(key)) $('#ssshare').hidden = true;
     dialog.showModal();
@@ -351,13 +363,13 @@ SL.route('store', (view, params) => {
       ['모델 번호', p => esc(p.sku || '—')],
       ['공식 페이지', p => link(p.url, '상품 보기')]
     ];
-    dialog.innerHTML = `<button id="sscompareclose" autofocus>닫기 ✕</button><h2 id="sscomparison-title">상품 비교</h2>
+    dialog.innerHTML = `<button id="sscompareclose" class="ss-x" aria-label="닫기" autofocus>✕</button><h2 id="sscomparison-title"><small>COMPARE</small>상품 비교</h2>
       ${products.length ? `<div class="ss-table-scroll" tabindex="0" role="region" aria-label="상품 비교 표">
         <table><thead><tr><th scope="col">항목</th>${products.map(p =>
           `<th scope="col">${image(p.image, '')}${esc(p.name)}</th>`).join('')}</tr></thead>
         <tbody>${rows.map(([label, value]) => `<tr><th scope="row">${label}</th>
           ${products.map(p => `<td>${value(p)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`
-        : '<p>상품 카드에서 최대 3개를 선택하세요.</p>'}`;
+        : '<p class="ss-empty">상품 사진의 <b>+ 비교</b>를 눌러 최대 3개까지 담아 보세요.</p>'}`;
     dialog.showModal();
   }
 
@@ -397,7 +409,7 @@ SL.route('store', (view, params) => {
     } else if (d.slide != null) {
       slide = Number(d.slide);
       banner();
-      $('#ssbanner .ss-dot.active').focus();
+      $('#ssbanner .ss-dot.active').focus({ preventScroll: true });
     } else if (d.cat || d.banner) reset(d.cat || d.banner);
     else if (d.guidebrand) { guideBrand = d.guidebrand; guide(); }
     else if (button.id === 'ssguide') toggleGuide($('#ssguidepanel').hidden);
@@ -458,6 +470,16 @@ SL.route('store', (view, params) => {
       delete params.product;
     }
   }
+
+  // 배너 좌우 스와이프
+  let sx = null;
+  $('#ssbanner').addEventListener('touchstart', e => { sx = e.touches[0].clientX; }, { passive: true });
+  $('#ssbanner').addEventListener('touchend', e => {
+    if (sx == null) return;
+    const dx = e.changedTouches[0].clientX - sx; sx = null;
+    if (Math.abs(dx) < 40) return;
+    slide = (slide + (dx < 0 ? 1 : banners.length - 1)) % banners.length; banner();
+  });
 
   banner();
   filters();
