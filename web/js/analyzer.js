@@ -289,8 +289,42 @@
     return m;
   };
 
+  // 실력 수준 (설정에서 고름). max = 진단에서 보여 줄 문제 수
+  A.LEVELS = {
+    starter: { name: '입문', desc: '라운드 전 · 연습장 위주', max: 2 },
+    l100: { name: '100타 이상', desc: '라운드 평균 100타 이상', max: 3 },
+    l90: { name: '90타대', desc: '보기 플레이어', max: 4 },
+    l80: { name: '80타대', desc: '안정적인 아마추어', max: 6 },
+    single: { name: '싱글', desc: '70타대 · 세부 교정', max: 99 },
+  };
+  // 수준별 코칭 한마디: 무엇에 집중할지
+  A.coach = (level, issues) => {
+    const top = issues[0] && (SL.issueLib && SL.issueLib.get(issues[0].id) ? SL.issueLib.get(issues[0].id).name : issues[0].short);
+    const T = {
+      starter: top ? `지금은 '${top}' 하나만 신경 써요. 셋업과 리듬이 잡히면 나머지는 따라와요.` : '기본기가 잘 잡혀 있어요. 같은 리듬으로 반복해서 몸에 익혀요.',
+      l100: top ? `'${top}'부터 고치면 컨택이 가장 빨리 좋아져요. 하프스윙 드릴로 먼저 연습해요.` : '큰 문제는 없어요. 하프스윙으로 정타 비율을 높여 보세요.',
+      l90: top ? `'${top}'이 방향과 거리를 가장 많이 흔들어요. 드릴 후 풀스윙으로 확인해요.` : '안정적이에요. 클럽별 거리와 방향 편차를 줄이는 연습을 추천해요.',
+      l80: top ? `'${top}'을 다듬으면 미스 샷 폭이 줄어요. 수치가 기준 안으로 들어오는지 영상으로 비교해요.` : '기준 범위 안이에요. 템포·회전 수치를 일정하게 유지하는 데 집중해요.',
+      single: top ? `세부 포인트 ${issues.length}가지 — '${top}'부터 수치로 비교하며 미세 조정해요.` : '엄격한 기준에서도 깔끔해요. 일관성(편차) 관리에 집중해요.',
+    };
+    return T[level] || T.l90;
+  };
+
+  // 실력 수준별 기준: 경고·심한 기준선을 (심한-경고) 폭의 일정 비율만큼 옮김
+  //  + = 너그럽게(입문자는 큰 문제만), - = 엄격하게(싱글은 작은 차이도)
+  A.LEVEL_SHIFT = { starter: 0.6, l100: 0.35, l90: 0, l80: -0.25, single: -0.45 };
+  A.meta = (id, level = SL.settings && SL.settings.level) => {
+    const m = A.ISSUE_META[id]; if (!m) return null;
+    const k = A.LEVEL_SHIFT[level] || 0, w = m[1] + k * (m[2] - m[1]), b = m[2] + k * (m[2] - m[1]);
+    return [m[0], w, b];
+  };
+  const past = (v, lim, w, b) => (b > w ? v > lim : v < lim);
+
   A.diagnose = (rec) => {
     const { frames, phases: ph, ar = 9 / 16, view = 'side', hand = 'right', tempo } = rec;
+    const level = (SL.settings && SL.settings.level) || 'l90';
+    const ov = (id, v) => { const m = A.meta(id, level); return v != null && past(v, m[1], m[1], m[2]); };
+    const sv = (id, v) => { const m = A.meta(id, level); return past(v, m[2], m[1], m[2]) ? 2 : 1; };
     const issues = [], notes = {};
     SL.PHASES.forEach(p => notes[p.key] = { status: 'good', text: '' });
     if (!ph) return { issues, notes, headline: '스윙 구간을 찾지 못했어요', sub: '전신이 다 보이도록 촬영하고, 어드레스부터 피니시까지 담아 주세요.', miss: null, measured: {} };
@@ -318,22 +352,22 @@
     const n0 = at('address', 0), n1 = at('impact', 0);
     if (n0 && n1) {
       const d = dist(n0, n1) / T; measured.headMove = +d.toFixed(2);
-      if (d > 0.3) add({ id: 'head_move', phase: 'impact', severity: d > 0.45 ? 2 : 1, short: '머리 이동 큼',
+      if (ov('head_move', d)) add({ id: 'head_move', phase: 'impact', severity: sv('head_move', d), short: '머리 이동 큼',
         title: '임팩트까지 머리(축)가 많이 움직여요', detail: `어드레스 대비 머리 이동량이 몸통 길이의 ${Math.round(d * 100)}%예요. 축이 흔들리면 컨택이 불안정해져요.`, miss: ['fat', 'thin'] });
     }
     // 2) 템포
     if (tempo && tempo.ratio) {
       measured.tempo = tempo.ratio;
-      if (tempo.ratio < 2.2) add({ id: 'tempo_fast', phase: 'backswing', severity: 1, short: '백스윙 빠름',
+      if (ov('tempo_fast', tempo.ratio)) add({ id: 'tempo_fast', phase: 'backswing', severity: 1, short: '백스윙 빠름',
         title: '백스윙 템포가 빨라요', detail: `백스윙:다운스윙 = ${tempo.ratio}:1 이에요. 투어 평균은 약 3:1이에요. 서두르면 전환이 급해져요.`, miss: ['slice', 'pull'] });
-      else if (tempo.ratio > 4.2) add({ id: 'tempo_slow', phase: 'top', severity: 1, short: '전환 늘어짐',
+      else if (ov('tempo_slow', tempo.ratio)) add({ id: 'tempo_slow', phase: 'top', severity: 1, short: '전환 늘어짐',
         title: '백스윙이 느리거나 탑에서 멈춰요', detail: `템포 ${tempo.ratio}:1 — 탑에서 리듬이 끊기면 다운스윙에서 손으로 치기 쉬워요.`, miss: ['push', 'slice'] });
     }
     // 3) 탑에서 리드 팔
     const sh = at('top', lead.sh), el = at('top', lead.el), wr = at('top', lead.wr);
     if (sh && el && wr && Math.min(sh[2], el[2], wr[2]) > 0.4) {
       const a = angleAt(sh, el, wr); measured.leadArmTop = Math.round(a);
-      if (a < 160) add({ id: 'lead_arm_bent', phase: 'top', severity: a < 145 ? 2 : 1, short: `왼팔 ${Math.round(a)}°`,
+      if (ov('lead_arm_bent', a)) add({ id: 'lead_arm_bent', phase: 'top', severity: sv('lead_arm_bent', a), short: `왼팔 ${Math.round(a)}°`,
         title: '탑에서 리드 팔(왼팔)이 많이 굽어요', detail: `탑에서 왼팔 각도가 ${Math.round(a)}°예요. 스윙 아크가 작아지고 타점이 흔들릴 수 있어요.`, miss: ['slice', 'thin'] });
       else notes.top.text = `왼팔 ${Math.round(a)}° 유지`;
     }
@@ -341,7 +375,7 @@
     const h0 = hands('address'), h1 = hands('impact');
     if (h0 && h1) {
       const up = (h0[1] - h1[1]) / T; measured.handsUp = +up.toFixed(2);
-      if (up > 0.2) add({ id: 'hands_high', phase: 'impact', severity: up > 0.32 ? 2 : 1, short: '손 들림',
+      if (ov('hands_high', up)) add({ id: 'hands_high', phase: 'impact', severity: sv('hands_high', up), short: '손 들림',
         title: '임팩트 때 손이 어드레스보다 높아요', detail: '몸이 일어나면서 손이 들리면 페이스가 열리고 얇게 맞기 쉬워요.', miss: ['thin', 'slice'] });
     }
 
@@ -353,7 +387,7 @@
       const p0 = hipMid('address'), p1 = hipMid('impact');
       if (p0 && p1) {
         const dx = (p1[0] - p0[0]) * facing / T; measured.hipToBall = +dx.toFixed(2);
-        if (dx > 0.1) add({ id: 'early_ext', phase: 'impact', severity: dx > 0.18 ? 2 : 1, short: '배치기',
+        if (ov('early_ext', dx)) add({ id: 'early_ext', phase: 'impact', severity: sv('early_ext', dx), short: '배치기',
           title: '골반이 공 쪽으로 밀려요 (얼리 익스텐션)', detail: '다운스윙에서 골반이 앞으로 나오면 공간이 없어져 블록·훅·생크가 나올 수 있어요.', miss: ['push', 'shank', 'hook'] });
       }
       // 6) 척추각 유지
@@ -362,21 +396,21 @@
       // 어드레스 자세: 척추 기울기(수직 기준)와 무릎 각도
       if (a0 != null) {
         measured.spineAddr = Math.round(a0);
-        if (a0 > 55) add({ id: 'spine_too_bent', phase: 'address', severity: a0 > 62 ? 2 : 1, short: `척추 ${Math.round(a0)}° 숙임`,
+        if (ov('spine_too_bent', a0)) add({ id: 'spine_too_bent', phase: 'address', severity: sv('spine_too_bent', a0), short: `척추 ${Math.round(a0)}° 숙임`,
           title: '어드레스 때 상체를 너무 많이 숙였어요', detail: `척추 기울기가 수직 기준 약 ${Math.round(a0)}°예요(보통 25~45°). 팔이 매달리듯 늘어지고 회전이 막히기 쉬워요.`, miss: ['fat', 'shank'] });
-        else if (a0 < 22) add({ id: 'spine_upright', phase: 'address', severity: a0 < 15 ? 2 : 1, short: `척추 ${Math.round(a0)}° 세움`,
+        else if (ov('spine_upright', a0)) add({ id: 'spine_upright', phase: 'address', severity: sv('spine_upright', a0), short: `척추 ${Math.round(a0)}° 세움`,
           title: '어드레스 때 상체가 너무 서 있어요', detail: `척추 기울기가 수직 기준 약 ${Math.round(a0)}°예요(보통 25~45°). 스윙이 평평해지고 공과의 거리가 불안정해져요.`, miss: ['thin', 'hook'] });
       }
       const knee = (hp, kn, an) => { const a = at('address', hp), b = at('address', kn), c = at('address', an); return a && b && c && Math.min(a[2], b[2], c[2]) > 0.4 ? angleAt(a, b, c) : null; };
       const kk = [knee(23, 25, 27), knee(24, 26, 28)].filter(v => v != null);
       if (kk.length) {
         const ka = kk.reduce((p, q) => p + q, 0) / kk.length; measured.kneeAddr = Math.round(ka);
-        if (ka < 138) add({ id: 'knee_bend', phase: 'address', severity: ka < 125 ? 2 : 1, short: `무릎 ${Math.round(ka)}°`,
+        if (ov('knee_bend', ka)) add({ id: 'knee_bend', phase: 'address', severity: sv('knee_bend', ka), short: `무릎 ${Math.round(ka)}°`,
           title: '어드레스 때 무릎을 너무 많이 굽혔어요', detail: `무릎 각도가 약 ${Math.round(ka)}°예요(보통 150~165°). 앉은 자세가 되어 상체가 세워지고 하체 회전이 둔해져요.`, miss: ['thin', 'push'] });
       }
       if (a0 != null && a1 != null) {
         const ch = a0 - a1; measured.spineChange = Math.round(ch);
-        if (ch > 8) add({ id: 'posture_loss', phase: 'downswing', severity: ch > 14 ? 2 : 1, short: `척추각 -${Math.round(ch)}°`,
+        if (ov('posture_loss', ch)) add({ id: 'posture_loss', phase: 'downswing', severity: sv('posture_loss', ch), short: `척추각 -${Math.round(ch)}°`,
           title: '다운스윙에서 상체가 일어나요', detail: `척추 기울기가 어드레스 ${Math.round(a0)}° → 임팩트 ${Math.round(a1)}°로 줄었어요.`, miss: ['thin', 'push'] });
         else notes.address.text = `척추 기울기 ${Math.round(a0)}°`;
       }
@@ -388,7 +422,7 @@
           let v = (ha[0] - ht[0]) * facing / T * 0.6;                       // 손이 몸 쪽으로 들어온 정도
           if (ft.club) v = Math.max(v, (ht[0] - ft.club[0] * ar) * facing / T);  // 클럽헤드가 손보다 안쪽(β)
           measured.takeawayInside = +v.toFixed(2);
-          if (v > 0.15) add({ id: 'inside_takeaway', phase: 'takeaway', severity: v > 0.35 ? 2 : 1, short: '테이크백 안으로',
+          if (ov('inside_takeaway', v)) add({ id: 'inside_takeaway', phase: 'takeaway', severity: sv('inside_takeaway', v), short: '테이크백 안으로',
             title: '테이크백 때 클럽이 안쪽으로 빠져요', detail: '테이크백 초반에 손과 클럽이 몸 쪽으로 감기듯 들어갔어요(추정). 백스윙이 평평해지고 탑에서 팔꿈치가 벌어지기 쉬워요.', miss: ['hook', 'push'] });
         }
       }
@@ -402,9 +436,9 @@
         }
         if (best) {
           const dx = (hd[0] - best[0]) * facing / T; measured.pathShift = +dx.toFixed(2);
-          if (dx > 0.15) add({ id: 'over_top', phase: 'downswing', severity: dx > 0.28 ? 2 : 1, short: '아웃-인 궤도',
+          if (ov('over_top', dx)) add({ id: 'over_top', phase: 'downswing', severity: sv('over_top', dx), short: '아웃-인 궤도',
             title: '다운스윙이 바깥에서 들어와요 (오버 더 탑)', detail: '손이 백스윙 때보다 공 쪽(바깥)으로 내려와 아웃-인 궤도가 만들어져요.', miss: ['slice', 'pull'] });
-          else if (dx < -0.3) add({ id: 'inside_out', phase: 'downswing', severity: 1, short: '과한 인-아웃',
+          else if (ov('inside_out', dx)) add({ id: 'inside_out', phase: 'downswing', severity: 1, short: '과한 인-아웃',
             title: '다운스윙이 너무 안쪽에서 들어와요', detail: '인-아웃이 과하면 푸시나 훅이 나올 수 있어요.', miss: ['hook', 'push'] });
         }
       }
@@ -415,21 +449,21 @@
       const p0 = hipMid('address'), pt = hipMid('top');
       if (p0 && pt && sw0) {
         const d = Math.abs(pt[0] - p0[0]) / sw0; measured.sway = +d.toFixed(2);
-        if (d > 0.25) add({ id: 'sway', phase: 'backswing', severity: d > 0.4 ? 2 : 1, short: '스웨이',
+        if (ov('sway', d)) add({ id: 'sway', phase: 'backswing', severity: sv('sway', d), short: '스웨이',
           title: '백스윙 때 골반이 옆으로 밀려요 (스웨이)', detail: '회전 대신 옆으로 이동하면 다운스윙에서 되돌아오기 어려워 뒷땅·슬라이스가 생겨요.', miss: ['fat', 'slice'] });
       }
       // 9) 어깨 회전
       const swT = shW('top');
       if (sw0 && swT) {
         const r = swT / sw0; measured.shoulderTurn = +r.toFixed(2);
-        if (r > 0.8) add({ id: 'short_turn', phase: 'top', severity: r > 0.9 ? 2 : 1, short: '회전 부족',
+        if (ov('short_turn', r)) add({ id: 'short_turn', phase: 'top', severity: sv('short_turn', r), short: '회전 부족',
           title: '탑에서 어깨 회전이 부족해요', detail: '정면에서 어깨 폭이 거의 줄지 않았어요. 팔로만 들어 올리면 아웃-인 궤도가 되기 쉬워요.', miss: ['slice', 'pull'] });
       }
       // 10) 피니시 체중이동
       const pf = hipMid('finish'), la = at('finish', lead.an);
       if (pf && la && sw0) {
         const d = Math.abs(pf[0] - la[0]) / sw0; measured.finishWeight = +d.toFixed(2);
-        if (d > 0.45) add({ id: 'hang_back', phase: 'finish', severity: 1, short: '체중 뒤에 남음',
+        if (ov('hang_back', d)) add({ id: 'hang_back', phase: 'finish', severity: 1, short: '체중 뒤에 남음',
           title: '피니시에서 체중이 뒤에 남아요', detail: '피니시에서 골반이 왼발 위로 오지 않았어요. 체중 이동이 부족하면 뒷땅·탑볼·훅이 생겨요.', miss: ['fat', 'thin', 'hook'] });
       }
     }
@@ -440,7 +474,7 @@
       const a = angleAt(e, w, c);
       if (a != null) {
         measured.lagAngle = Math.round(a);
-        if (a > 155) add({ id: 'casting', phase: 'downswing', severity: 1, short: '손목 일찍 풀림',
+        if (ov('casting', a)) add({ id: 'casting', phase: 'downswing', severity: 1, short: '손목 일찍 풀림',
           title: '다운스윙 초반에 손목 각이 빨리 풀려요 (캐스팅)', detail: `다운스윙 중간 손목-샤프트 각이 ${Math.round(a)}°예요(추정). 래깅이 빨리 풀리면 힘이 새고 뒷땅·슬라이스가 생겨요.`, miss: ['fat', 'slice'] });
       }
     }
@@ -453,7 +487,7 @@
       if (ts && te && Math.min(ts[2], te[2]) > 0.4) {
         const out = Math.max(0, (ts[0] - te[0]) * fc / T) + 0.5 * Math.max(0, (ts[1] - te[1]) / T);
         measured.trailElbowOut = +out.toFixed(2);
-        if (out > 0.3) add({ id: 'flying_elbow', phase: 'top', severity: out > 0.5 ? 2 : 1, short: '플라잉 엘보',
+        if (ov('flying_elbow', out)) add({ id: 'flying_elbow', phase: 'top', severity: sv('flying_elbow', out), short: '플라잉 엘보',
           title: '탑에서 오른 팔꿈치가 들려요 (플라잉 엘보)', detail: '탑에서 뒷팔 팔꿈치가 몸에서 멀어지며 위로 들렸어요. 다운스윙 궤도가 가팔라지고 클럽이 바깥에서 들어오기 쉬워요.', miss: ['slice', 'pull'] });
       }
     }
@@ -463,7 +497,7 @@
       const hnd = handsOf(ftop.lm, ar), c = [ftop.club[0] * ar, ftop.club[1]];
       const deg = Math.atan2(c[1] - hnd[1], Math.abs(c[0] - hnd[0]) || 1e-6) * 180 / Math.PI;   // +면 헤드가 손보다 아래 = 평행을 넘음
       measured.overSwing = Math.round(deg);
-      if (deg > 12) add({ id: 'over_swing', phase: 'top', severity: deg > 30 ? 2 : 1, short: '오버스윙',
+      if (ov('over_swing', deg)) add({ id: 'over_swing', phase: 'top', severity: sv('over_swing', deg), short: '오버스윙',
         title: '탑에서 클럽이 지면과 평행을 넘어가요 (오버스윙)', detail: `탑에서 클럽헤드가 손보다 약 ${Math.round(deg)}° 아래로 처졌어요(추정). 전환이 늦어지고 손으로 끌어내리기 쉬워요.`, miss: ['slice', 'hook'] });
     }
     // 14) 피니시 유지
@@ -516,9 +550,14 @@
     issues.forEach(i => (i.miss || []).forEach((m, j) => score[m] = (score[m] || 0) + i.severity * (j === 0 ? 1.5 : 1)));
     const miss = Object.keys(score).sort((a, b) => score[b] - score[a])[0] || null;
     const headline = miss ? A.missMessage(miss, hand) : '큰 문제 없이 안정적인 스윙이에요';
-    const sub = issues.length ? `${issues.length}가지 체크 포인트를 찾았어요` : '지금 리듬을 유지하는 드릴을 추천해 드릴게요';
     const good = 100 - issues.reduce((s, i) => s + (i.severity === 2 ? 12 : 6), 0);
-    return { issues, notes, headline, sub, miss, measured, score: SL.clamp(good, 40, 100) };
+    // 수준별로 보여 줄 개수: 입문은 가장 급한 것만, 싱글은 전부
+    const LV = A.LEVELS[level] || A.LEVELS.l90;
+    const shown = issues.slice(0, LV.max);
+    const sub = !issues.length ? '지금 리듬을 유지하는 드릴을 추천해 드릴게요'
+      : shown.length < issues.length ? `${LV.name} 기준으로 먼저 고칠 ${shown.length}가지를 골랐어요`
+      : `${LV.name} 기준 ${issues.length}가지 체크 포인트를 찾았어요`;
+    return { issues: shown, allIssues: issues, notes, headline, sub, miss, measured, score: SL.clamp(good, 40, 100), level, coach: A.coach(level, shown) };
   };
 
   // 문제별 기준값: [측정 키, 경고 기준, 심한 기준]
@@ -532,7 +571,7 @@
   };
   // 점수: 경고 기준 = 70점, 심한 기준 = 20점. 기준보다 좋으면 80~100점
   A.scoreOf = (id, v) => {
-    const m = A.ISSUE_META[id]; if (!m || v == null || !isFinite(v)) return null;
+    const m = A.meta(id); if (!m || v == null || !isFinite(v)) return null;
     const t = (v - m[1]) / (m[2] - m[1]);
     if (t < 0) return Math.round(SL.clamp(80 - t * 40, 80, 100));
     return Math.round(SL.clamp(70 - 50 * t, 3, 79));
@@ -566,7 +605,7 @@
   // 예전 버전으로 분석한 기록: 저장된 관절 데이터로 진단만 다시 계산 (영상 재분석 불필요)
   A.ensureDiag = async (rec) => {
     if (!rec || !rec.frames || !rec.phases || !rec.diagnosis) return rec;
-    if (rec.diagVer === 2) return rec;
+    if (rec.diagVer === 2 && rec.diagnosis.level === ((SL.settings && SL.settings.level) || 'l90')) return rec;
     const keep = rec.userMiss;
     rec.diagnosis = A.diagnose(rec); rec.diagVer = 2; if (keep) rec.userMiss = keep;
     try { await SL.db.put(rec); } catch (e) {}

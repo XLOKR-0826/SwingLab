@@ -124,7 +124,7 @@ window.SL = window.SL || {};
   };
 
   // 새 버전 감지: 서버의 version.json이 지금 실행 중인 버전과 다르면 한 번 새로고침
-  SL.VERSION = '1.0.17';
+  SL.VERSION = '1.0.18';
   SL.checkUpdate = async () => {
     try {
       const r = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' });
@@ -158,6 +158,11 @@ window.SL = window.SL || {};
     SL.$$('#tabbar .ti').forEach(s => s.innerHTML = SL.icon(s.dataset.icon));
     window.addEventListener('hashchange', SL.render);
     SL.render();
+    // 수준을 아직 안 골랐으면 처음 한 번 물어봄
+    if (!SL.settings.level && !SL.settings.levelAsked && SL.levelSheet) {
+      SL.settings.levelAsked = true; SL.saveSettings();
+      setTimeout(() => SL.levelSheet(() => SL.render()), 800);
+    }
   };
 
   // ---------- 비디오 로딩 (MediaRecorder webm 길이=Infinity 버그 보정) ----------
