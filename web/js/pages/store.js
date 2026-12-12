@@ -126,7 +126,10 @@ function ballDiagram(n){return `<svg viewBox="0 0 120 120" role="img" aria-label
 const collator = new Intl.Collator('ko-KR');
 const money = new Intl.NumberFormat('ko-KR');
 const esc = SL.esc;
-const priceLabel = p => p.price == null ? '공식 가격 미확인' : money.format(p.price) + '원';
+const priceLabel = p => p.price == null ? '공식 가격 미확인' : money.format(p.price) + '원' + (p.priceRef ? ' (참고가)' : '');
+// 카탈로그에 상품이 없는 브랜드: 공식 사이트로 연결하고, 로고는 사이트 아이콘으로 표시
+const BRAND_SITES = {"테일러메이드": {"url": "https://www.taylormadegolf.co.kr", "icon": "taylormadegolf.co.kr"}, "PING": {"url": "https://ping.com", "icon": "ping.com"}, "SRIXON": {"url": "https://www.srixongolf.com", "icon": "srixongolf.com"}, "PXG": {"url": "https://www.pxg.co.kr", "icon": "pxg.co.kr"}, "미즈노": {"url": "https://mizunogolf.com", "icon": "mizunogolf.com"}, "젝시오": {"url": "https://www.xxiogolf.com", "icon": null}, "브리지스톤": {"url": "https://www.bsgolf.co.kr", "icon": "bsgolf.co.kr"}, "클리브랜드": {"url": "https://www.clevelandgolf.com", "icon": null}, "베티나르디": {"url": "https://www.bettinardi.com", "icon": "bettinardi.com"}, "스파이더": {"url": "https://www.taylormadegolf.co.kr", "icon": null}, "L.A.B. Golf": {"url": "https://labgolf.com", "icon": "labgolf.com"}, "이븐롤": {"url": "https://evenroll.com", "icon": "evenroll.com"}, "볼빅": {"url": "https://www.volvik.co.kr", "icon": "volvik.co.kr"}, "부쉬넬": {"url": "https://www.bushnellgolf.com", "icon": "bushnellgolf.com"}, "보이스캐디": {"url": "https://www.voicecaddie.co.kr", "icon": "voicecaddie.co.kr"}, "가민": {"url": "https://www.garmin.co.kr", "icon": "garmin.co.kr"}, "니콘": {"url": "https://www.nikon.com", "icon": "nikon.com"}, "선마운틴": {"url": "https://www.sunmountain.com", "icon": "sunmountain.com"}, "베셀": {"url": "https://vesselgolf.com", "icon": "vesselgolf.com"}, "말본": {"url": "https://malbongolf.com", "icon": "malbongolf.com"}, "나이키": {"url": "https://www.nike.com/kr", "icon": "nike.com"}, "아디다스": {"url": "https://www.adidas.co.kr", "icon": "adidas.co.kr"}, "데상트": {"url": "https://www.descente.co.kr", "icon": "descente.co.kr"}, "ECCO": {"url": "https://www.ecco.com", "icon": "ecco.com"}, "지포어": {"url": "https://www.gfore.com", "icon": "gfore.com"}, "WAAC": {"url": "https://www.waac.co.kr", "icon": "waac.co.kr"}, "ANEW": {"url": "https://www.anewgolf.com", "icon": "anewgolf.com"}, "언더아머": {"url": "https://www.underarmour.co.kr", "icon": "underarmour.co.kr"}, "아페쎄 골프": {"url": "https://www.apc.fr", "icon": null}, "제이린더버그": {"url": "https://www.jlindeberg.com", "icon": "jlindeberg.com"}, "파리게이츠": {"url": "https://www.pearlygates.net", "icon": "pearlygates.net"}, "까스텔바작": {"url": null, "icon": null}, "와이드앵글": {"url": "https://www.wideangle.co.kr", "icon": null}, "루이까스텔": {"url": null, "icon": null}, "어메이징크리": {"url": "https://amazingcre.co.kr", "icon": "amazingcre.co.kr"}, "마스터바니에디션": {"url": "https://www.pearlygates.net", "icon": null}};
+const siteIcon = name => BRAND_SITES[name] && BRAND_SITES[name].icon ? 'https://www.google.com/s2/favicons?sz=128&domain=' + BRAND_SITES[name].icon : null;
 
 function https(value) {
   try { return new URL(value).protocol === 'https:'; }
@@ -276,10 +279,13 @@ SL.route('store', (view, params) => {
     $('#sssex').innerHTML = cat === '용품' ? '' : buttons(['전체', '남성', '여성'], sex, 'sex');
     $('#sstypes').innerHTML = buttons(['전체', ...groups[cat]], type, 'type');
     const logos = new Map(catalog.filter(p => p.logo).map(p => [p.brand, p.logo]));
-    const tile = (name, inner) => `<button data-brand="${esc(name)}" aria-pressed="${name === brand}" class="${name === brand ? 'active' : ''}">
-        <i>${inner}</i><span>${esc(name)}</span></button>`;
-    $('#ssbrands').innerHTML = tile('전체', '<em>ALL</em>') + brands.map(name =>
-      tile(name, image(logos.get(name), '') || `<em class="txt">${esc(name)}</em>`)).join('');
+    const tile = (name, inner, icon) => `<button data-brand="${esc(name)}" aria-pressed="${name === brand}" class="${name === brand ? 'active' : ''}">
+        <i class="${icon ? 'icon' : ''}" data-name="${esc(name)}">${inner}</i><span>${esc(name)}</span></button>`;
+    $('#ssbrands').innerHTML = tile('전체', '<em>ALL</em>') + brands.map(name => {
+      if (logos.has(name)) return tile(name, image(logos.get(name), ''));
+      const icon = siteIcon(name);
+      return tile(name, icon ? image(icon, '') : `<em class="txt">${esc(name)}</em>`, !!icon);
+    }).join('');
     $('#ssshoe').innerHTML = cat === '용품' && type === '골프화'
       ? buttons(['전체', '스파이크', '스파이크리스', '미확인'], shoe, 'shoe') : '';
     if (!$('#ssguidepanel').hidden) guide();
@@ -315,10 +321,23 @@ SL.route('store', (view, params) => {
         <small class="ss-brand">${esc(p.brand)}</small>
         <button class="ss-name" data-detail="${id}">${esc(p.name)}</button>
         <span class="ss-sub">${esc(p.type)}${['남성', '여성'].includes(p.sex) && p.cat !== '용품' ? ' · ' + esc(p.sex) : ''}</span>
-        <strong class="${p.price == null ? 'na' : ''}">${p.price == null ? '공식몰에서 확인' : priceLabel(p)}</strong>
+        <strong class="${p.price == null ? 'na' : ''}">${p.price == null ? '공식몰에서 확인' : money.format(p.price) + '원'}</strong>
+        ${p.priceRef ? `<small class="ss-ref">참고가 · ${esc(p.priceRef)}</small>` : ''}
       </article>`;
-    }).join('') || '<p class="ss-empty">조건에 맞는 상품이 없어요.<br><small>필터를 바꾸거나 검색어를 지워 보세요.</small></p>';
+    }).join('') || (brand !== '전체' && BRAND_SITES[brand] ? brandCard(brand)
+      : '<p class="ss-empty">조건에 맞는 상품이 없어요.<br><small>필터를 바꾸거나 검색어를 지워 보세요.</small></p>');
     $('#ssmore').hidden = list.length <= limit;
+  }
+
+  // 아직 상품을 등록하지 않은 브랜드: 공식몰과 쇼핑 검색으로 연결
+  function brandCard(name) {
+    const url = BRAND_SITES[name].url, icon = siteIcon(name);
+    return `<div class="ss-brandcard">
+      <i data-name="${esc(name)}">${icon ? image(icon, '') : `<em class="txt">${esc(name)}</em>`}</i><small>BRAND</small><b>${esc(name)}</b>
+      <p>아직 SwingLab 셀렉트에 등록된 상품이 없어요.<br>${url ? '브랜드 공식 사이트에서 최신 상품과 가격을 확인하세요.' : '쇼핑 검색으로 최신 상품과 가격을 확인하세요.'}</p>
+      ${url ? `<a class="ss-cta" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(name)} 공식 사이트 보기</a>` : ''}
+      <a class="ss-sublink" href="https://search.shopping.naver.com/search/all?query=${encodeURIComponent(name + ' 골프')}" target="_blank" rel="noopener noreferrer">네이버쇼핑에서 찾기 →</a>
+    </div>`;
   }
 
   function detailAddress(key) {
@@ -341,12 +360,12 @@ SL.route('store', (view, params) => {
         <div class="ss-detail-brand">${image(p.logo, p.brand) && `<span class="ss-logo">${image(p.logo, p.brand)}</span>`}<small>${esc(p.brand)}</small></div>
         <h2 id="ssdetail-title">${esc(p.name)}</h2>
         <p class="ss-meta-line">${esc(p.type)}${['남성', '여성', '공용'].includes(p.sex) ? ' · ' + esc(p.sex) : ''}${p.sku ? ' · ' + esc(p.sku) : ''}</p>
-        <strong class="ss-detail-price ${p.price == null ? 'na' : ''}">${p.price == null ? '가격은 공식몰에서 확인' : priceLabel(p)}</strong>
+        <strong class="ss-detail-price ${p.price == null ? 'na' : ''}">${p.price == null ? '가격은 공식몰에서 확인' : money.format(p.price) + '원'}${p.priceRef ? '<small>참고가</small>' : ''}</strong>
         ${p.description ? `<p class="ss-desc">${esc(p.description)}</p>` : ''}
         <a class="ss-cta" href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">공식 상품 페이지에서 보기</a>
         <div class="ss-detail-links">${p.source !== p.url ? `<a href="${esc(p.source)}" target="_blank" rel="noopener noreferrer">확인 출처</a>` : ''}
           <button id="ssshare">링크 복사</button><span id="ssshare-status" role="status"></span></div>
-        <p class="ss-note">${p.price == null ? '' : '국내 공식 페이지 표시 가격 · '}${esc(p.checked || checked)}</p></div>`
+        <p class="ss-note">${p.priceRef ? `참고가는 ${esc(p.priceRef)} 기준이에요. 공식 판매가는 매장·피팅에 따라 다를 수 있어요.` : `${p.price == null ? '' : '국내 공식 페이지 표시 가격 · '}${esc(p.checked || checked)}`}</p></div>`
       : '<h2 id="ssdetail-title">상품 정보가 없습니다</h2><p>카탈로그에서 상품을 다시 선택해 주세요.</p>'}`;
     if (p && !detailAddress(key)) $('#ssshare').hidden = true;
     dialog.showModal();
@@ -452,6 +471,14 @@ SL.route('store', (view, params) => {
     const parent = e.target.parentElement;
     e.target.remove();
     if (parent.matches('.ss-photo, .ss-detail-image')) parent.textContent = '이미지를 불러오지 못했습니다.';
+    if (parent.dataset.name) { parent.className = ''; parent.innerHTML = `<em class="txt">${esc(parent.dataset.name)}</em>`; }
+  }, true);
+  // 사이트 아이콘이 없으면 기본 지구본(16px)이 와서 글자로 대신 보여 줌
+  root.addEventListener('load', e => {
+    const img = e.target;
+    if (img.tagName === 'IMG' && img.parentElement?.classList.contains('icon') && img.naturalWidth < 32) {
+      const box = img.parentElement; box.className = ''; box.innerHTML = `<em class="txt">${esc(box.dataset.name)}</em>`;
+    }
   }, true);
 
   function apply(data, status) {
