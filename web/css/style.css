@@ -563,104 +563,181 @@ table.t td{padding:9px 4px;border-bottom:1px solid var(--line);font-variant-nume
 #pp .pro-portrait > svg{width:24px;height:24px}
 /* Tournament media: preserve layout, restore white circular official logo holder. */
 .schedule-logo .emb{width:clamp(72px,12vw,112px)!important;height:clamp(72px,12vw,112px)!important;max-width:none!important;border-radius:50%!important;background:#fff!important;border:1px solid #bbb!important;overflow:hidden!important}.schedule-logo .event-logo{padding:12%!important;object-fit:contain!important;border-radius:50%!important;box-sizing:border-box}.thero{aspect-ratio:16/9}
-.slshop{display:grid;gap:14px;min-width:0}.slshop button,.slshop select,.slshop input{font:inherit;color:inherit;background:#181818;border:1px solid #353535;border-radius:8px;padding:8px;cursor:pointer}.slshop .active{border-color:#eee;color:#fff;background:#383838}.ss-banner{padding:24px 20px;background:linear-gradient(120deg,#30343a,#111);border-radius:12px;min-height:160px}.ss-banner h2{font-size:clamp(20px,4vw,36px);margin:12px 0 4px;letter-spacing:-1px}.ss-banner p{margin:0 0 12px}.ss-banner .ss-dot{padding:0;width:8px;height:8px;border-radius:50%;margin:10px 5px 0 0}.ss-banner .ss-dot.active{background:#fff}.ss-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.ss-scroll{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}.ss-scroll::-webkit-scrollbar{display:none}.ss-scroll button{flex:none;white-space:nowrap;font-size:12px}#ssbrands button{width:88px;height:36px;padding:2px;background:#fff;color:#111;font-size:11px;overflow:hidden;text-overflow:ellipsis}#ssbrands button.active{box-shadow:inset 0 0 0 2px #777}.ss-tools{display:flex;align-items:center;gap:8px;font-size:11px;flex-wrap:wrap}.ss-tools span{margin-right:auto}.ss-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.ss-grid article{min-width:0;display:flex;flex-direction:column;gap:4px;font-size:12px}.ss-photo{aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#ededed;color:#555;border-radius:8px;text-align:center}.ss-photo svg{width:35%;height:35%}.ss-photo small{font-size:9px}.ss-meta{display:flex;align-items:center;justify-content:space-between;gap:2px}.ss-meta small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ss-meta button{padding:0;border:0;background:none;font-size:17px}.ss-grid article b{min-height:2.8em;overflow-wrap:anywhere}.ss-grid article strong{margin-top:auto;font-size:11px}.ss-grid article small{color:#999}.ss-empty{grid-column:1/-1;text-align:center;color:#aaa;padding:30px 0}.ss-grid .ss-photo small{color:#555}
-#ssguidepanel{background:#181818;border:1px solid #363636;border-radius:14px;padding:16px;margin:12px 0;color:#eee}#ssguidepanel[hidden]{display:none}.ss-guidehead{display:flex;align-items:center;justify-content:space-between}.ss-guidehead h2{font-size:19px;margin:0}.ss-guidehead button{background:transparent;color:white;border:0;font-size:20px}#ssguidepanel article{background:#222;border-radius:10px;padding:10px;margin:8px 0}#ssguidepanel h3{font-size:14px;margin:8px 0}#ssguidepanel p{font-size:12px;line-height:1.6;color:#bdbdbd;margin:6px 0}#ssguidepanel b{font-size:12px}.ss-balllayers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.ss-balllayers svg{width:100%;height:auto}.ss-balllayers article{text-align:center}#ssshoe:empty{display:none}
+/* 스토어 — 편집샵 */
+.slshop{--ink:#F4F2EE;--mute:#8C8F94;--hair:rgba(255,255,255,.12);--paper:#EFEDE8;display:flex;flex-direction:column;gap:0;min-width:0;color:var(--ink)}
+.slshop button,.slshop select,.slshop input{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;border-radius:0}
+.slshop :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.slshop [hidden]{display:none!important}
+.ss-mast{display:flex;align-items:baseline;justify-content:space-between;padding:2px 0 12px;border-bottom:1px solid var(--ink)}
+.ss-mast b{font-size:20px;font-weight:900;letter-spacing:.02em}
+.ss-mast b i{font-style:normal;font-weight:300;letter-spacing:.18em}
+.ss-mast span{font-size:10px;letter-spacing:.22em;color:var(--mute)}
 
-.ss-photo img{width:100%;height:100%;object-fit:contain;border-radius:8px}.ss-name{background:none!important;border:0!important;text-align:left;padding:0!important;color:inherit;font-weight:600;min-height:2.8em;overflow-wrap:anywhere}.slshop #ssdetail{background:#171717;color:#fff;border:1px solid #444;border-radius:16px;width:min(520px,90vw);padding:24px}.slshop #ssdetail::backdrop{background:#000a}.slshop #ssdetail img{width:100%;max-height:280px;object-fit:contain;background:#fff}.slshop #ssdetailclose{float:right}.slshop #ssdetail a{margin-top:16px}#ssbrands button{width:88px;height:36px;padding:2px;overflow:hidden;text-overflow:ellipsis;flex:none}
+/* 배너 */
+.slshop .ss-banner{display:block;margin:16px 0 0;touch-action:pan-y}
+.ss-banner-image{position:relative;display:block;width:100%;aspect-ratio:4/3;background:var(--paper)!important;overflow:hidden}
+.ss-banner-image img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;mix-blend-mode:multiply}
+.ss-kicker{position:absolute;left:16px;top:14px;font-size:11px;font-weight:800;letter-spacing:.24em;color:#111}
+.ss-index{position:absolute;right:16px;bottom:14px;font-size:11px;letter-spacing:.14em;color:#111}
+.ss-banner-copy{padding:16px 0 0}
+.ss-banner-copy h2{font-size:28px;font-weight:800;letter-spacing:-.04em;line-height:1.15}
+.ss-banner-copy p{font-size:13px;color:var(--mute);margin-top:6px}
+.slshop .ss-link{margin-top:12px;font-size:13px;font-weight:700;padding-bottom:2px;border-bottom:1px solid var(--ink)}
+.ss-banner-nav{display:flex;gap:6px;margin-top:18px}
+.slshop .ss-dot{flex:1;height:14px;position:relative}
+.ss-dot::after{content:'';position:absolute;left:0;right:0;top:6px;height:2px;background:var(--hair)}
+.ss-dot.active::after{background:var(--ink)}
 
-/* Store collection banners, cards and comparison */
-.slshop .ss-banner {
-  position: relative;
-  isolation: isolate;
-  display: grid;
-  grid-template-columns: 1.1fr 1fr;
-  align-items: center;
-  gap: 12px;
-  padding: clamp(16px, 4vw, 32px);
-  min-height: 220px;
-  background: linear-gradient(130deg, #202335, #101218);
-  overflow: hidden;
-}
-.ss-banner-image {
-  grid-column: 2;
-  grid-row: 1;
-  aspect-ratio: 1.2;
-  min-width: 0;
-  padding: 10px;
-  border-radius: 12px;
-  background: #f1f2f4;
-}
-.ss-banner-image img { width: 100%; height: 100%; object-fit: contain; }
-.ss-banner-copy { grid-column: 1; grid-row: 1; min-width: 0; }
-.ss-banner-copy small { color: #c6f432; }
-.ss-banner-copy h2 { margin: 5px 0; }
-.ss-banner-copy p { font-size: 13px; color: #e1e4eb; }
-.ss-banner-nav { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; margin-top: 8px; }
-.slshop .ss-banner-nav button { width: 28px; height: 28px; padding: 0; margin: 0; }
-.slshop .ss-banner-nav .ss-dot { border: 0; background: transparent; }
-.ss-banner-nav .ss-dot::after {
-  content: '';
-  display: block;
-  margin: auto;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #a3a9b2;
-}
-.ss-banner-nav .ss-dot.active::after { background: #c6f432; }
-.slshop .ss-photo { width: 100%; padding: 0; overflow: hidden; background: #f1f2f4; color: #303841; }
-.ss-grid .ss-compare-toggle { align-self: start; font-size: 11px; min-height: 32px; }
-.ss-grid .ss-compare-toggle[aria-pressed=true] { border-color: #c6f432; color: #c6f432; }
-.slshop #ssdetail, .slshop #sscomparison {
-  box-sizing: border-box;
-  max-width: calc(100vw - 24px);
-  max-height: calc(100vh - 32px);
-  max-height: calc(100dvh - 32px);
-  margin: auto;
-  background: #171717;
-  color: white;
-  border: 1px solid #555;
-  border-radius: 14px;
-  padding: clamp(12px, 4vw, 24px);
-  overflow: auto;
-}
-.slshop #sscomparison { width: min(92vw, 760px); }
-.slshop #sscomparison::backdrop { background: #000a; }
-#sscompareclose { float: right; }
-#ssdetail-title, #sscomparison-title { overflow-wrap: anywhere; margin-bottom: 12px; }
-.slshop #ssdetail .ss-logo img { width: auto; max-width: 110px; height: 32px; padding: 5px; border-radius: 4px; }
-.ss-detail-image { overflow: hidden; border-radius: 8px; }
-.ss-detail-image:empty { display: none; }
-#ssshare { margin-top: 8px; }
-#ssshare-status { display: block; font-size: 12px; }
-.ss-table-scroll { margin-top: 16px; overflow-x: auto; }
-.ss-table-scroll table { width: 100%; border-collapse: collapse; font-size: 13px; }
-.ss-table-scroll th, .ss-table-scroll td {
-  padding: 8px;
-  border: 1px solid #494949;
-  text-align: left;
-  vertical-align: top;
-}
-.ss-table-scroll th:first-child { min-width: 80px; }
-.ss-table-scroll td { min-width: 118px; }
-.ss-table-scroll img { display: block; width: 110px; height: 95px; object-fit: contain; background: #fff; border-radius: 6px; }
-.slshop :focus-visible { outline: 2px solid #c6f432; outline-offset: 2px; }
-.slshop [hidden] { display: none; }
-@media (max-width: 540px) {
-  .ss-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .ss-balllayers { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-.slshop #ssbrands button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-direction: column;
-  gap: 3px;
-  height: 50px;
-  padding: 4px;
-}
-#ssbrands button img { width: 68px; height: 20px; object-fit: contain; }
-#ssbrands button span { width: 100%; overflow: hidden; text-overflow: ellipsis; }
+/* 카테고리 탭 */
+.ss-tabs{display:grid;grid-template-columns:repeat(3,1fr);margin-top:26px;border-bottom:1px solid var(--hair)}
+.slshop .ss-tabs button{padding:10px 0 12px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:15px;font-weight:600;color:var(--mute);position:relative}
+.ss-tabs button small{font-size:9px;letter-spacing:.22em;font-weight:700}
+.slshop .ss-tabs button.active{color:var(--ink)}
+.ss-tabs button.active::after{content:'';position:absolute;left:22%;right:22%;bottom:-1px;height:2px;background:var(--ink)}
+
+/* 검색 */
+.ss-search{display:flex;align-items:center;gap:10px;margin-top:16px;padding:0 2px 10px;border-bottom:1px solid var(--hair);color:var(--mute)}
+.ss-search svg{width:18px;height:18px;flex:none}
+.slshop .ss-search input{flex:1;min-width:0;font-size:14px;color:var(--ink);outline:0}
+.ss-search input::placeholder{color:#5f646b}
+
+/* 세부 분류 · 브랜드 */
+.ss-scroll{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -18px;padding:0 18px}
+.ss-scroll::-webkit-scrollbar{display:none}
+.ss-types{margin-top:14px;gap:18px}
+.ss-types:empty{display:none}
+.slshop .ss-types button{flex:none;white-space:nowrap;font-size:13px;color:var(--mute);padding:4px 0;border-bottom:1.5px solid transparent}
+.slshop .ss-types button.active{color:var(--ink);font-weight:700;border-color:var(--ink)}
+.ss-brandhead{display:flex;align-items:center;justify-content:space-between;margin-top:24px}
+.ss-brandhead>b{font-size:11px;letter-spacing:.24em}
+.ss-sex{display:flex;gap:2px}
+.slshop .ss-sex button{font-size:12px;color:var(--mute);padding:2px 6px}
+.slshop .ss-sex button+button{border-left:1px solid var(--hair)}
+.slshop .ss-sex button.active{color:var(--ink);font-weight:700}
+.ss-brands{margin-top:12px;gap:10px}
+.slshop .ss-brands button{flex:none;width:68px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.ss-brands i{display:grid;place-items:center;width:68px;height:68px;border-radius:50%;background:#fff;overflow:hidden;box-shadow:0 0 0 1px var(--hair);transition:box-shadow .15s}
+.ss-brands i img{width:46px;height:28px;object-fit:contain}
+.ss-brands i em{font-style:normal;font-size:12px;font-weight:900;letter-spacing:.12em;color:#111}
+.ss-brands i em.txt{font-size:10px;letter-spacing:-.02em;line-height:1.15;padding:0 6px;text-align:center;word-break:keep-all}
+.ss-brands span{width:100%;font-size:10.5px;color:var(--mute);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.slshop .ss-brands button.active i{box-shadow:0 0 0 2px var(--bg),0 0 0 3.5px var(--ink)}
+.slshop .ss-brands button.active span{color:var(--ink);font-weight:700}
+
+/* 도구 줄 */
+.ss-tools{display:flex;align-items:center;gap:14px;margin-top:22px;padding:12px 0;border-top:1px solid var(--hair);border-bottom:1px solid var(--hair);font-size:12px}
+.ss-tools #sscount{margin-right:auto;font-size:10px;letter-spacing:.2em;color:var(--mute)}
+.ss-tools #sscount b{font-size:13px;letter-spacing:0;color:var(--ink);margin-right:2px}
+.slshop .ss-tools button{color:var(--mute)}
+.slshop .ss-tools button.active,.slshop .ss-tools button[aria-expanded=true]{color:var(--ink);font-weight:700}
+.slshop .ss-tools select{color:var(--ink);font-size:12px;appearance:none;-webkit-appearance:none;padding-right:14px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23F4F2EE' stroke-width='1.4'/%3E%3C/svg%3E") right center no-repeat}
+.ss-tools select option{color:#111}
+
+/* 상품 그리드 */
+.ss-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 10px;margin-top:18px}
+@media (min-width:600px){.ss-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.ss-grid article{min-width:0;display:flex;flex-direction:column;font-size:12px}
+.ss-photo-wrap{position:relative}
+.slshop .ss-photo{display:grid;place-items:center;width:100%;aspect-ratio:1;background:var(--paper);overflow:hidden}
+.ss-photo img{width:100%;height:100%;object-fit:cover;mix-blend-mode:multiply;transition:transform .35s}
+.ss-photo:active img{transform:scale(1.04)}
+.ss-photo small{font-size:9px;letter-spacing:.2em;color:#9a988f}
+.slshop .ss-heart{position:absolute;right:6px;top:6px;width:32px;height:32px;display:grid;place-items:center;color:#222}
+.slshop .ss-heart.on{color:#E5484D}
+.slshop .ss-cmp{position:absolute;left:8px;bottom:8px;font-size:10.5px;font-weight:600;color:#222;background:rgba(255,255,255,.8);padding:4px 7px;border-radius:2px;opacity:.85}
+.slshop .ss-cmp[aria-pressed=true]{background:#111;color:#fff;opacity:1}
+.ss-brand{margin-top:10px;font-size:11px;font-weight:800;letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.slshop .ss-name{margin-top:3px;text-align:left;font-size:12.5px;line-height:1.4;color:#cfcdc8;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.8em}
+.ss-sub{margin-top:4px;font-size:11px;color:var(--mute)}
+.ss-grid strong{margin-top:6px;font-size:14px;font-weight:800;letter-spacing:-.01em}
+.ss-grid strong.na{font-size:11.5px;font-weight:500;color:var(--mute)}
+.ss-empty{grid-column:1/-1;text-align:center;color:var(--mute);padding:48px 0;font-size:14px;line-height:1.7}
+.ss-empty small{font-size:12px}
+.slshop #ssmore{margin:28px auto 0;width:100%;padding:14px 0;border:1px solid var(--hair);font-size:13px;font-weight:600}
+
+/* 맞춤 추천 · 안내 */
+.ss-fit{display:grid;gap:4px;margin-top:36px;padding:22px 20px;background:var(--accent);color:#0B0D10}
+.ss-fit small{font-size:10px;font-weight:800;letter-spacing:.24em}
+.ss-fit b{font-size:20px;letter-spacing:-.03em;margin-top:4px}
+.ss-fit span{font-size:12.5px;opacity:.75}
+.ss-fit em{font-style:normal;font-size:12.5px;font-weight:700;margin-top:10px}
+.ss-note{margin-top:18px;font-size:11px;line-height:1.6;color:#5f646b}
+
+/* 구매 가이드 */
+#ssguidepanel{margin-top:14px;padding:18px 0;border-bottom:1px solid var(--hair)}
+.ss-guidehead{display:flex;align-items:flex-start;justify-content:space-between}
+.ss-guidehead h2{font-size:20px;letter-spacing:-.03em}
+.ss-guidehead h2 small,#sscomparison-title small{display:block;font-size:10px;letter-spacing:.24em;color:var(--mute);margin-bottom:4px}
+.slshop .ss-guidehead button{font-size:18px;color:var(--mute)}
+#ssguidepanel article{padding:12px 0;border-top:1px solid var(--hair)}
+#ssguidepanel h3{font-size:14px;margin:12px 0 6px}
+#ssguidepanel article h3{margin:0 0 4px}
+#ssguidepanel b{font-size:12.5px}
+#ssguidepanel p{font-size:12.5px;line-height:1.65;color:var(--mute);margin-top:4px}
+#ssguidepanel .ss-scroll{margin-top:10px}
+#ssguidepanel .ss-scroll button{flex:none;font-size:12px;padding:6px 12px;border:1px solid var(--hair);border-radius:999px;color:var(--mute)}
+#ssguidepanel .ss-scroll button.active{color:#111;background:var(--ink);border-color:var(--ink)}
+.ss-balllayers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
+.ss-balllayers article{text-align:center;border:0!important}
+.ss-balllayers svg{width:100%;height:auto}
+.ss-balllayers p{font-size:11px!important}
+
+/* 상세 · 비교 시트 */
+.slshop dialog{box-sizing:border-box;margin:auto auto 0;width:100%;max-width:560px;max-height:92vh;max-height:92dvh;padding:0;border:0;border-radius:18px 18px 0 0;background:#111214;color:var(--ink);overflow:auto}
+@media (min-width:600px){.slshop dialog{margin:auto;border-radius:16px}}
+.slshop dialog::backdrop{background:rgba(0,0,0,.6);backdrop-filter:blur(3px)}
+.slshop .ss-x{position:absolute;top:12px;right:12px;margin:0;width:34px;height:34px;border-radius:50%;background:rgba(17,17,17,.75);color:#fff;font-size:15px;z-index:2}
+.ss-detail-image{display:grid;place-items:center;aspect-ratio:1;background:var(--paper)}
+.slshop .ss-x:focus-visible{outline:1px solid rgba(255,255,255,.5);outline-offset:2px}
+.ss-detail-image img{width:100%;height:100%;object-fit:cover;mix-blend-mode:multiply}
+.ss-detail-image:empty{display:none}
+.ss-detail-body{padding:20px 20px 26px}
+.ss-detail-brand{display:flex;align-items:center;gap:8px}
+.ss-detail-brand small{font-size:12px;font-weight:800;letter-spacing:.06em}
+.ss-logo img{display:block;height:22px;width:auto;max-width:80px;object-fit:contain;background:#fff;padding:3px 6px;border-radius:3px}
+#ssdetail-title{font-size:21px;line-height:1.3;letter-spacing:-.03em;margin-top:8px;overflow-wrap:anywhere}
+.ss-meta-line{font-size:12px;color:var(--mute);margin-top:6px}
+.ss-detail-price{display:block;font-size:20px;font-weight:800;margin-top:14px}
+.ss-detail-price.na{font-size:14px;font-weight:500;color:var(--mute)}
+.ss-desc{font-size:13px;line-height:1.7;color:#cfcdc8;margin-top:14px;padding-top:14px;border-top:1px solid var(--hair)}
+.ss-cta{display:block;margin-top:20px;padding:15px 0;text-align:center;background:var(--ink);color:#111;font-weight:800;font-size:14px}
+.ss-detail-links{display:flex;align-items:center;justify-content:center;gap:16px;margin-top:12px;font-size:12px;color:var(--mute)}
+.ss-detail-links a,.slshop .ss-detail-links button{color:var(--mute);border-bottom:1px solid currentColor}
+#ssshare-status{font-size:11px}
+.ss-detail-body .ss-note{text-align:center}
+#sscomparison{padding:20px}
+#sscomparison .ss-x{top:16px;right:16px}
+#sscomparison-title{font-size:20px;letter-spacing:-.03em;margin-bottom:12px}
+.ss-table-scroll{margin-top:16px;overflow-x:auto}
+.ss-table-scroll table{width:100%;border-collapse:collapse;font-size:12.5px}
+.ss-table-scroll th,.ss-table-scroll td{padding:10px 8px;border-bottom:1px solid var(--hair);text-align:left;vertical-align:top}
+.ss-table-scroll thead th{font-weight:700}
+.ss-table-scroll tbody th{color:var(--mute);font-weight:500;min-width:72px}
+.ss-table-scroll td{min-width:118px}
+.ss-table-scroll img{display:block;width:110px;height:110px;object-fit:contain;background:var(--paper);margin-bottom:8px}
+.ss-table-scroll a.btn{display:inline;padding:0;background:none;border:0;border-bottom:1px solid currentColor;font-size:12px;height:auto}
+
+/* 스토어 — 내 스윙 맞춤 */
+.sf-intro{padding:22px 0 4px}
+.sf-intro h2{font-size:28px;line-height:1.2;letter-spacing:-.04em;font-weight:800}
+.sf-intro p{font-size:13px;color:var(--mute);margin-top:8px}
+.sf #scat{margin-top:18px;padding-bottom:12px;border-bottom:1px solid var(--hair)}
+.sf-basis{margin-top:16px;font-size:11px;letter-spacing:.06em;color:var(--mute)}
+.sf-item{display:grid;grid-template-columns:34px 1fr;gap:4px;padding:18px 0;border-bottom:1px solid var(--hair)}
+.sf-no{font-size:13px;font-weight:300;color:var(--mute);letter-spacing:.04em;padding-top:2px}
+.sf-why{display:inline-block;font-size:11px;font-weight:700;color:var(--accent);margin-bottom:6px}
+.sf-item h3{display:flex;align-items:center;gap:8px;font-size:16px;letter-spacing:-.02em}
+.sf-ic svg{width:18px;height:18px;color:var(--mute)}
+.sf-item p{font-size:13px;line-height:1.65;color:#cfcdc8;margin-top:6px}
+.sf-item p.sf-use{font-size:12px;color:var(--mute)}
+.sf-use b{font-size:9.5px;letter-spacing:.2em;color:var(--ink);margin-right:8px}
+.sf-shop{display:flex;gap:16px;margin-top:12px}
+.sf-shop a{font-size:12px;font-weight:700;border-bottom:1px solid var(--ink);padding-bottom:1px}
+.sf-empty{margin-top:18px;padding:24px 20px;background:var(--paper);color:#111}
+.sf-empty b{font-size:18px;letter-spacing:-.03em}
+.sf-empty p{font-size:13px;color:#555;margin-top:6px;line-height:1.6}
+.sf-empty .ss-cta{background:#111;color:#fff;margin-top:16px}
+.sf-back{display:block;margin-top:28px;font-size:13px;font-weight:700}
 
 /* 샷 데이터 */
 .sd{margin-top:16px}
