@@ -739,6 +739,20 @@ table.t td{padding:9px 4px;border-bottom:1px solid var(--line);font-variant-nume
 .sf-empty .ss-cta{background:#111;color:#fff;margin-top:16px}
 .sf-back{display:block;margin-top:28px;font-size:13px;font-weight:700}
 
+/* 참고가 · 브랜드 카드 */
+.ss-ref{margin-top:2px;font-size:10.5px;color:var(--mute)}
+.ss-detail-price small{margin-left:8px;font-size:11px;font-weight:600;color:var(--mute);border:1px solid var(--hair);padding:2px 6px;vertical-align:middle}
+.ss-brands i.icon img{width:38px;height:38px;object-fit:contain}
+.ss-brandcard{grid-column:1/-1;display:grid;justify-items:center;text-align:center;gap:6px;padding:34px 20px 28px;background:var(--paper);color:#111}
+.ss-brandcard i{display:grid;place-items:center;width:72px;height:72px;border-radius:50%;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.08);overflow:hidden;margin-bottom:6px}
+.ss-brandcard i img{width:44px;height:44px;object-fit:contain}
+.ss-brandcard small{font-size:10px;letter-spacing:.24em;font-weight:800;color:#777}
+.ss-brandcard b{font-size:22px;letter-spacing:-.03em}
+.ss-brandcard p{font-size:13px;line-height:1.6;color:#555}
+.ss-brandcard .ss-cta{width:100%;background:#111;color:#fff;margin-top:12px}
+.ss-brandcard .ss-sublink{font-size:12.5px;font-weight:700;margin-top:6px;border-bottom:1px solid #111}
+.ss-brandcard i em{font-style:normal;font-size:12px;font-weight:900;color:#111;padding:0 6px;word-break:keep-all;text-align:center}
+
 /* 샷 데이터 */
 .sd{margin-top:16px}
 .sd-sec{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;margin:14px 0 8px}
