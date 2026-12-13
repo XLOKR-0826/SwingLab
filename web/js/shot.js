@@ -76,7 +76,7 @@
   // 어드레스 프레임에서 볼 찾기: 발목 근처의 밝고 둥근 점
   // body = { ank:[[x,y],[x,y]] (픽셀), T: 몸통 길이(픽셀) }
   // after = 스윙이 끝난 뒤 화면: 그때 사라진 점이 친 볼 (매트 위 다른 볼·티·기계와 구분)
-  S.findBall = (F, body, after) => {
+  S.findBall = (F, body, after, early) => {
     const { W, L, w, h } = F, T = body.T;
     const ax0 = Math.min(body.ank[0][0], body.ank[1][0]), ax1 = Math.max(body.ank[0][0], body.ank[1][0]);
     const ay = Math.max(body.ank[0][1], body.ank[1][1]);
@@ -99,13 +99,27 @@
     const mask = new Uint8Array(w * h);
     let c = null;
     // ① 스윙 전후로 사라진 무채색 점 = 친 볼 (매트 위 다른 볼·티·기계와 구분)
-    if (after) {
+    // 볼은 흰색: 어드레스 화면에서 덩어리 가운데가 어두우면(검은 신발 등) 감점
+    const dark = (b, d) => {
+      const r = Math.max(1, Math.round(0.3 * d)); let sum = 0, n = 0;
+      for (let y = Math.round(b.y) - r; y <= Math.round(b.y) + r; y++) for (let x = Math.round(b.x) - r; x <= Math.round(b.x) + r; x++)
+        if (x >= 0 && y >= 0 && x < w && y < h) { sum += L[y * w + x]; n++; }
+      return n ? Math.max(0, 1 - (sum / n) / 170) : 0;
+    };
+    const gone = (G, s) => F.C[s] < 80 && (G.C[s] - F.C[s] > 18 || L[s] - G.L[s] > 25);
+    // 임팩트 직후 장면이 있으면 그때도 사라진 점만 (피니시 때 발이 돌아가며 흰 신발이 볼처럼 잡히는 것 방지)
+    if (after && early) {
+      for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const s = y * w + x; if (gone(after, s) && gone(early, s)) mask[s] = 1; }
+      c = pick(mask, dark);
+    }
+    if (!c && after) {
+      mask.fill(0);
       for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
         const s = y * w + x;
         // 볼은 매트·잔디보다 채도가 낮거나 밝음
-        if (F.C[s] < 80 && (after.C[s] - F.C[s] > 18 || L[s] - after.L[s] > 25)) mask[s] = 1;
+        if (gone(after, s)) mask[s] = 1;
       }
-      c = pick(mask);
+      c = pick(mask, dark);
     }
     // ② 못 찾으면 주변보다 밝은 둥근 점
     if (!c) {
@@ -241,7 +255,9 @@
     // ① 어드레스에서 볼 찾기 — 임팩트 직전 몇 프레임도 확인 (어드레스 때 클럽헤드가 볼을 가리는 경우)
     const bg = lumOf(await frameAt(SL.ft(rec, ph.idx.address)));
     const end = lumOf(await frameAt(SL.ft(rec, ph.idx.finish)));
-    const ball = S.findBall(bg, body, end);
+    const iE = Math.min(ph.idx.finish, ph.idx.impact + Math.max(2, Math.round(0.06 * (rec.fps || 30) * slow)));
+    const early = iE > ph.idx.impact ? lumOf(await frameAt(SL.ft(rec, iE))) : null;
+    const ball = S.findBall(bg, body, end, early);
     if (!ball) { shot.notes.push('볼을 찾지 못했어요 — 볼이 화면 아래쪽에 잘 보이게 찍어 주세요'); return shot; }
     shot.ball0 = { x: ball.x / W, y: ball.y / H, d: ball.d / W };
     const pxPerM = ball.d / BALL_M;
@@ -300,7 +316,14 @@
     const fr = rec.frames, imp = ph.idx.impact;
     const real = (i) => fr[i].club && fr[i].clubSrc !== 'fill';
     if (rec.view === 'front') {
-      const ids = []; for (let i = Math.max(0, imp - 5); i <= Math.min(fr.length - 1, imp + 1); i++) if (real(i)) ids.push(i);
+      const ids = [];
+      for (let i = Math.max(0, imp - 5); i <= Math.min(fr.length - 1, imp + 1); i++) {
+        if (!real(i)) continue;
+        // 프레임레이트가 일정하지 않은 영상은 같은 장면이 두 번 들어감 → 그대로 두면 0과 두 배 속도가 번갈아 나옴
+        const p = ids.length ? fr[ids[ids.length - 1]].club : null;
+        if (p && Math.abs(fr[i].club[0] - p[0]) < 1e-4 && Math.abs(fr[i].club[1] - p[1]) < 1e-4) continue;
+        ids.push(i);
+      }
       const sps = [];
       for (let k = 1; k < ids.length; k++) {
         const a = fr[ids[k - 1]], b = fr[ids[k]];
@@ -312,7 +335,7 @@
         if (ok.length) shot.headSpeed = +ok[ok.length - 1].toFixed(1);
         if (shot.ballSpeed && shot.headSpeed) {
           const sm = shot.ballSpeed / shot.headSpeed;
-          if (sm > 0.9 && sm < 1.65) shot.smash = +sm.toFixed(2);
+          if (sm >= 1 && sm < 1.65) shot.smash = +sm.toFixed(2);
           else shot.notes.push('볼·헤드 속도 비율이 범위를 벗어나 스매시 팩터는 빼 두었어요');
         }
       } else if (!rec.clubVer) shot.notes.push('헤드 스피드는 클럽헤드 인식을 켠 분석에서 나와요 (MY → 클럽헤드 인식)');

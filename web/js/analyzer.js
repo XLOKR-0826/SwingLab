@@ -265,6 +265,47 @@
     return { idx, t, finishStable: finish < n - 1 };
   };
 
+  // 임팩트 보정: 손이 가장 낮은 순간은 실제 임팩트보다 조금 이를 수 있음(특히 정면·슬로모션)
+  // → 클럽헤드가 실제로 잡힌 프레임 중 어드레스 높이(볼 위치)까지 내려온 가장 낮은 순간으로 옮김
+  // 탑: 손이 가장 높은 순간보다 클럽헤드가 멈췄다 돌아서는 순간이 실제 탑에 가까움 (헤드는 손보다 늦게 멈춤)
+  A.refineTop = (rec) => {
+    const ph = rec.phases, fr = rec.frames; if (!ph || !fr) return false;
+    const real = i => fr[i] && fr[i].club && fr[i].clubSrc !== 'fill';
+    const k = Math.max(2, Math.round(0.15 * rec.fps * (rec.slow || 1)));
+    const hi = Math.min(ph.idx.top + k, Math.floor((ph.idx.top + ph.idx.impact) / 2));
+    const g = Math.max(1, Math.round(0.02 * rec.fps * (rec.slow || 1)));
+    let best = -1, bv = Infinity;
+    for (let i = ph.idx.top; i <= hi; i++) {
+      if (!real(i) || !real(i - g) || !real(i + g)) continue;
+      const a = fr[i - g].club, b = fr[i + g].club, v = Math.hypot((b[0] - a[0]) * (rec.ar || 1), b[1] - a[1]);
+      if (v < bv) { bv = v; best = i; }
+    }
+    if (best <= ph.idx.top) return false;
+    const idx = ph.idx; idx.top = best;
+    if (idx.downswing <= best) idx.downswing = Math.round((best + idx.impact) / 2);
+    for (const key of ['top', 'downswing']) ph.t[key] = +((fr[idx[key]] && fr[idx[key]].t != null ? fr[idx[key]].t : idx[key] / rec.fps)).toFixed(3);
+    ph.topSrc = 'club'; return true;
+  };
+
+  A.refineImpact = (rec) => {
+    const ph = rec.phases, fr = rec.frames; if (!ph || !fr) return false;
+    const real = i => fr[i] && fr[i].club && fr[i].clubSrc !== 'fill';
+    const near = (c, r) => { for (let d = 0; d <= r; d++) for (const i of [c - d, c + d]) if (real(i)) return fr[i].club; return null; };
+    const a0 = near(ph.idx.address, 3); if (!a0) return false;
+    const k = Math.max(3, Math.round(0.12 * rec.fps * (rec.slow || 1)));
+    let best = -1;
+    for (let i = ph.idx.top + 1; i <= Math.min(fr.length - 1, ph.idx.impact + k); i++)
+      if (real(i) && (best < 0 || fr[i].club[1] > fr[best].club[1])) best = i;
+    if (best < 0 || best === ph.idx.impact || fr[best].club[1] < a0[1] - 0.05) return false;
+    const idx = ph.idx; idx.impact = best;
+    if (idx.downswing >= best) idx.downswing = Math.round((idx.top + best) / 2);
+    if (idx.follow <= best) idx.follow = Math.min(fr.length - 1, best + Math.max(2, Math.round(0.12 * rec.fps * (rec.slow || 1))));
+    if (idx.finish <= idx.follow) idx.finish = Math.min(fr.length - 1, idx.follow + 2);
+    for (const key of ['downswing', 'impact', 'follow', 'finish']) ph.t[key] = +((fr[idx[key]] && fr[idx[key]].t != null ? fr[idx[key]].t : idx[key] / rec.fps)).toFixed(3);
+    ph.impactSrc = 'club';
+    return true;
+  };
+
   A.tempo = (ph, fps, slow = 1) => {
     if (!ph) return null;
     const back = (ph.idx.top - ph.idx.address) / fps / slow;
@@ -596,6 +637,8 @@
       catch (e) { console.warn('club', e); rec.clubErr = String(e.message || e); }
       finally { SL.clubnet.release(); }
     }
+    const ri = A.refineImpact(rec), rt = A.refineTop(rec);
+    if (ri || rt) rec.tempo = A.tempo(rec.phases, rec.fps, rec.slow || 1);
     rec.diagnosis = A.diagnose(rec); rec.diagVer = 2;
     delete rec.guides;   // 다시 분석하면 보조선도 새로 계산
     rec.analyzed = true;
