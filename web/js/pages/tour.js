@@ -49,8 +49,17 @@
     return videos.get(k);
   };
   const logoFields = o => [o?.imageGameLogo,o?.gameLogoUrl,o?.gameLogo,o?.logo,o?.logos?.[0],o?.tournamentLogo].map(imageURL).find(Boolean);
-  const eventMeta = (e) => { const c=e.competitions?.[0]||{}, v=c.venue||e.venue||{}, w=c.competitors?.find(p=>p.winner===true); return {course:v.fullName||v.name||c.course?.name||e.course?.name||"",location:[v.address?.city,v.address?.state||v.address?.country].filter(Boolean).join(", "),prize:e.purse?.value||c.purse?.value||e.purse||c.purse||null,winner:w?.athlete?.displayName||""}; };
+  const eventMeta = (e) => { const c=e.competitions?.[0]||{}, cs=e.courses?.[0]||{}, v=c.venue||e.venue||{}, ad=v.address||cs.address||{}, w=c.competitors?.find(p=>p.winner===true); return {course:v.fullName||v.name||c.course?.name||e.course?.name||cs.name||"",location:[ad.city,ad.state||ad.country].filter(Boolean).join(", "),prize:e.purse?.value||c.purse?.value||e.purse||c.purse||null,winner:w?.athlete?.displayName||""}; };
   const eventDetail = async (lg,id) => { const k=lg+id; if(!details.has(k)) details.set(k,fetch(`https://sports.core.api.espn.com/v2/sports/golf/leagues/${lg}/events/${encodeURIComponent(id)}?lang=en&region=us`,{signal:AbortSignal.timeout(9000)}).then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).catch(()=>null)); return details.get(k); };
+  // 우승자: 끝난 대회의 1위(order 1) 선수 — 이름은 선수 정보 주소를 한 번 더 읽어서 가져옴
+  const athletes = new Map();
+  const winnerOf = async (e) => {
+    const w = (e?.competitions?.[0]?.competitors || []).find(x => x.order === 1); if (!w) return null;
+    const ref = w.athlete?.$ref ? w.athlete.$ref.replace(/^http:/, 'https:') : '';
+    let name = w.athlete?.displayName || '';
+    if (!name && ref) { if (!athletes.has(ref)) athletes.set(ref, fetch(ref, { signal: AbortSignal.timeout(9000) }).then(r => r.ok ? r.json() : null).catch(() => null)); const a = await athletes.get(ref); name = a?.displayName || ''; }
+    return name ? { name, prize: Number(w.earnings) || 0 } : null;
+  };
   const thumb = o => [o?.thumbnail,o?.thumbnailUrl,o?.imageUrl,o?.images?.[0],o?.courseImage,o?.gameImage].map(imageURL).find(Boolean) || "";
   const imageURL = (v) => { const u = typeof v === 'string' ? v : v && (v.href || v.url); return typeof u === 'string' && /^https:\/\//i.test(u) ? u : ''; };
   const sourceImage = (o) => o && [o.imageGameLogo, o.imageMember, o.imagePlayer, o.memberImage, o.memberImg, o.winnerImg, o.imageProfile, o.profileImg,o.headshot, o.logo, o.image, o.profileImageUrl, o.profilePhotoUrl, o.photoUrl, o.logoUrl, o.gameLogoUrl, o.gameLogo, o.profileImage, o.profilePhoto, o.imageMemberUrl, o.memberPhoto, o.memberPhotoUrl, o.playerImage, o.playerImageUrl, o.photo, o.imageUrl, o.logos && o.logos[0]].map(imageURL).find(Boolean) || '';
@@ -269,7 +278,7 @@
       const list = schedules[key + season];
       body.innerHTML = `<div class="utabs" id="utab"><button data-u="all" class="${tab==='all'?'on':''}">전체</button><button data-u="up" class="${tab==='up'?'on':''}">예정</button><button data-u="done" class="${tab==='done'?'on':''}">완료</button></div>` + (list === undefined ? '<div class="lbempty">일정 불러오는 중…</div>' : list === false ? '<div class="lbempty">일정 요청 실패 · 잠시 후 다시 열어 주세요.</div>' : (() => {
         const shown = list.filter(c => tab === 'all' || (tab === 'done' ? c.endDate < now : c.endDate >= now));
-        return `<p class="small muted">${season} ${key} · ${shown.length}개 대회</p>` + (shown.length ? shown.map(c => `<article class="schedule-row" ${c.endDate < now && key!=='KLPGA' ? `data-done="${SL.esc(ESPN[key] ? ymd(c.startDate) : c.gid || ymd(c.startDate))}"` : ''}><div class="schedule-info"><span class="schedule-date">${fmtD(c.startDate)} – ${fmtD(c.endDate)}</span><b>${SL.esc(c.label)}${c.endDate < now && key!=='KLPGA'?' ›':''}</b><span>${SL.esc(c.course || '')}</span>${c.location?`<span>${SL.esc(c.location)}</span>`:''}${key==='KLPGA'?`<a href="${T.site}" target="_blank" rel="noopener">공식 경기 결과 ↗</a>`:''}</div><div class="schedule-logo">${emblem(c.label)}</div><div class="schedule-results"><div><small>PURSE</small><strong>${Number(c.prize)>0? (ESPN[key]?'$':'₩')+Number(c.prize).toLocaleString():'—'}</strong></div><div><small>WINNER</small><strong>${SL.esc(c.winner||'—')}</strong></div></div></article>`).join('') : '<div class="lbempty">해당 시즌에 표시할 대회가 없어요.</div>') + `<a class="btn block" href="${T.site}" target="_blank" rel="noopener">공식 사이트</a>`;
+        return `<p class="small muted">${season} ${key} · ${shown.length}개 대회</p>` + (shown.length ? shown.map(c => `<article class="schedule-row" ${c.endDate < now && key!=='KLPGA' ? `data-done="${SL.esc(ESPN[key] ? ymd(c.startDate) : c.gid || ymd(c.startDate))}"` : ''}><div class="schedule-info"><span class="schedule-date">${fmtD(c.startDate)} – ${fmtD(c.endDate)}</span><b>${SL.esc(c.label)}${c.endDate < now && key!=='KLPGA'?' ›':''}</b><span>${SL.esc(c.course || '')}</span>${c.location?`<span>${SL.esc(c.location)}</span>`:''}${key==='KLPGA'?`<a href="${T.site}" target="_blank" rel="noopener">공식 경기 결과 ↗</a>`:''}</div><div class="schedule-logo">${emblem(c.label)}</div><div class="schedule-results"><div><small>PURSE</small><strong>${Number(c.prize)>0? (ESPN[key]?'$':'₩')+Number(c.prize).toLocaleString():'—'}</strong></div><div><small>WINNER</small><strong>${SL.esc(c.winner||'—')}</strong>${c.winnerPrize?`<span class="wprize">$${Number(c.winnerPrize).toLocaleString()}</span>`:''}</div></div></article>`).join('') : '<div class="lbempty">해당 시즌에 표시할 대회가 없어요.</div>') + `<a class="btn block" href="${T.site}" target="_blank" rel="noopener">공식 사이트</a>`;
       })());
 
     };
@@ -291,7 +300,7 @@
       if(k===key && y===season) render();
       if(ESPN[k] && Array.isArray(schedules[cacheKey])) {
         const rows=schedules[cacheKey]; let i=0;
-        Promise.all(Array.from({length:4},async()=>{while(i<rows.length){const c=rows[i++];const e=await eventDetail(ESPN[k],c.gid);if(!e)continue;const m=eventMeta(e);for(const f of Object.keys(m))if(m[f] && (f!=="prize"||Number.isFinite(Number(m[f]))))c[f]=m[f];const logo=logoFields(e);if(logo)eventImages.set(c.label,logo);const t=thumb(e);if(t)eventThumbs.set(c.label,t);if(k===key&&y===season)renderList();}})).catch(()=>{});
+        Promise.all(Array.from({length:4},async()=>{while(i<rows.length){const c=rows[i++];const e=await eventDetail(ESPN[k],c.gid);if(!e)continue;const m=eventMeta(e);for(const f of Object.keys(m))if(m[f] && (f!=="prize"||Number.isFinite(Number(m[f]))))c[f]=m[f];if(!c.winner && c.endDate<day0(new Date())){const w=await winnerOf(e);if(w){c.winner=w.name;if(w.prize)c.winnerPrize=w.prize;}}const logo=logoFields(e);if(logo)eventImages.set(c.label,logo);const t=thumb(e);if(t)eventThumbs.set(c.label,t);if(k===key&&y===season)renderList();}})).catch(()=>{});
       }
       try { if(k==='KPGA') live[k]=await SL.kpga.board(); else if(ESPN[k]) live[k]=await SL.tourLive(k); else live[k]=null; } catch(e) {live[k]=false;}
       if(k===key && y===season) render();
