@@ -10,7 +10,7 @@
       const ph = rec.phases;
       this.el = SL.h(`<div class="sp">
         <div class="sp-stagewrap"><div class="sp-stage">
-          <video loop muted playsinline webkit-playsinline preload="auto"></video>
+          <video loop muted playsinline webkit-playsinline preload="auto"${rec.thumb ? ` poster="${rec.thumb}"` : ''}></video>
           <canvas class="ov"></canvas><canvas class="draw"></canvas>
           <div class="sp-hud"><span class="spd">0.5x</span><span class="phn" style="display:none"></span></div>
         </div></div>
@@ -50,13 +50,26 @@
       SL.drawToolbar(this.layer, SL.$('.draw-tools', this.el));
       this.range = SL.$('input[type=range]', this.el); this.tEl = SL.$('.t', this.el);
       this.bind(); this.bindPhaseSwipe(); if (rec.phases) this.showPhase(0);
-      this.ready = SL.loadVideo(this.v, url).then(() => {
+      this.ready = SL.loadVideo(this.v, url).then(async () => {
         this.v.playbackRate = this.speed; this.fit();
-        // 긴 영상은 스윙 시작 1초 전부터 보여줌
-        const r = this.rec; if (r.t0 > 0.5) this.v.currentTime = Math.max(r.t0, r.phases ? r.phases.t.address - 1 : r.t0);
+        // 긴 영상은 스윙 시작 1초 전부터 보여줌. 시작 프레임을 실제로 디코딩시켜 첫 화면이 검게 남지 않게 함
+        const r = this.rec, t = r.t0 > 0.5 ? Math.max(r.t0, r.phases ? r.phases.t.address - 1 : r.t0) : 0.001;
+        await Promise.race([SL.seek(this.v, t), new Promise(ok => setTimeout(ok, 2500))]);
+        this.v.removeAttribute('poster');      // 썸네일은 로딩 중에만 (탑 장면이라 실제 프레임과 다를 수 있음)
       });
       this.ro = new ResizeObserver(() => this.fit()); this.ro.observe(SL.$('.sp-stagewrap', this.el));
-      const loop = () => { this.paint(); this.raf = requestAnimationFrame(loop); }; loop();
+      // 멈춰 있고 아무것도 안 바뀌면 다시 그리지 않음 (재생이 끊기지 않게 메인 스레드 여유 확보)
+      this._touch = 0;
+      this.el.addEventListener('pointerdown', () => this._touch = performance.now());
+      this.el.addEventListener('pointermove', () => this._touch = performance.now());
+      this.el.addEventListener('click', () => this._touch = performance.now());
+      const loop = () => {
+        const v = this.v, key = [v.currentTime, v.paused, this.ov.width, this.ov.height, this.showTracer, this.showSkel, this.showGuide, this.showPosture, this.source].join('|');
+        if (key !== this._key || performance.now() - this._touch < 600) { this._key = key; this.paint(); }
+        this.raf = requestAnimationFrame(loop);
+      };
+      loop();
+      this.bindStallGuard();
     }
 
     bind() {
@@ -90,6 +103,17 @@
       this.range.addEventListener('input', () => { this.v.pause(); this.v.currentTime = this.range.value / 1000 * (this.v.duration || 0); });
       this.v.addEventListener('play', () => SL.$('[data-a=play]', this.el).innerHTML = SL.icon('pause'));
       this.v.addEventListener('pause', () => SL.$('[data-a=play]', this.el).innerHTML = SL.icon('play'));
+    }
+
+    // 재생 중 디코더가 멈추면(느린 배속에서 가끔 생김) 살짝 밀어서 다시 재생
+    bindStallGuard() {
+      const v = this.v; let last = -1, since = 0;
+      this._stall = setInterval(() => {
+        if (v.paused || v.seeking || document.hidden) { last = -1; return; }
+        if (v.currentTime === last) {
+          if (++since >= 3) { since = 0; const t = v.currentTime; v.currentTime = Math.min(t + 0.002, Math.max(0, (v.duration || 0) - 0.01)); v.play().catch(() => {}); }
+        } else { since = 0; last = v.currentTime; }
+      }, 500);
     }
 
     fit() {
@@ -160,7 +184,7 @@
       if (ph) {
         let cur = null; SL.PHASES.forEach(p => { if (i >= ph.idx[p.key]) cur = p.key; });
         if (i < ph.idx.address) cur = null;
-        hud.style.display = cur ? '' : 'none'; if (cur) hud.textContent = SL.phaseName(cur);
+        if (this._hud !== cur) { this._hud = cur; hud.style.display = cur ? '' : 'none'; if (cur) hud.textContent = SL.phaseName(cur); }
         const ci = SL.PHASES.findIndex(p => p.key === (cur || 'address'));
         this._lastPi = ci;
         if (!v.paused || document.activeElement === this.range) this.showPhase(ci);   // 재생·탐색 중엔 지금 구간을 따라감
@@ -387,7 +411,7 @@
       this.stage.addEventListener('pointerup', end); this.stage.addEventListener('pointercancel', end);
     }
 
-    destroy() { cancelAnimationFrame(this.raf); this.ro.disconnect(); this.layer.destroy(); this.v.pause(); this.v.removeAttribute('src'); this.v.load(); }
+    destroy() { cancelAnimationFrame(this.raf); clearInterval(this._stall); this.ro.disconnect(); this.layer.destroy(); this.v.pause(); this.v.removeAttribute('src'); this.v.load(); }
   }
   SL.SwingPlayer = SwingPlayer;
 })(window.SL);
