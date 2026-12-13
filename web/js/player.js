@@ -59,7 +59,10 @@
       });
       this.ro = new ResizeObserver(() => this.fit()); this.ro.observe(SL.$('.sp-stagewrap', this.el));
       this.ready.catch(() => this.reload());
-      this.v.addEventListener('error', () => { if (!this._reloaded) { this._reloaded = 1; this.reload(); } });
+      this.v.addEventListener('error', () => this.reload());
+      // 몇 초가 지나도 영상 정보조차 못 읽으면(주소가 깨진 경우) 기록에서 영상을 새로 꺼내 다시 연결
+      this._tries = 0;
+      this._watch = setInterval(() => { if (this.v.readyState < 1) this.reload(); else clearInterval(this._watch); }, 5000);
       // 멈춰 있고 아무것도 안 바뀌면 다시 그리지 않음 (재생이 끊기지 않게 메인 스레드 여유 확보)
       this._touch = 0;
       this.el.addEventListener('pointerdown', () => this._touch = performance.now());
@@ -131,6 +134,7 @@
     toggle() {
       const v = this.v;
       if (!v.paused) { v.pause(); return; }
+      if (v.readyState < 1) { this.reload(); SL.toast('영상을 다시 불러오는 중이에요'); return; }
       v.play().catch(async () => {
         try { if (v.readyState < 2) v.load(); await SL.seek(v, v.currentTime || 0.001); await v.play(); }
         catch (_) { SL.toast('영상을 다시 불러오는 중이에요 — 한 번 더 눌러 주세요'); this.reload(); }
@@ -138,8 +142,21 @@
     }
     // 영상이 깨지면 같은 주소로 다시 불러와 이어서 보여줌
     reload() {
-      const v = this.v, t = v.currentTime;
-      this.ready = SL.loadVideo(v, v.currentSrc || v.src).then(() => SL.seek(v, t || 0.001)).catch(() => {});
+      const v = this.v, t = v.currentTime, fresh = v.readyState < 1;
+      if (this._busy) return;
+      if (++this._tries > 4) { clearInterval(this._watch); SL.toast('영상을 읽지 못했어요 — 새로고침 후에도 안 되면 기록을 다시 가져와 주세요'); return; }
+      this._busy = 1;
+      this.ready = (async () => {
+        let src = v.currentSrc || v.src;
+        // 처음부터 못 읽었으면 주소 자체가 문제 → 저장된 기록에서 새 주소를 만듦 (메모리 복사본 / 원본을 번갈아 시도)
+        if (fresh && this.rec.id) {
+          const r = await SL.db.get(this.rec.id);
+          if (r && r.blob) src = this._tries % 2 ? URL.createObjectURL(r.blob) : await SL.blobUrlSafe(r);
+        }
+        await SL.loadVideo(v, src); this.fit();
+        await Promise.race([SL.seek(v, t || (this.rec.phases ? this.rec.phases.t.address : 0.001)), new Promise(ok => setTimeout(ok, 2500))]);
+        v.removeAttribute('poster');
+      })().catch(() => {}).finally(() => { this._busy = 0; });
     }
     setSpeed(s) {
       this.speed = s; this.v.playbackRate = s;
@@ -410,7 +427,7 @@
       this.stage.addEventListener('pointerup', end); this.stage.addEventListener('pointercancel', end);
     }
 
-    destroy() { cancelAnimationFrame(this.raf); clearInterval(this._stall); this.ro.disconnect(); this.layer.destroy(); this.v.pause(); this.v.removeAttribute('src'); this.v.load(); }
+    destroy() { cancelAnimationFrame(this.raf); clearInterval(this._stall); clearInterval(this._watch); this.ro.disconnect(); this.layer.destroy(); this.v.pause(); this.v.removeAttribute('src'); this.v.load(); }
   }
   SL.SwingPlayer = SwingPlayer;
 })(window.SL);
