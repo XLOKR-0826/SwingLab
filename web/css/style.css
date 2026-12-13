@@ -575,18 +575,34 @@ table.t td{padding:9px 4px;border-bottom:1px solid var(--line);font-variant-nume
 
 /* 배너 */
 .slshop .ss-banner{display:block;margin:16px 0 0;touch-action:pan-y}
-.ss-banner-image{position:relative;display:block;width:100%;aspect-ratio:4/3;background:var(--paper)!important;overflow:hidden}
-.ss-banner-image img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;mix-blend-mode:multiply}
-.ss-kicker{position:absolute;left:16px;top:14px;font-size:11px;font-weight:800;letter-spacing:.24em;color:#111}
-.ss-index{position:absolute;right:16px;bottom:14px;font-size:11px;letter-spacing:.14em;color:#111}
-.ss-banner-copy{padding:16px 0 0}
-.ss-banner-copy h2{font-size:28px;font-weight:800;letter-spacing:-.04em;line-height:1.15}
-.ss-banner-copy p{font-size:13px;color:var(--mute);margin-top:6px}
-.slshop .ss-link{margin-top:12px;font-size:13px;font-weight:700;padding-bottom:2px;border-bottom:1px solid var(--ink)}
-.ss-banner-nav{display:flex;gap:6px;margin-top:18px}
-.slshop .ss-dot{flex:1;height:14px;position:relative}
-.ss-dot::after{content:'';position:absolute;left:0;right:0;top:6px;height:2px;background:var(--hair)}
-.ss-dot.active::after{background:var(--ink)}
+/* 광고 배너 */
+.ss-ad{position:relative;height:clamp(330px,64vw,440px);background:var(--ad);color:#111;overflow:hidden;transition:background .6s}
+.ss-ad::before{content:'';position:absolute;right:-18%;top:-22%;width:78%;aspect-ratio:1;border-radius:50%;background:rgba(255,255,255,.55)}
+.slshop .ss-ad-hit{position:absolute;inset:0;display:block;width:100%;text-align:left;background:none;color:inherit;padding:0}
+.ss-ad-copy{position:absolute;left:22px;top:24px;right:40%;z-index:2;display:flex;flex-direction:column;align-items:flex-start;gap:8px;animation:ssAdUp .7s cubic-bezier(.2,.7,.2,1) both}
+.ss-ad .ss-kicker{font-size:10.5px;font-weight:800;letter-spacing:.22em;color:#111}
+.ss-ad-title{font-size:clamp(25px,6.6vw,40px);font-weight:900;letter-spacing:-.055em;line-height:1.08;margin-top:4px}
+.ss-ad-sub{font-size:12.5px;color:#4a4a4a;line-height:1.45}
+.ss-ad-cta{margin-top:10px;background:#111;color:#fff;border-radius:999px;padding:10px 16px 10px 18px;font-size:13px;font-weight:700;display:inline-flex;gap:8px;align-items:center}
+.ss-ad-cta i{font-style:normal;color:var(--accent);transition:transform .25s}
+.ss-ad-hit:hover .ss-ad-cta i{transform:translateX(4px)}
+.ss-ad-visual{position:absolute;right:-3%;bottom:9%;width:60%;height:80%}
+.ss-ad-visual img{width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply;animation:ssAdIn 1s cubic-bezier(.2,.7,.2,1) both}
+.ss-ad-badge{position:absolute;right:16px;top:16px;z-index:2;background:#111;color:var(--accent);font-size:10px;font-weight:800;letter-spacing:.14em;padding:6px 11px;border-radius:999px}
+.ss-ad-price{position:absolute;left:22px;bottom:40px;z-index:2;font-size:17px;font-weight:800;letter-spacing:-.02em;animation:ssAdUp .7s .15s cubic-bezier(.2,.7,.2,1) both}
+.ss-ad-price small{display:block;font-size:9.5px;font-weight:700;letter-spacing:.12em;color:#666;margin-bottom:2px}
+.ss-ad .ss-index{position:absolute;right:22px;bottom:40px;z-index:2;font-size:11px;letter-spacing:.14em;color:#111}
+.ss-ad-bars{position:absolute;left:22px;right:22px;bottom:12px;display:flex;gap:6px;z-index:3}
+.slshop .ss-ad .ss-dot{flex:1;height:16px;position:relative;padding:0}
+.ss-ad .ss-dot::after{content:'';position:absolute;left:0;right:0;top:7px;height:2px;background:rgba(0,0,0,.14)}
+.ss-ad .ss-dot i{position:absolute;left:0;top:7px;height:2px;width:0;background:#111;z-index:1}
+.ss-ad .ss-dot.done i{width:100%}
+.ss-ad .ss-dot.active i{animation:ssFill 5.5s linear forwards}
+.ss-banner.paused .ss-dot.active i{animation-play-state:paused}
+@keyframes ssFill{from{width:0}to{width:100%}}
+@keyframes ssAdIn{from{opacity:0;transform:translateX(28px) scale(.94)}to{opacity:1;transform:none}}
+@keyframes ssAdUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.ss-ad .ss-dot.active i{animation:none;width:100%}.ss-ad-copy,.ss-ad-visual img,.ss-ad-price{animation:none}}
 
 /* 카테고리 탭 */
 .ss-tabs{display:grid;grid-template-columns:repeat(3,1fr);margin-top:26px;border-bottom:1px solid var(--hair)}
