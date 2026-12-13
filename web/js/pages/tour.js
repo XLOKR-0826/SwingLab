@@ -66,11 +66,21 @@
   const sponsors = [
     ['American Express','americanexpress.com'],['AT&T','att.com'],['WM Phoenix','wm.com'],['Genesis','genesis.com'],['제네시스','genesis.com'],['Cognizant','cognizant.com'],['Cadillac','cadillac.com'],['Texas Children','texaschildrens.org'],['Valero','valero.com'],['RBC','rbc.com'],['Zurich','zurich.com'],['CJ CUP','cj.net'],['Valspar','valspar.com'],['Truist','truist.com'],['ONEflight','oneflight.net'],['Charles Schwab','schwab.com'],['Travelers','travelers.com'],['John Deere','deere.com'],['ISCO','isco-pipe.com'],['3M Open','3m.com'],['Sompo','sompo-hd.com'],['Raymond James','raymondjames.com'],['FedEx','fedex.com'],['BMW','bmw.com'],['Hilton','hiltongrandvacations.com'],['Honda','honda.com'],['HSBC','hsbc.com'],['Futu','futuholdings.com'],['LOTTE','lotte.co.kr'],['Ford','ford.com'],['Fortinet','fortinet.com'],['JM Eagle','jmeagle.com'],['셰브론','chevron.com'],['Mizuho','mizuhogroup.com'],['ShopRite','shoprite.com'],['Meijer','meijer.com'],['KPMG','kpmg.com'],['에비앙','evian.com'],['AIG','aig.com'],['CPKC','cpkcr.com'],['FM Championship','fm.com'],['Hanwha','hanwha.com'],['The Standard','standard.com'],['Walmart','walmart.com'],['Dow','dow.com'],['Buick','buick.com'],['Maybank','maybank.com'],['CME Group','cmegroup.com'],['마스터스','masters.com'],['PGA 챔피언십','pgachampionship.com'],['US 오픈','usopen.com'],['US 여자오픈','uswomensopen.com'],['디 오픈','theopen.com'],['THE PLAYERS','theplayers.com'],['Arnold Palmer','arnoldpalmerinvitational.com'],['Memorial Tournament','thememorialtournament.com'],['TOUR Championship','tourchampionship.com'],['ANNIKA','theannika.com']
   ];
+  // 2026 PGA 대회 마크 (img/events/01~49.webp) — 대회 이름 일부로 찾음
+  const PGA_MARKS = ['sony open','american express','farmers insurance','wm phoenix','pebble beach','genesis invitational','cognizant','arnold palmer','puerto rico','players championship','valspar','houston open','valero','masters','rbc heritage','zurich','cadillac','truist','myrtle beach','pga championship','cj cup','charles schwab','memorial','canadian open','u.s. open','travelers','john deere','scottish open','isco','the open','corales','3m open','rocket','wyndham championship','st. jude','bmw championship','tour championship','biltmore','presidents cup','bank of utah','baycurrent','bermuda','mexico open','world wide technology','austin championship','rsm','hero world','q-school','grant thornton'];
+  let markTour = 'PGA';
+  const pgaMark = (n) => {
+    if (markTour !== 'PGA') return '';
+    const t = n.toLowerCase().trim();
+    const i = t === 'the open' || t.startsWith('the open championship') ? 29 : PGA_MARKS.findIndex((k, j) => j !== 29 && t.includes(k));
+    return i < 0 ? '' : 'img/events/' + String(i + 1).padStart(2, '0') + '.webp';
+  };
   const emblem = (name, tag) => {
     const n = name.replace(/\s*\(.*\)$/, '');
     const sponsor = sponsors.find(([label]) => n.toLowerCase().includes(label.toLowerCase()));
-    const im = getImg('ev', n) || eventImages.get(name) || '';
-    return `<span class="emb ${tag || ''}" style="position:relative;overflow:hidden"><span>${im?'': SL.esc(mono(n))}</span>${im ? `<img class="event-logo" src="${SL.esc(im)}" alt="" loading="lazy" onerror="this.remove()">` : ''}</span>`;
+    const own = getImg('ev', n), mark = own ? '' : pgaMark(n);
+    const im = own || mark || eventImages.get(name) || '';
+    return `<span class="emb ${tag || ''}" style="position:relative;overflow:hidden"><span>${im?'': SL.esc(mono(n))}</span>${im ? `<img class="event-logo${mark && im === mark ? ' mark' : ''}" src="${SL.esc(im)}" alt="" loading="lazy" onerror="this.remove()">` : ''}</span>`;
   };
 
   // ---------- ESPN 공개 스코어 데이터 (PGA·LPGA) ----------
@@ -219,6 +229,7 @@
         <span class="pill ${sc(p.total)}">${SL.esc(p.total || '-')}</span><span class="sc ${sc(p.today)}">${SL.esc(p.today)}</span></div>`;
 
     const renderLive = () => {
+      markTour = key;
       const T = SL.TOURS[key], D = season === "2026" || picked ? L() : null, d0 = day0(new Date());
       const evs = (Array.isArray(schedules[key+season]) ? schedules[key+season] : []).map(c=>({id:c.gid,n:c.label,st:c.startDate,en:c.endDate,c:c.course||''}));
       const next = evs.find(e => status(e, d0) === 'live') || evs.find(e => status(e, d0) === 'up') || evs[evs.length-1];
@@ -273,6 +284,7 @@
     };
 
     const renderList = () => {
+      markTour = key;
       SL.$$('#tours button', view).forEach(b => b.classList.toggle('on', b.dataset.t === key));
       const T = SL.TOURS[key], now = day0(new Date()), fv = getL(LS.ev);
       const list = schedules[key + season];
