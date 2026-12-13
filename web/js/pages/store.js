@@ -202,10 +202,16 @@ SL.route('store', (view, params) => {
   } catch (_) {}
 
   const categories = Object.keys(groups);
+  // 스토어 상단 광고 배너 — 5.5초마다 자동으로 넘어감 (터치·마우스 올리면 멈춤)
   const banners = [
-    ['CLUB EDIT', '클럽 컬렉션', '브랜드별 드라이버부터 퍼터까지, 공식 사양 그대로', '클럽'],
-    ['ROUND ESSENTIALS', '라운드 용품', '볼 · 장갑 · 골프화 · 거리측정기 · 골프백', '용품'],
-    ['APPAREL', '골프 어패럴', '필드 위 룩을 완성하는 의류와 액세서리', '어패럴']
+    { k: 'TITLEIST · GT SERIES', t: '비거리의 기준을<br>다시 쓰다', s: 'GTS2 · GTS3 · GTS4 드라이버', cat: '클럽', type: '드라이버', brand: '타이틀리스트', bg: '#E8ECE1', badge: 'NEW',
+      pick: p => p.brand === '타이틀리스트' && p.name === 'GTS2 Driver' },
+    { k: 'TAYLORMADE · Qi4D', t: '더 빠르게,<br>더 멀리', s: 'Qi4D · Qi35 드라이버 컬렉션', cat: '클럽', type: '드라이버', brand: '테일러메이드', bg: '#E3E7EE', badge: 'NEW',
+      pick: p => p.brand === '테일러메이드' && p.name === '테일러메이드 Qi4D 드라이버' },
+    { k: 'CALLAWAY · QUANTUM', t: '퀀텀으로 완성한<br>새로운 관용성', s: '퀀텀 드라이버 · 페어웨이 우드', cat: '클럽', type: '드라이버', brand: '캘러웨이', bg: '#EEE6DC', badge: 'HOT',
+      pick: p => p.brand === '캘러웨이' && p.type === '드라이버' && p.name.includes('트리플다이아몬드') },
+    { k: 'NIKE GOLF', t: '필드 위의<br>에어 맥스', s: '에어 맥스 플러스 G · 조던 1 로우 G', cat: '용품', type: '골프화', brand: '나이키', bg: '#E9E9E3', badge: 'SHOES',
+      pick: p => p.brand === '나이키' && p.name.includes('에어 맥스 플러스 G') }
   ];
   const EN = { 클럽: 'CLUB', 용품: 'GEAR', 어패럴: 'APPAREL' };
   const heart = on => `<svg viewBox="0 0 24 24" width="20" height="20" fill="${on ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.6"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"/></svg>`;
@@ -252,17 +258,22 @@ SL.route('store', (view, params) => {
   const link = (url, label) => `<a class="btn" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${label}</a>`;
 
   function banner() {
-    const [kicker, title, copy, category] = banners[slide];
-    const feature = catalog.find(p => p.cat === category && p.image);
+    const b = banners[slide];
+    const feature = catalog.find(p => p.image && b.pick(p)) || catalog.find(p => p.image && p.cat === b.cat && p.type === b.type);
+    const price = feature?.price ? `<span class="ss-ad-price"><small>${feature.shop === 'danawa' ? '다나와 최저가' : esc(feature.brand)}</small>₩${feature.price.toLocaleString('ko-KR')}</span>` : '';
     $('#ssbanner').innerHTML = `
-      <button class="ss-banner-image" data-banner="${category}" aria-label="${title} 보기">
-        ${feature ? image(feature.image, '') : ''}<span class="ss-kicker">${kicker}</span>
-        <span class="ss-index">0${slide + 1} / 0${banners.length}</span></button>
-      <div class="ss-banner-copy"><h2>${title}</h2><p>${copy}</p>
-        <button class="ss-link" data-banner="${category}">컬렉션 보기</button></div>
-      <div class="ss-banner-nav">${banners.map(([k], i) => `<button class="ss-dot ${i === slide ? 'active' : ''}"
-        data-slide="${i}" aria-pressed="${i === slide}" aria-label="${k}"></button>`).join('')}</div>`;
+      <div class="ss-ad" style="--ad:${b.bg}">
+        <button class="ss-ad-hit" data-banner="${slide}" aria-label="${b.s} 보기">
+          <span class="ss-ad-copy"><span class="ss-kicker">${b.k}</span><b class="ss-ad-title">${b.t}</b>
+            <span class="ss-ad-sub">${b.s}</span><span class="ss-ad-cta">지금 쇼핑하기 <i>→</i></span></span>
+          <span class="ss-ad-visual">${feature ? image(feature.image, '', false) : ''}</span>
+          <span class="ss-ad-badge">${b.badge}</span>${price}
+          <span class="ss-index">0${slide + 1} / 0${banners.length}</span></button>
+        <div class="ss-ad-bars">${banners.map((x, i) => `<button class="ss-dot ${i === slide ? 'active' : i < slide ? 'done' : ''}"
+          data-slide="${i}" aria-pressed="${i === slide}" aria-label="${x.k}"><i></i></button>`).join('')}</div>
+      </div>`;
   }
+
 
   function guide() {
     const panel = $('#ssguidepanel');
@@ -457,7 +468,11 @@ SL.route('store', (view, params) => {
       slide = Number(d.slide);
       banner();
       $('#ssbanner .ss-dot.active').focus({ preventScroll: true });
-    } else if (d.cat || d.banner) reset(d.cat || d.banner);
+    } else if (d.banner != null) {
+      const b = banners[Number(d.banner)];
+      reset(b.cat); type = b.type; brand = b.brand; filters(); render();
+      $('#sstabs').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } else if (d.cat) reset(d.cat);
     else if (d.guidebrand) { guideBrand = d.guidebrand; guide(); }
     else if (button.id === 'ssguide') toggleGuide($('#ssguidepanel').hidden);
     else if (button.id === 'ssguideclose') { toggleGuide(false); $('#ssguide').focus(); }
@@ -526,10 +541,25 @@ SL.route('store', (view, params) => {
     }
   }
 
+  // 배너 자동 넘김: 진행 막대 애니메이션이 끝나면 다음 광고로
+  const adBox = $('#ssbanner');
+  const pause = on => adBox.classList.toggle('paused', on);
+  adBox.addEventListener('animationend', e => {
+    if (e.animationName !== 'ssFill') return;
+    slide = (slide + 1) % banners.length; banner();
+  });
+  adBox.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') pause(true); });
+  adBox.addEventListener('pointerleave', () => pause(false));
+  adBox.addEventListener('focusin', e => { if (e.target.matches(':focus-visible')) pause(true); });
+  adBox.addEventListener('focusout', () => pause(false));
+  const onVisible = () => pause(document.hidden);
+  document.addEventListener('visibilitychange', onVisible);
+
   // 배너 좌우 스와이프
   let sx = null;
-  $('#ssbanner').addEventListener('touchstart', e => { sx = e.touches[0].clientX; }, { passive: true });
+  $('#ssbanner').addEventListener('touchstart', e => { sx = e.touches[0].clientX; pause(true); }, { passive: true });
   $('#ssbanner').addEventListener('touchend', e => {
+    pause(false);
     if (sx == null) return;
     const dx = e.changedTouches[0].clientX - sx; sx = null;
     if (Math.abs(dx) < 40) return;
@@ -564,6 +594,6 @@ SL.route('store', (view, params) => {
         } finally { clearTimeout(fallbackTimer); }
       }).finally(() => clearTimeout(timer));
   }
-  return () => { clearTimeout(timer); controller.abort(); fallback.abort(); };
+  return () => { document.removeEventListener('visibilitychange', onVisible); clearTimeout(timer); controller.abort(); fallback.abort(); };
 });
 })(window.SL);
