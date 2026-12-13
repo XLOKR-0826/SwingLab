@@ -152,7 +152,9 @@ const BRAND_LOGOS = {
   '말본': 'img/brands/malbon.webp',
   '지포어': 'img/brands/gfore.webp',
   '선마운틴': 'img/brands/sunmountain.webp',
-  '베셀': 'img/brands/vessel.webp'
+  '베셀': 'img/brands/vessel.webp',
+  '브리지스톤': 'img/brands/bridgestone.webp',
+  '스파이더': 'img/brands/spider.webp'
 };
 const siteIcon = name => BRAND_SITES[name] && BRAND_SITES[name].icon ? 'https://www.google.com/s2/favicons?sz=128&domain=' + BRAND_SITES[name].icon : null;
 
