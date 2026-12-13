@@ -231,7 +231,8 @@
             // 다운스윙: 탑(노랑) → 임팩트(빨강), 임팩트 뒤 팔로스루는 빨강 유지
             const imp = ph.idx.impact;
             runs(ph.idx.top, Math.min(fi, imp)).forEach(P => ribbon(P, DOWN[0], DOWN[1]));
-            if (fi > imp) runs(imp, Math.min(fi, ph.idx.finish)).forEach(P => ribbon(P, DOWN[1], DOWN[1], 0.7, 0.1));
+            // 팔로스루 뒤(피니시)는 클럽이 몸 뒤로 넘어가 인식이 흔들리므로 팔로스루까지만 그림
+            if (fi > imp) runs(imp, Math.min(fi, ph.idx.follow)).forEach(P => ribbon(P, DOWN[1], DOWN[1], 0.7, 0.1));
           }
           if (fi >= ph.idx.top && path[ph.idx.top]) label(path[ph.idx.top], 'TOP', BACK[1].join(','));
           if (fi >= ph.idx.impact && path[ph.idx.impact]) label(path[ph.idx.impact], 'IMPACT', DOWN[1].join(','));

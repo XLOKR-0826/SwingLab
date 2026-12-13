@@ -316,11 +316,14 @@
     }
     // 후방: 임팩트 앞뒤 헤드 이동 방향 → 인-아웃(+) / 아웃-인(-)
     if (rec.view !== 'front' && !rec.clubVer) shot.notes.push('클럽 궤도는 클럽헤드 인식을 켠 분석에서 나와요 (MY → 클럽헤드 인식)');
-    if (rec.view !== 'front') {
+    // 일반 속도(30fps)는 임팩트 앞뒤 프레임 사이에 헤드가 너무 많이 움직여 궤도 각도를 믿을 수 없음 → 슬로모션에서만
+    if (rec.view !== 'front' && slow === 1 && rec.clubVer) shot.notes.push('클럽 궤도는 240fps 슬로모션 영상에서 나와요');
+    if (rec.view !== 'front' && slow > 1) {
       const a = [imp - 2, imp - 1, imp].find(real), b = [imp + 2, imp + 1].find(real);
       if (a != null && b != null && a < b) {
         const dx = (fr[b].club[0] - fr[a].club[0]) * W, dy = (fr[b].club[1] - fr[a].club[1]) * H;
-        if (hyp(dx, dy) > 0.5 * ball.d) shot.path = +((Math.atan2(dx, -dy) / RAD) * (rec.hand === 'left' ? -1 : 1)).toFixed(1);
+        const pa = (Math.atan2(dx, -dy) / RAD) * (rec.hand === 'left' ? -1 : 1);
+        if (hyp(dx, dy) > 0.5 * ball.d && Math.abs(pa) <= 20) shot.path = +pa.toFixed(1);   // ±20° 밖은 측정 오류로 봄
       }
     }
 
