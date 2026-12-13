@@ -129,6 +129,31 @@ const esc = SL.esc;
 const priceLabel = p => p.price == null ? '공식 가격 미확인' : money.format(p.price) + '원' + (p.priceRef ? ' (참고가)' : '');
 // 카탈로그에 상품이 없는 브랜드: 공식 사이트로 연결하고, 로고는 사이트 아이콘으로 표시
 const BRAND_SITES = {"테일러메이드": {"url": "https://www.taylormadegolf.co.kr", "icon": "taylormadegolf.co.kr"}, "PING": {"url": "https://ping.com", "icon": "ping.com"}, "SRIXON": {"url": "https://www.srixongolf.com", "icon": "srixongolf.com"}, "PXG": {"url": "https://www.pxg.co.kr", "icon": "pxg.co.kr"}, "미즈노": {"url": "https://mizunogolf.com", "icon": "mizunogolf.com"}, "젝시오": {"url": "https://www.xxiogolf.com", "icon": null}, "브리지스톤": {"url": "https://www.bsgolf.co.kr", "icon": "bsgolf.co.kr"}, "클리브랜드": {"url": "https://www.clevelandgolf.com", "icon": null}, "베티나르디": {"url": "https://www.bettinardi.com", "icon": "bettinardi.com"}, "스파이더": {"url": "https://www.taylormadegolf.co.kr", "icon": null}, "L.A.B. Golf": {"url": "https://labgolf.com", "icon": "labgolf.com"}, "이븐롤": {"url": "https://evenroll.com", "icon": "evenroll.com"}, "볼빅": {"url": "https://www.volvik.co.kr", "icon": "volvik.co.kr"}, "부쉬넬": {"url": "https://www.bushnellgolf.com", "icon": "bushnellgolf.com"}, "보이스캐디": {"url": "https://www.voicecaddie.co.kr", "icon": "voicecaddie.co.kr"}, "가민": {"url": "https://www.garmin.co.kr", "icon": "garmin.co.kr"}, "니콘": {"url": "https://www.nikon.com", "icon": "nikon.com"}, "선마운틴": {"url": "https://www.sunmountain.com", "icon": "sunmountain.com"}, "베셀": {"url": "https://vesselgolf.com", "icon": "vesselgolf.com"}, "말본": {"url": "https://malbongolf.com", "icon": "malbongolf.com"}, "나이키": {"url": "https://www.nike.com/kr", "icon": "nike.com"}, "아디다스": {"url": "https://www.adidas.co.kr", "icon": "adidas.co.kr"}, "데상트": {"url": "https://www.descente.co.kr", "icon": "descente.co.kr"}, "ECCO": {"url": "https://www.ecco.com", "icon": "ecco.com"}, "지포어": {"url": "https://www.gfore.com", "icon": "gfore.com"}, "WAAC": {"url": "https://www.waac.co.kr", "icon": "waac.co.kr"}, "ANEW": {"url": "https://www.anewgolf.com", "icon": "anewgolf.com"}, "언더아머": {"url": "https://www.underarmour.co.kr", "icon": "underarmour.co.kr"}, "아페쎄 골프": {"url": "https://www.apc.fr", "icon": null}, "제이린더버그": {"url": "https://www.jlindeberg.com", "icon": "jlindeberg.com"}, "파리게이츠": {"url": "https://www.pearlygates.net", "icon": "pearlygates.net"}, "까스텔바작": {"url": null, "icon": null}, "와이드앵글": {"url": "https://www.wideangle.co.kr", "icon": null}, "루이까스텔": {"url": null, "icon": null}, "어메이징크리": {"url": "https://amazingcre.co.kr", "icon": "amazingcre.co.kr"}, "마스터바니에디션": {"url": "https://www.pearlygates.net", "icon": null}};
+// 브랜드 로고 원형 이미지 (web/img/brands)
+const BRAND_LOGOS = {
+  '까스텔바작': 'img/brands/castelbajac.webp',
+  '루이까스텔': 'img/brands/louiscastel.webp',
+  '마스터바니에디션': 'img/brands/masterbunny.webp',
+  '아페쎄 골프': 'img/brands/apc.webp',
+  '와이드앵글': 'img/brands/wideangle.webp',
+  '젝시오': 'img/brands/xxio.webp',
+  '클리브랜드': 'img/brands/cleveland.webp',
+  '테일러메이드': 'img/brands/taylormade.webp',
+  'SRIXON': 'img/brands/srixon.webp',
+  'PXG': 'img/brands/pxg.webp',
+  '베티나르디': 'img/brands/bettinardi.webp',
+  'L.A.B. Golf': 'img/brands/labgolf.webp',
+  '이븐롤': 'img/brands/evnroll.webp',
+  'PING': 'img/brands/ping.webp',
+  '데상트': 'img/brands/descente.webp',
+  '보이스캐디': 'img/brands/voicecaddie.webp',
+  '부쉬넬': 'img/brands/bushnell.webp',
+  '니콘': 'img/brands/nikon.webp',
+  '말본': 'img/brands/malbon.webp',
+  '지포어': 'img/brands/gfore.webp',
+  '선마운틴': 'img/brands/sunmountain.webp',
+  '베셀': 'img/brands/vessel.webp'
+};
 const siteIcon = name => BRAND_SITES[name] && BRAND_SITES[name].icon ? 'https://www.google.com/s2/favicons?sz=128&domain=' + BRAND_SITES[name].icon : null;
 
 function https(value) {
@@ -279,9 +304,10 @@ SL.route('store', (view, params) => {
     $('#sssex').innerHTML = cat === '용품' ? '' : buttons(['전체', '남성', '여성'], sex, 'sex');
     $('#sstypes').innerHTML = buttons(['전체', ...groups[cat]], type, 'type');
     const logos = new Map(catalog.filter(p => p.logo).map(p => [p.brand, p.logo]));
-    const tile = (name, inner, icon) => `<button data-brand="${esc(name)}" aria-pressed="${name === brand}" class="${name === brand ? 'active' : ''}">
-        <i class="${icon ? 'icon' : ''}" data-name="${esc(name)}">${inner}</i><span>${esc(name)}</span></button>`;
+    const tile = (name, inner, icon, cls = '') => `<button data-brand="${esc(name)}" aria-pressed="${name === brand}" class="${name === brand ? 'active' : ''}">
+        <i class="${icon ? 'icon' : cls}" data-name="${esc(name)}">${inner}</i><span>${esc(name)}</span></button>`;
     $('#ssbrands').innerHTML = tile('전체', '<em>ALL</em>') + brands.map(name => {
+      if (BRAND_LOGOS[name]) return tile(name, image(BRAND_LOGOS[name], ''), false, 'full');
       if (logos.has(name)) return tile(name, image(logos.get(name), ''));
       const icon = siteIcon(name);
       return tile(name, icon ? image(icon, '') : `<em class="txt">${esc(name)}</em>`, !!icon);
@@ -331,9 +357,9 @@ SL.route('store', (view, params) => {
 
   // 아직 상품을 등록하지 않은 브랜드: 공식몰과 쇼핑 검색으로 연결
   function brandCard(name) {
-    const url = BRAND_SITES[name].url, icon = siteIcon(name);
+    const url = BRAND_SITES[name].url, icon = BRAND_LOGOS[name] || siteIcon(name);
     return `<div class="ss-brandcard">
-      <i data-name="${esc(name)}">${icon ? image(icon, '') : `<em class="txt">${esc(name)}</em>`}</i><small>BRAND</small><b>${esc(name)}</b>
+      <i class="${BRAND_LOGOS[name] ? 'full' : ''}" data-name="${esc(name)}">${icon ? image(icon, '') : `<em class="txt">${esc(name)}</em>`}</i><small>BRAND</small><b>${esc(name)}</b>
       <p>아직 SwingLab 셀렉트에 등록된 상품이 없어요.<br>${url ? '브랜드 공식 사이트에서 최신 상품과 가격을 확인하세요.' : '쇼핑 검색으로 최신 상품과 가격을 확인하세요.'}</p>
       ${url ? `<a class="ss-cta" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(name)} 공식 사이트 보기</a>` : ''}
       <a class="ss-sublink" href="https://search.shopping.naver.com/search/all?query=${encodeURIComponent(name + ' 골프')}" target="_blank" rel="noopener noreferrer">네이버쇼핑에서 찾기 →</a>
