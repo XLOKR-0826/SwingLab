@@ -12,8 +12,8 @@
   // 공기저항·양력 계수는 PGA 투어 평균(드라이버·7번·PW)에 맞춰 둔 값 — 오차 2% 안팎
   S.flight = (v0, launch, rpm) => {
     const m = 0.04593, r = BALL_M / 2, A = Math.PI * r * r, rho = 1.2, g = 9.81, w = rpm * 2 * Math.PI / 60;
-    let x = 0, y = 0, vx = v0 * Math.cos(launch * RAD), vy = v0 * Math.sin(launch * RAD), t = 0, top = 0;
-    const dt = 0.004;
+    let x = 0, y = 0, vx = v0 * Math.cos(launch * RAD), vy = v0 * Math.sin(launch * RAD), t = 0, top = 0, n = 0;
+    const dt = 0.004, pts = [[0, 0]];
     while (t < 15) {
       const v = hyp(vx, vy), sp = r * w * Math.exp(-t / 20) / v;
       const cd = 0.22 + 0.2 * sp, cl = Math.min(0.25, 1.6 * sp), k = 0.5 * rho * A * v / m;
@@ -21,8 +21,10 @@
       vy += (-g + k * (cl * vx - cd * vy)) * dt;
       x += vx * dt; y += vy * dt; t += dt; top = Math.max(top, y);
       if (y < 0) break;
+      if (++n % 12 === 0) pts.push([x, y]);
     }
-    return { carry: x, apex: top, time: t };
+    pts.push([x, Math.max(0, y)]);
+    return { carry: x, apex: top, time: t, land: Math.atan2(-vy, vx) / RAD, pts };
   };
 
   // ---------------- 영상 → 픽셀 ----------------
@@ -335,39 +337,129 @@
   // ---------------- 표시 ----------------
   const kmh = v => Math.round(v * 3.6), mph = v => Math.round(v * 2.237);
   const lr = (v, unit = '°') => v == null ? '-' : v === 0 ? `0${unit}` : `${v > 0 ? 'R' : 'L'} ${Math.abs(v)}${unit}`;
+  // TrackMan이 공개한 PGA 투어 평균 (헤드·볼 mph, 발사각°, 스핀 rpm, 최고 높이·캐리 yd)
+  S.TOUR = {
+    드라이버: { club: 113, ball: 167, smash: 1.48, launch: 10.9, spin: 2686, height: 32, carry: 275 },
+    우드: { club: 107, ball: 158, smash: 1.48, launch: 9.2, spin: 3655, height: 30, carry: 243 },
+    유틸: { club: 100, ball: 146, smash: 1.49, launch: 10.2, spin: 4437, height: 29, carry: 225 },
+    아이언: { club: 90, ball: 120, smash: 1.33, launch: 16.3, spin: 7097, height: 32, carry: 172 },
+    웨지: { club: 83, ball: 102, smash: 1.23, launch: 24.2, spin: 9304, height: 29, carry: 136 },
+  };
+  const recs = new Map();
+  const imperial = () => SL.settings.units === 'imperial';
+  const U = {
+    speed: v => imperial() ? [(v * 2.237).toFixed(1), 'mph'] : [v.toFixed(1), 'm/s'],
+    dist: v => imperial() ? [Math.round(v * 1.0936), 'yd'] : [Math.round(v), 'm'],
+    height: v => imperial() ? [Math.round(v * 1.0936), 'yd'] : [v.toFixed(1), 'm'],
+  };
+  const tourRef = (club, k) => {
+    const T = S.TOUR[club]; if (!T || T[k] == null) return '';
+    const v = T[k];
+    if (k === 'club' || k === 'ball') return imperial() ? `${v}mph` : `${(v / 2.237).toFixed(1)}m/s`;
+    if (k === 'height' || k === 'carry') return imperial() ? `${v}yd` : `${Math.round(v / 1.0936)}m`;
+    if (k === 'launch') return `${v}°`;
+    return String(v);
+  };
+
+  // 측면 탄도 그래프 (내 샷 vs 투어 평균)
+  const sideChart = (s, club) => {
+    if (s.carry == null) return '';
+    const me = S.flight(s.ballSpeed, Math.max(0, s.launch), s.spinUsed || S.SPIN[club] || 4000);
+    const T = S.TOUR[club];
+    const ref = T ? S.flight(T.ball / 2.237, T.launch, T.spin) : null;
+    const k = imperial() ? 1.0936 : 1, unit = imperial() ? 'yd' : 'm';
+    const maxX = Math.max(me.carry, ref ? ref.carry : 0) * k, maxY = Math.max(me.apex, ref ? ref.apex : 0) * k;
+    const step = maxX > 220 ? 50 : maxX > 110 ? 25 : 10;
+    const XM = Math.ceil(maxX * 1.08 / step) * step, YM = Math.max(10, Math.ceil(maxY * 1.35 / 10) * 10);
+    const W = 340, H = 150, L = 8, R = 8, Tp = 18, B = 22;
+    const X = x => L + x * k / XM * (W - L - R), Y = y => H - B - y * k / YM * (H - Tp - B);
+    const line = pts => pts.map(([x, y], i) => `${i ? 'L' : 'M'}${X(x).toFixed(1)} ${Y(y).toFixed(1)}`).join('');
+    let grid = '';
+    for (let g = step; g <= XM; g += step) grid += `<line x1="${X(g / k)}" y1="${Tp}" x2="${X(g / k)}" y2="${H - B}" class="g"/><text x="${X(g / k)}" y="${H - 7}" class="gt">${g}</text>`;
+    const ai = me.pts.reduce((b, p, i) => p[1] > me.pts[b][1] ? i : b, 0), A = me.pts[ai];
+    return `<div class="tm-chart"><div class="tm-ch-h"><b>SIDE VIEW</b><span><i class="me"></i>내 샷${ref ? '<i class="ref"></i>PGA 투어 평균' : ''}</span></div>
+      <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="탄도 그래프: 캐리 ${s.carry}m, 최고 높이 ${s.apex}m">
+        ${grid}<line x1="${L}" y1="${H - B}" x2="${W - R}" y2="${H - B}" class="gnd"/><text x="${L}" y="${Tp - 6}" class="gt start">${unit}</text>
+        ${ref ? `<path d="${line(ref.pts)}" class="ref"/>` : ''}
+        <path d="${line(me.pts)}" class="me" pathLength="1"/>
+        <circle cx="${X(A[0])}" cy="${Y(A[1])}" r="3.5" class="pt"/>
+        <text x="${X(A[0])}" y="${Y(A[1]) - 8}" class="lb">최고 ${U.height(me.apex).join('')}</text>
+        <circle cx="${X(me.carry)}" cy="${Y(0)}" r="4" class="pt"/>
+        ${X(me.carry) + 78 < W ? `<text x="${X(me.carry) + 8}" y="${Y(0) - 6}" class="lb start">캐리 ${U.dist(me.carry).join('')}</text>` : `<text x="${X(me.carry) - 8}" y="${Y(0) - 16}" class="lb end">캐리 ${U.dist(me.carry).join('')}</text>`}
+      </svg></div>`;
+  };
+
+  // 위에서 본 방향 그래프 (후방 영상: 출발 방향 + 클럽 궤도)
+  const topChart = (s) => {
+    if (s.startDir == null && s.path == null) return '';
+    const W = 340, H = 170, cx = W / 2, by = H - 18, len = H - 40;
+    const ray = (deg, l) => [cx + Math.sin(deg * RAD) * l, by - Math.cos(deg * RAD) * l];
+    const amp = d => SL.clamp(d * 2, -40, 40);      // 작은 각도도 눈에 보이게 2배로 그림
+    const dir = s.startDir != null ? ray(amp(s.startDir), len) : null;
+    const pth = s.path != null ? ray(amp(s.path), len * 0.42) : null;
+    return `<div class="tm-chart"><div class="tm-ch-h"><b>TOP VIEW</b><span>${dir ? '<i class="me"></i>출발 방향' : ''}${pth ? '<i class="club"></i>클럽 궤도' : ''}</span></div>
+      <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="위에서 본 방향">
+        <path d="M${cx - 70} ${by} L${cx - 22} 18 L${cx + 22} 18 L${cx + 70} ${by}Z" class="fw"/>
+        <line x1="${cx}" y1="${by}" x2="${cx}" y2="14" class="tgt"/><text x="${cx + 4}" y="12" class="gt">TARGET</text>
+        ${dir ? `<path d="M${cx} ${by} L${dir[0].toFixed(1)} ${dir[1].toFixed(1)}" class="me" pathLength="1"/><text x="${dir[0] + (s.startDir >= 0 ? 10 : -10)}" y="${dir[1] + 16}" class="lb ${s.startDir >= 0 ? '' : 'end'}">${lr(s.startDir)}</text>` : ''}
+        ${pth ? `<path d="M${cx - (pth[0] - cx)} ${by + (by - pth[1]) * 0.35} L${pth[0].toFixed(1)} ${pth[1].toFixed(1)}" class="club" marker-end="url(#tmArrow)"/>` : ''}
+        <defs><marker id="tmArrow" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#FF9F0A"/></marker></defs>
+        <circle cx="${cx}" cy="${by}" r="4.5" class="ball"/>
+      </svg><p class="tiny muted" style="margin-top:4px">각도는 보기 쉽게 2배로 그렸어요 · 오른손잡이 기준 R = 타깃 오른쪽</p></div>`;
+  };
+
   S.card = (rec) => {
     const s = rec.shot; if (!s) return '';
-    const b = s.body || {}, t = b.tempo;
-    const cell = (label, val, unit = '', tag = '', sub = '') => `<div class="sd-cell ${tag}"><span>${label}</span><b>${val}<small>${unit}</small></b>${sub ? `<em>${sub}</em>` : ''}</div>`;
-    const cm = v => v == null ? '-' : Math.round(v * 50);          // 몸통 ≈ 50cm
-    const ball = s.view === 'front'
-      ? [cell('볼 스피드', s.ballSpeed != null ? s.ballSpeed : '-', 'm/s', 'b', s.ballSpeed != null ? `${kmh(s.ballSpeed)}km/h · ${mph(s.ballSpeed)}mph` : ''),
-         cell('발사각', s.launch != null ? s.launch : '-', '°', 'b'),
-         cell('헤드 스피드', s.headSpeed != null ? s.headSpeed : '-', 'm/s', 'b', s.headSpeed != null ? `${mph(s.headSpeed)}mph` : ''),
-         cell('스매시 팩터', s.smash != null ? s.smash : '-', '', 'b')]
-      : [cell('출발 방향', lr(s.startDir), '', 'b'), cell('클럽 궤도', s.path == null ? '-' : `${s.path > 0 ? '인-아웃' : '아웃-인'} ${Math.abs(s.path)}°`, '', 'b')];
-    const est = s.carry != null
-      ? [cell('캐리 (추정)', s.carry, 'm', 'c', `${Math.round(s.carry * 1.0936)}yd`), cell('최고 높이 (추정)', s.apex, 'm', 'c')] : [];
-    const bodyCells = [
-      t ? cell('템포', t.ratio, ': 1', 'a', `${t.back}s / ${t.down}s`) : '',
-      b.head ? cell('머리 이동', cm(hyp(b.head.dx, b.head.dy)), 'cm', 'a') : '',
-      b.sway != null ? cell('스웨이', cm(Math.abs(b.sway)), 'cm', 'a') : '',
-      b.shoulderTurn != null ? cell('어깨 회전', b.shoulderTurn, '°', 'a') : '',
-      b.hipTurn != null ? cell('골반 회전', b.hipTurn, '°', 'a') : '',
-      b.xFactor != null ? cell('X-팩터', b.xFactor, '°', 'a') : '',
+    recs.set(rec.id, rec);
+    const b = s.body || {}, t = b.tempo, club = rec.club || s.club;
+    const tile = (en, ko, val, unit, { est = false, ref = '', hint = '' } = {}) => `<div class="tm-tile ${val == null ? 'na' : ''}">
+        <span class="tm-en">${en}${est ? '<em>EST</em>' : ''}</span><span class="tm-ko">${ko}</span>
+        <b>${val == null ? '—' : unit === '°' ? val + '°' : val}${val == null || unit === '°' || !unit ? '' : `<small>${unit}</small>`}</b>
+        ${ref ? `<i class="tm-ref">투어 ${ref}</i>` : hint ? `<i class="tm-ref">${hint}</i>` : ''}</div>`;
+    const sp = v => v == null ? [null, ''] : U.speed(v);
+    let tiles;
+    if (s.view === 'front') {
+      const [cs, cu] = sp(s.headSpeed), [bs, bu] = sp(s.ballSpeed);
+      const [ca, cau] = s.carry != null ? U.dist(s.carry) : [null, ''], [ap, apu] = s.apex != null ? U.height(s.apex) : [null, ''];
+      tiles = [
+        tile('CLUB SPEED', '헤드 스피드', cs, cu, { ref: tourRef(club, 'club') }),
+        tile('BALL SPEED', '볼 스피드', bs, bu, { ref: tourRef(club, 'ball') }),
+        tile('SMASH FACTOR', '스매시 팩터', s.smash != null ? s.smash.toFixed(2) : null, '', { ref: tourRef(club, 'smash') }),
+        tile('LAUNCH ANGLE', '발사각', s.launch != null ? s.launch.toFixed(1) : null, '°', { ref: tourRef(club, 'launch') }),
+        tile('CARRY', '캐리', ca, cau, { est: true, ref: tourRef(club, 'carry') }),
+        tile('HEIGHT', '최고 높이', ap, apu, { est: true, ref: tourRef(club, 'height') }),
+      ];
+    } else {
+      tiles = [
+        tile('LAUNCH DIRECTION', '출발 방향', s.startDir == null ? null : lr(s.startDir), '', { hint: '타깃 기준' }),
+        tile('CLUB PATH', '클럽 궤도', s.path == null ? null : `${s.path > 0 ? '+' : ''}${s.path.toFixed(1)}`, '°', { hint: s.path == null ? '' : s.path > 0 ? '+ 인-아웃 · 드로 성향' : s.path < 0 ? '− 아웃-인 · 페이드 성향' : '스퀘어' }),
+      ];
+    }
+    const cm = v => v == null ? null : Math.round(v * 50);          // 몸통 ≈ 50cm
+    const chip = (label, val, unit) => val == null ? '' : `<span><small>${label}</small>${val}${unit}</span>`;
+    const body = [
+      t ? chip('템포', t.ratio, ':1') : '',
+      b.head ? chip('머리 이동', cm(hyp(b.head.dx, b.head.dy)), 'cm') : '',
+      b.sway != null ? chip('스웨이', cm(Math.abs(b.sway)), 'cm') : '',
+      chip('어깨 회전', b.shoulderTurn, '°'), chip('골반 회전', b.hipTurn, '°'), chip('X-팩터', b.xFactor, '°'),
     ].join('');
-    return `<div class="card sd">
-      <div class="row" style="justify-content:space-between;align-items:center"><b>샷 데이터</b>
-        <span class="tiny muted">${s.slow > 1 ? `슬로모 ×${s.slow}` : '일반 속도'} · ${s.view === 'front' ? '정면' : '후방'}</span></div>
-      <div class="sd-sec"><i class="sd-dot b"></i>볼·클럽 <span class="tiny muted">카메라 측정</span></div>
-      <div class="sd-grid">${ball.join('')}</div>
-      ${est.length ? `<div class="sd-sec"><i class="sd-dot c"></i>비거리 <span class="tiny muted">${s.club || ''} 평균 스핀 ${s.spinUsed}rpm 가정</span></div><div class="sd-grid">${est.join('')}</div>` : ''}
-      <div class="sd-sec"><i class="sd-dot a"></i>스윙</div>
-      <div class="sd-grid">${bodyCells}</div>
+    const chart = s.view === 'front' ? sideChart(s, club) : topChart(s);
+    return `<div class="card sd tm" data-sdrec="${SL.esc(rec.id)}">
+      <div class="tm-head"><div><b>SHOT DATA</b><span>${SL.esc(club || '')} · ${s.view === 'front' ? '정면' : '후방'} · ${s.slow > 1 ? `슬로모 ×${s.slow}` : '일반 속도'}</span></div>
+        <button class="tm-unit" data-sdunit aria-label="단위 바꾸기">${imperial() ? 'mph · yd' : 'm/s · m'}</button></div>
+      ${chart}
+      <div class="tm-grid">${tiles.join('')}</div>
+      ${body ? `<div class="tm-body">${body}</div>` : ''}
       ${s.notes.length ? `<div class="sd-notes">${s.notes.map(n => `<p>· ${SL.esc(n)}</p>`).join('')}</div>` : ''}
-      <p class="tiny muted" style="margin-top:8px">${s.view === 'front' ? '볼 스피드·발사각은 정면 영상, 방향·궤도는 후방 영상에서 나와요.' : '볼 스피드·발사각·캐리는 정면 영상에서 나와요.'} 스핀은 카메라로 잴 수 없어 캐리는 추정치예요.</p>
+      <p class="tiny muted" style="margin-top:10px">카메라로 직접 잰 값만 숫자로 보여줘요. <b class="tm-estk">EST</b> 표시는 ${SL.esc(club || '클럽')} 평균 스핀 ${s.spinUsed || S.SPIN[club] || 4000}rpm을 넣어 계산한 추정치예요. 스핀·페이스 각도는 카메라로 잴 수 없어 넣지 않았어요.${S.TOUR[club] ? ' 투어 값은 TrackMan이 공개한 PGA 투어 평균이에요.' : ''}</p>
     </div>`;
   };
+  // 단위 바꾸기 (m/s·m ↔ mph·yd): 카드만 다시 그림
+  if (typeof document !== 'undefined') document.addEventListener('click', e => {
+    const btn = e.target.closest('[data-sdunit]'); if (!btn) return;
+    SL.settings.units = imperial() ? 'metric' : 'imperial'; SL.saveSettings();
+    document.querySelectorAll('[data-sdrec]').forEach(el => { const r = recs.get(el.dataset.sdrec); if (r) el.outerHTML = S.card(r); });
+  });
 
   // 기록 화면용 한 줄 요약
   S.summary = (rec) => {

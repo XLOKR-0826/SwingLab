@@ -38,7 +38,7 @@
             <button class="tool" data-a="skel" ${rec.frames ? '' : 'disabled'}>${SL.icon('skeleton')}관절</button>
             <button class="tool guide" data-a="guide" ${rec.frames ? '' : 'disabled'}>${SL.icon('guide')}보조선</button>
             <button class="tool posture" data-a="posture" ${rec.frames ? '' : 'disabled'}>${SL.icon('posture')}머리·척추</button>
-            <span class="legend" style="margin-left:auto"><span><i style="background:${COL_BACK}"></i>백스윙</span><span><i style="background:${COL_DOWN}"></i>다운스윙</span></span>
+            <span class="legend" style="margin-left:auto"><span><i style="background:${COL_BACK}"></i>백스윙</span><span><i style="background:linear-gradient(90deg,#FF9614,${COL_DOWN})"></i>다운스윙</span></span>
           </div>
           <div class="draw-tools"></div>
         </div>
@@ -173,40 +173,77 @@
         return p0 || null;
       };
       if (this.showTracer) {
-        const seg = (a, b, col) => {
-          if (b <= a) return;
-          const pts = [];
-          for (let k = a; k < b; k++) pts.push(path[k]);
-          pts.push(at(b));
-          ctx.strokeStyle = col; ctx.lineWidth = 4 * dpr; ctx.lineJoin = ctx.lineCap = 'round';
-          ctx.shadowColor = col; ctx.shadowBlur = 10 * dpr;
-          // 끊긴 구간마다 중점-2차곡선으로 부드럽게 연결
-          let run = [];
+        // 경로 → 캔버스 좌표 (끊긴 곳마다 나눔, 너무 가까운 점은 건너뛰어 떨림 제거)
+        const runs = (a, b) => {
+          if (b <= a) return [];
+          const pts = []; for (let k = a; k < b; k++) pts.push(path[k]); pts.push(at(b));
+          const out = []; let run = [];
           const flush = () => {
             if (run.length > 1) {
-              // 너무 가까운 점은 건너뛰고(떨림 제거) Catmull-Rom 스플라인으로 잇기
-              const P = []; const minD = 2.5 * dpr;
+              const P = [], minD = 2.5 * dpr;
               run.forEach((p, k) => { const q = [p[0] * W, p[1] * H], l = P[P.length - 1]; if (!l || k === run.length - 1 || Math.hypot(q[0] - l[0], q[1] - l[1]) >= minD) P.push(q); });
-              ctx.beginPath(); ctx.moveTo(P[0][0], P[0][1]);
-              for (let k = 0; k < P.length - 1; k++) {
-                const p0 = P[Math.max(0, k - 1)], p1 = P[k], p2 = P[k + 1], p3 = P[Math.min(P.length - 1, k + 2)];
-                ctx.bezierCurveTo(p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6, p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6, p2[0], p2[1]);
-              }
-              ctx.stroke();
+              if (P.length > 1) out.push(P);
             }
             run = [];
           };
           pts.forEach(p => { if (p) run.push(p); else flush(); }); flush();
-          ctx.shadowBlur = 0;
+          return out;
         };
-        {
-          if (ph) {
-            seg(ph.idx.address, Math.min(fi, ph.idx.top), COL_BACK);
-            if (fi > ph.idx.top) seg(ph.idx.top, Math.min(fi, ph.idx.finish), COL_DOWN);
-          } else seg(0, fi, COL_DOWN);
-          const p = at(fi);
-          if (p) { ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(p[0] * W, p[1] * H, 5 * dpr, 0, 7); ctx.fill(); }
+        const mix = (c0, c1, t) => c0.map((v, j) => Math.round(v + (c1[j] - v) * t));
+        // 리본: 넓고 옅은 빛 + 가는 심지. 꼬리는 옅고 헤드 쪽으로 갈수록 진하고 두꺼워짐 (Catmull-Rom 곡선)
+        const ribbon = (P, c0, c1, t0 = 0, t1 = 1) => {
+          const n = P.length - 1, parts = Math.min(n, 8), size = Math.ceil(n / parts);
+          ctx.lineJoin = 'round';
+          for (const pass of [0, 1, 2]) for (let s0 = 0; s0 < n; s0 += size) {
+            const s1 = Math.min(n, s0 + size), t = t0 + (t1 - t0) * ((s0 + s1) / 2 / n), c = mix(c0, c1, t), a = 0.35 + 0.65 * t;
+            // 조각 사이 겹침(구슬처럼 진해짐)이 없도록 이음매는 butt, 양끝만 둥글게
+            ctx.lineCap = s0 === 0 || s1 === n ? 'round' : 'butt';
+            ctx.beginPath(); ctx.moveTo(P[s0][0], P[s0][1]);
+            for (let k = s0; k < s1; k++) {
+              const p0 = P[Math.max(0, k - 1)], p1 = P[k], p2 = P[k + 1], p3 = P[Math.min(n, k + 2)];
+              ctx.bezierCurveTo(p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6, p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6, p2[0], p2[1]);
+            }
+            if (pass === 0) { ctx.strokeStyle = `rgba(${c},${0.25 * a})`; ctx.lineWidth = (10 + 5 * t) * dpr; }
+            else if (pass === 1) { ctx.strokeStyle = `rgba(0,0,0,${0.4 * a})`; ctx.lineWidth = (4.6 + 2.3 * t) * dpr; }   // 어두운 테두리: 밝은 배경에서도 보이게
+            else { ctx.strokeStyle = `rgba(${c},${a})`; ctx.lineWidth = (2.4 + 2.3 * t) * dpr; }
+            ctx.stroke();
+          }
+          ctx.lineCap = 'round';
+        };
+        const BACK = [[255, 244, 160], [255, 214, 10]], DOWN = [[255, 150, 20], [255, 45, 45]];
+        const label = (q, text, col) => {
+          const x = q[0] * W, y = q[1] * H;
+          ctx.fillStyle = `rgba(${col},.28)`; ctx.beginPath(); ctx.arc(x, y, 9 * dpr, 0, 7); ctx.fill();
+          ctx.fillStyle = '#fff'; ctx.strokeStyle = `rgb(${col})`; ctx.lineWidth = 2 * dpr;
+          ctx.beginPath(); ctx.arc(x, y, 4.5 * dpr, 0, 7); ctx.fill(); ctx.stroke();
+          ctx.font = `800 ${10 * dpr}px -apple-system,"Pretendard",sans-serif`;
+          const tw = ctx.measureText(text).width, pw = tw + 12 * dpr, ph = 17 * dpr;
+          let lx = x + 12 * dpr; if (lx + pw > W - 4 * dpr) lx = x - 12 * dpr - pw;
+          const ly = Math.max(2 * dpr, y - ph / 2);
+          ctx.fillStyle = 'rgba(10,12,14,.72)'; ctx.beginPath();
+          if (ctx.roundRect) ctx.roundRect(lx, ly, pw, ph, 8 * dpr); else ctx.rect(lx, ly, pw, ph);
+          ctx.fill();
+          ctx.fillStyle = '#fff'; ctx.textBaseline = 'middle'; ctx.fillText(text, lx + 6 * dpr, ly + ph / 2 + 0.5 * dpr);
+        };
+        if (ph) {
+          runs(ph.idx.address, Math.min(fi, ph.idx.top)).forEach(P => ribbon(P, BACK[0], BACK[1]));
+          if (fi > ph.idx.top) {
+            // 다운스윙: 탑(노랑) → 임팩트(빨강), 임팩트 뒤 팔로스루는 빨강 유지
+            const imp = ph.idx.impact;
+            runs(ph.idx.top, Math.min(fi, imp)).forEach(P => ribbon(P, DOWN[0], DOWN[1]));
+            if (fi > imp) runs(imp, Math.min(fi, ph.idx.finish)).forEach(P => ribbon(P, DOWN[1], DOWN[1], 0.7, 0.1));
+          }
+          if (fi >= ph.idx.top && path[ph.idx.top]) label(path[ph.idx.top], 'TOP', BACK[1].join(','));
+          if (fi >= ph.idx.impact && path[ph.idx.impact]) label(path[ph.idx.impact], 'IMPACT', DOWN[1].join(','));
+        } else runs(0, fi).forEach(P => ribbon(P, DOWN[0], DOWN[1]));
+        const p = at(fi);
+        if (p) {
+          const x = p[0] * W, y = p[1] * H, g = ctx.createRadialGradient(x, y, 0, x, y, 14 * dpr);
+          g.addColorStop(0, 'rgba(255,255,255,.55)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+          ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, 14 * dpr, 0, 7); ctx.fill();
+          ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x, y, 4.5 * dpr, 0, 7); ctx.fill();
         }
+        ctx.textBaseline = 'alphabetic';
       }
       if (this.showSkel && fr[i] && fr[i].lm) {
         SwingPlayer.skeleton(ctx, fr[i].lm, W, H, dpr);
