@@ -75,7 +75,7 @@
     const setYT = (k, it) => { drop(k); slots[k] = { yt: it, speed: 0.5 }; renderSlot(k); };
     const setSlot = async (k, rec) => {
       drop(k);
-      const url = URL.createObjectURL(rec.blob); urls.push(url);
+      const url = await SL.blobUrlSafe(rec); urls.push(url);
       slots[k] = { rec, url, speed: 0.5 }; renderSlot(k);
     };
 
