@@ -4,7 +4,9 @@
     const all = await SL.db.all();
     let filter = 'all', selecting = false; const sel = [];
     view.innerHTML = `<header class="pagehead left" style="margin:0 0 8px"><h1 style="font-size:22px">기록</h1>
-        <button class="btn sm" id="selBtn">${SL.icon('compare')}비교 선택</button></header>
+        <span class="row" style="gap:6px"><button class="btn sm" id="impBtn">${SL.icon('upload')}가져오기</button>
+        <button class="btn sm" id="selBtn">${SL.icon('compare')}비교 선택</button></span></header>
+      <input type="file" id="impFile" accept=".json,.swinglab,application/json" hidden>
       <div class="chips" id="flt">${[['all', '전체'], ['upload', '업로드'], ['practice', '연습모드'], ['pro', '프로']].map(([k, v], i) => `<button class="chip ${i ? '' : 'on'}" data-f="${k}">${v}</button>`).join('')}</div>
       <div id="list" style="margin-top:6px"></div>
       <div id="selBar" style="display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--tab-h) + var(--safe-b) + 12px);width:calc(100% - 36px);max-width:724px;z-index:40" class="row">
@@ -31,10 +33,34 @@
       if (i >= 0) sel.splice(i, 1); else { if (sel.length === 2) sel.shift(); sel.push(id); }
       draw();
     });
+    // 분석이 끝난 기록 파일(영상 포함) 가져오기 — 폰에서 메모리가 모자라 클럽헤드 인식이 꺼질 때 PC에서 분석한 결과를 옮기는 용도
+    SL.$('#impBtn', view).onclick = () => SL.$('#impFile', view).click();
+    SL.$('#impFile', view).onchange = async e => {
+      const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+      SL.busy(true);
+      try { const n = await SL.importRecords(f); SL.toast(`기록 ${n}개를 가져왔어요`); SL.render(); }
+      catch (err) { console.error(err); SL.toast('SwingLab 기록 파일이 아니에요'); }
+      finally { SL.busy(false); }
+    };
     SL.$('#goSide', view).onclick = () => SL.go('compare', { a: sel[0], b: sel[1] });
     SL.$('#goOv', view).onclick = () => SL.go('compare', { a: sel[0], b: sel[1], overlay: 1 });
     draw();
   });
+
+  // 기록 파일 형식: { format: 'swinglab-records', version: 1, records: [{ ...기록, video: 'data:video/mp4;base64,…' }] }
+  SL.importRecords = async (file) => {
+    const data = JSON.parse(await file.text());
+    if (!data || data.format !== 'swinglab-records' || !Array.isArray(data.records)) throw Error('format');
+    let n = 0;
+    for (const r of data.records) {
+      if (!r || typeof r.id !== 'string' || typeof r.video !== 'string' || !r.video.startsWith('data:video/')) continue;
+      const blob = await (await fetch(r.video)).blob();
+      const rec = { ...r, blob }; delete rec.video;
+      await SL.db.put(rec); n++;
+    }
+    if (!n) throw Error('empty');
+    return n;
+  };
 
   // 연습 세션 일관성
   SL.route('session', async (view, params) => {

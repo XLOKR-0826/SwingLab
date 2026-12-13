@@ -22,7 +22,7 @@
     const urls = [];
 
     const label = (k, s) => s.yt ? `${k.toUpperCase()} · 프로 ${s.yt.pro}${s.yt.club ? ' ' + s.yt.club : ''}`
-      : `${k.toUpperCase()} · ${s.rec.source === 'pro' ? '프로' : '나'}${s.rec.club ? ' ' + s.rec.club : ''}`;
+      : `${k.toUpperCase()} · ${s.rec.source === 'pro' ? '프로' : '나'}${s.rec.club ? ' ' + s.rec.club : ''}${s.rec.label ? ' · ' + s.rec.label : ''}`;
     let curPhase = null;   // 구간 맞추기에서 마지막으로 고른 구간
     const renderSlot = (k) => {
       const box = SL.$(`.cmp-slot[data-k=${k}]`, view), ctrl = SL.$(`.cmp-ctrl[data-k=${k}]`, view), s = slots[k];
@@ -88,7 +88,7 @@
         <div class="small muted" style="margin:16px 0 4px">저장된 스윙</div>
         ${list.length ? list.map(r => `<div class="rec" data-id="${r.id}" style="cursor:pointer">
           <div class="th ${r.thumb ? '' : 'ph'}" style="${r.thumb ? `background-image:url(${r.thumb})` : ''}">${r.thumb ? '' : SL.icon('club')}</div>
-          <div class="meta"><b>${r.source === 'pro' ? '프로 · ' : ''}${SL.esc(r.club || r.title || '스윙')}</b><span>${SL.fmtDate(r.createdAt)}</span></div></div>`).join('') : '<div class="empty">저장된 영상이 없어요</div>'}`,
+          <div class="meta"><b>${r.source === 'pro' ? '프로 · ' : ''}${SL.esc(r.club || r.title || '스윙')}${r.label ? ' · ' + SL.esc(r.label) : ''}</b><span>${SL.fmtDate(r.createdAt)}</span></div></div>`).join('') : '<div class="empty">저장된 영상이 없어요</div>'}`,
         (sh, close) => {
           SL.$('#ppro', sh).onclick = () => {
             close();

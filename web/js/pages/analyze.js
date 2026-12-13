@@ -113,7 +113,7 @@
     const t = rec.tempo, d = rec.diagnosis;
     const info = SL.h(`<div>
       <div class="row small muted" style="margin-top:16px;gap:6px;flex-wrap:wrap">
-        <span class="badge">${SL.esc(rec.club || '-')}</span><span class="badge">${rec.view === 'front' ? '정면' : '측면'}</span>
+        <span class="badge">${SL.esc(rec.club || '-')}</span>${rec.label ? `<span class="badge">${SL.esc(rec.label)}</span>` : ''}<span class="badge">${rec.view === 'front' ? '정면' : '측면'}</span>
         ${rec.source === 'practice' ? '<span class="badge">연습모드</span>' : ''}<span>${SL.fmtDate(rec.createdAt)}</span></div>
       ${t ? `<div class="metrics">
           <div class="metric hl"><span>스윙 템포</span><b>${t.ratio}<small>: 1</small></b></div>

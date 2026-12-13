@@ -173,7 +173,7 @@
 
   SL.recCard = (r) => `<a class="rec" href="#/analyze?id=${r.id}">
       <div class="th ${r.thumb ? '' : 'ph'}" style="${r.thumb ? `background-image:url(${r.thumb})` : ''}">${r.thumb ? '' : SL.icon('club')}</div>
-      <div class="meta"><b>${SL.esc(r.club || '스윙')} ${r.source === 'practice' ? '<span class="badge">연습</span>' : ''}</b>
+      <div class="meta"><b>${SL.esc(r.club || '스윙')}${r.label ? ` <span class="badge">${SL.esc(r.label)}</span>` : ''} ${r.source === 'practice' ? '<span class="badge">연습</span>' : ''}</b>
         <span>${SL.fmtDate(r.createdAt)}${r.tempo && r.tempo.ratio ? ` · 템포 ${r.tempo.ratio}:1` : ''}</span><br>
         ${r.shot && SL.shot && SL.shot.summary(r) ? `<span class="sd-line">${SL.esc(SL.shot.summary(r))}</span><br>` : ''}
         <span class="${r.diagnosis && r.diagnosis.issues.length ? '' : 'dim'}">${r.diagnosis ? SL.esc(r.diagnosis.headline) : '분석 전'}</span></div>
