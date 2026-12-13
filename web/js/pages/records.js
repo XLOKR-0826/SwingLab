@@ -55,7 +55,7 @@
     for (const r of data.records) {
       if (!r || typeof r.id !== 'string' || typeof r.video !== 'string' || !r.video.startsWith('data:video/')) continue;
       const blob = await (await fetch(r.video)).blob();
-      const rec = { ...r, blob }; delete rec.video;
+      const rec = { ...r, vbuf: await blob.arrayBuffer(), vtype: blob.type || 'video/mp4' }; delete rec.video; delete rec.blob;
       await SL.db.put(rec); n++;
     }
     if (!n) throw Error('empty');
