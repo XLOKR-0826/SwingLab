@@ -174,15 +174,22 @@
       };
       if (this.showTracer) {
         // 경로 → 캔버스 좌표 (끊긴 곳마다 나눔, 너무 가까운 점은 건너뛰어 떨림 제거)
+        // 인식 점의 잔떨림을 [1,2,1] 필터 3번으로 다듬음 (양끝 점은 그대로 → 탑·임팩트·현재 위치는 안 밀림)
+        const smooth = P => {
+          let Q = P;
+          for (let pass = 0; pass < 3; pass++) Q = Q.map((p, k) => k === 0 || k === Q.length - 1 ? p
+            : [(Q[k - 1][0] + 2 * p[0] + Q[k + 1][0]) / 4, (Q[k - 1][1] + 2 * p[1] + Q[k + 1][1]) / 4]);
+          return Q;
+        };
         const runs = (a, b) => {
           if (b <= a) return [];
           const pts = []; for (let k = a; k < b; k++) pts.push(path[k]); pts.push(at(b));
           const out = []; let run = [];
           const flush = () => {
             if (run.length > 1) {
-              const P = [], minD = 2.5 * dpr;
+              const P = [], minD = 3.5 * dpr;
               run.forEach((p, k) => { const q = [p[0] * W, p[1] * H], l = P[P.length - 1]; if (!l || k === run.length - 1 || Math.hypot(q[0] - l[0], q[1] - l[1]) >= minD) P.push(q); });
-              if (P.length > 1) out.push(P);
+              if (P.length > 1) out.push(P.length > 4 ? smooth(P) : P);
             }
             run = [];
           };
@@ -195,7 +202,7 @@
           const n = P.length - 1, parts = Math.min(n, 8), size = Math.ceil(n / parts);
           ctx.lineJoin = 'round';
           for (const pass of [0, 1, 2]) for (let s0 = 0; s0 < n; s0 += size) {
-            const s1 = Math.min(n, s0 + size), t = t0 + (t1 - t0) * ((s0 + s1) / 2 / n), c = mix(c0, c1, t), a = 0.35 + 0.65 * t;
+            const s1 = Math.min(n, s0 + size), t = t0 + (t1 - t0) * ((s0 + s1) / 2 / n), c = mix(c0, c1, t), a = 0.5 + 0.5 * t;
             // 조각 사이 겹침(구슬처럼 진해짐)이 없도록 이음매는 butt, 양끝만 둥글게
             ctx.lineCap = s0 === 0 || s1 === n ? 'round' : 'butt';
             ctx.beginPath(); ctx.moveTo(P[s0][0], P[s0][1]);

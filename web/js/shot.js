@@ -277,7 +277,10 @@
       : (vx, vy) => vx * side > 0 && Math.atan2(-vy, Math.abs(vx)) > -10 * RAD && Math.atan2(-vy, Math.abs(vx)) < 60 * RAD;
     const dtR = stepV / slow;
     const fit = S.fitLaunch(pts, ball, { vmin: 8 * pxPerM, vmax: 95 * pxPerM, dirOk, tlLo: tImpR - 4 * dtR, tlHi: tImpR + 4 * dtR, span: 4.5 * Math.max(dtR, 1 / 240) });
-    if (!fit) {
+    if (fit && rec.view !== 'front' && fit.pts.length < 3) {
+      // 후방은 볼이 화면 안쪽으로 멀어져 작게 보임 → 두 점만으로는 다른 물체와 구별이 안 돼 방향을 내지 않음
+      shot.notes.push('볼이 두 장면에만 잡혀 출발 방향은 빼었어요');
+    } else if (!fit) {
       shot.notes.push(slow > 1 ? '날아가는 볼을 따라가지 못했어요 — 볼 뒤 배경이 어둡고 단순하면 잘 잡혀요' : '일반 속도 영상은 볼이 한두 장에만 찍혀요 — 240fps 슬로모션으로 찍어 주세요');
     } else {
       const sp = hyp(fit.vx, fit.vy) / pxPerM;           // m/s (화면과 나란한 성분)
