@@ -30,22 +30,28 @@
     });
   };
 
+  // 영상을 바이트(vbuf)로 저장한 기록: 꺼낼 때 Blob을 새로 만듦
+  // (Safari는 IndexedDB에 넣은 Blob을 나중에 못 읽는 일이 있어서 가져온 기록은 바이트로 저장)
+  const hydrate = (r) => { if (r && r.vbuf) r.blob = new Blob([r.vbuf], { type: r.vtype || 'video/mp4' }); return r; };
+
   SL.db = {
     async put(rec) {
       rec.updatedAt = Date.now();
       const db = await open();
       if (!db) { memory.set(rec.id, rec); return rec; }
-      await tx('readwrite', s => s.put(rec));
+      const row = rec.vbuf ? { ...rec, blob: undefined } : rec;
+      await tx('readwrite', s => s.put(row));
       return rec;
     },
     async get(id) {
       const db = await open();
       if (!db) return memory.get(id) || null;
-      return tx('readonly', s => s.get(id));
+      return hydrate(await tx('readonly', s => s.get(id)));
     },
     async all() {
       const db = await open();
       let list = db ? await tx('readonly', s => s.getAll()) : [...memory.values()];
+      (list || []).forEach(hydrate);
       return (list || []).sort((a, b) => b.createdAt - a.createdAt);
     },
     async del(id) {
