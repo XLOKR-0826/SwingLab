@@ -1,6 +1,6 @@
 // 스윙 플레이어: 배속(0.25~1x) · 프레임 이동 · 스윙 궤적(백/다운 색 구분) · 스켈레톤 · 구간 점프 · 그리기
 (function (SL) {
-  const COL_BACK = '#FFD60A', COL_DOWN = '#FF3B30', COL_SKEL = '#C6F432';
+  const COL_BACK = '#FFC400', COL_DOWN = '#F02424', COL_SKEL = '#C6F432';
 
   class SwingPlayer {
     constructor(root, rec, url) {
@@ -38,7 +38,7 @@
             <button class="tool" data-a="skel" ${rec.frames ? '' : 'disabled'}>${SL.icon('skeleton')}관절</button>
             <button class="tool guide" data-a="guide" ${rec.frames ? '' : 'disabled'}>${SL.icon('guide')}보조선</button>
             <button class="tool posture" data-a="posture" ${rec.frames ? '' : 'disabled'}>${SL.icon('posture')}머리·척추</button>
-            <span class="legend" style="margin-left:auto"><span><i style="background:${COL_BACK}"></i>백스윙</span><span><i style="background:linear-gradient(90deg,#FF9614,${COL_DOWN})"></i>다운스윙</span></span>
+            <span class="legend" style="margin-left:auto"><span><i style="background:${COL_BACK}"></i>백스윙</span><span><i style="background:linear-gradient(90deg,#FF8C1A,${COL_DOWN})"></i>다운스윙</span></span>
           </div>
           <div class="draw-tools"></div>
         </div>
@@ -58,6 +58,8 @@
         this.v.removeAttribute('poster');      // 썸네일은 로딩 중에만 (탑 장면이라 실제 프레임과 다를 수 있음)
       });
       this.ro = new ResizeObserver(() => this.fit()); this.ro.observe(SL.$('.sp-stagewrap', this.el));
+      this.ready.catch(() => this.reload());
+      this.v.addEventListener('error', () => { if (!this._reloaded) { this._reloaded = 1; this.reload(); } });
       // 멈춰 있고 아무것도 안 바뀌면 다시 그리지 않음 (재생이 끊기지 않게 메인 스레드 여유 확보)
       this._touch = 0;
       this.el.addEventListener('pointerdown', () => this._touch = performance.now());
@@ -125,7 +127,20 @@
       this.ov.width = Math.round(w * dpr); this.ov.height = Math.round(h * dpr);
     }
 
-    toggle() { if (this.v.paused) this.v.play().catch(() => {}); else this.v.pause(); }
+    // 재생이 거부되면(디코더가 아직 준비 안 됨 등) 지금 위치를 다시 읽어 한 번 더 시도
+    toggle() {
+      const v = this.v;
+      if (!v.paused) { v.pause(); return; }
+      v.play().catch(async () => {
+        try { if (v.readyState < 2) v.load(); await SL.seek(v, v.currentTime || 0.001); await v.play(); }
+        catch (_) { SL.toast('영상을 다시 불러오는 중이에요 — 한 번 더 눌러 주세요'); this.reload(); }
+      });
+    }
+    // 영상이 깨지면 같은 주소로 다시 불러와 이어서 보여줌
+    reload() {
+      const v = this.v, t = v.currentTime;
+      this.ready = SL.loadVideo(v, v.currentSrc || v.src).then(() => SL.seek(v, t || 0.001)).catch(() => {});
+    }
     setSpeed(s) {
       this.speed = s; this.v.playbackRate = s;
       SL.$$('[data-s]', this.el).forEach(b => b.classList.toggle('on', +b.dataset.s === s));
@@ -198,10 +213,10 @@
       };
       if (this.showTracer) {
         // 경로 → 캔버스 좌표 (끊긴 곳마다 나눔, 너무 가까운 점은 건너뛰어 떨림 제거)
-        // 인식 점의 잔떨림을 [1,2,1] 필터 3번으로 다듬음 (양끝 점은 그대로 → 탑·임팩트·현재 위치는 안 밀림)
+        // 인식 점의 잔떨림을 [1,2,1] 필터 6번으로 다듬음 (양끝 점은 그대로 → 탑·임팩트·현재 위치는 안 밀림)
         const smooth = P => {
           let Q = P;
-          for (let pass = 0; pass < 3; pass++) Q = Q.map((p, k) => k === 0 || k === Q.length - 1 ? p
+          for (let pass = 0; pass < 6; pass++) Q = Q.map((p, k) => k === 0 || k === Q.length - 1 ? p
             : [(Q[k - 1][0] + 2 * p[0] + Q[k + 1][0]) / 4, (Q[k - 1][1] + 2 * p[1] + Q[k + 1][1]) / 4]);
           return Q;
         };
@@ -222,40 +237,27 @@
         };
         const mix = (c0, c1, t) => c0.map((v, j) => Math.round(v + (c1[j] - v) * t));
         // 리본: 넓고 옅은 빛 + 가는 심지. 꼬리는 옅고 헤드 쪽으로 갈수록 진하고 두꺼워짐 (Catmull-Rom 곡선)
+        // 샷 트레이서 스타일: 굵고 선명한 단색 리본 + 은은한 그림자 (꼬리 쪽만 살짝 가늘고 옅음)
         const ribbon = (P, c0, c1, t0 = 0, t1 = 1) => {
-          const n = P.length - 1, parts = Math.min(n, 8), size = Math.ceil(n / parts);
+          const n = P.length - 1, parts = Math.min(n, 24), size = Math.ceil(n / parts);
           ctx.lineJoin = 'round';
-          for (const pass of [0, 1, 2]) for (let s0 = 0; s0 < n; s0 += size) {
-            const s1 = Math.min(n, s0 + size), t = t0 + (t1 - t0) * ((s0 + s1) / 2 / n), c = mix(c0, c1, t), a = 0.5 + 0.5 * t;
-            // 조각 사이 겹침(구슬처럼 진해짐)이 없도록 이음매는 butt, 양끝만 둥글게
+          for (const pass of [0, 1]) for (let s0 = 0; s0 < n; s0 += size) {
+            const s1 = Math.min(n, s0 + size), t = t0 + (t1 - t0) * ((s0 + s1) / 2 / n), c = mix(c0, c1, t), a = 0.8 + 0.2 * t;
+            // 조각 사이 겹침이 없도록 이음매는 butt, 양끝만 둥글게
             ctx.lineCap = s0 === 0 || s1 === n ? 'round' : 'butt';
             ctx.beginPath(); ctx.moveTo(P[s0][0], P[s0][1]);
             for (let k = s0; k < s1; k++) {
               const p0 = P[Math.max(0, k - 1)], p1 = P[k], p2 = P[k + 1], p3 = P[Math.min(n, k + 2)];
               ctx.bezierCurveTo(p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6, p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6, p2[0], p2[1]);
             }
-            if (pass === 0) { ctx.strokeStyle = `rgba(${c},${0.25 * a})`; ctx.lineWidth = (10 + 5 * t) * dpr; }
-            else if (pass === 1) { ctx.strokeStyle = `rgba(0,0,0,${0.4 * a})`; ctx.lineWidth = (4.6 + 2.3 * t) * dpr; }   // 어두운 테두리: 밝은 배경에서도 보이게
-            else { ctx.strokeStyle = `rgba(${c},${a})`; ctx.lineWidth = (2.4 + 2.3 * t) * dpr; }
+            const w = (4.5 + 2.5 * t) * dpr;
+            if (pass === 0) { ctx.strokeStyle = `rgba(0,0,0,${0.18 * a})`; ctx.lineWidth = w + 3 * dpr; }   // 밝은 배경에서도 테두리가 보이게
+            else { ctx.strokeStyle = `rgba(${c},${a})`; ctx.lineWidth = w; }
             ctx.stroke();
           }
           ctx.lineCap = 'round';
         };
-        const BACK = [[255, 244, 160], [255, 214, 10]], DOWN = [[255, 150, 20], [255, 45, 45]];
-        const label = (q, text, col) => {
-          const x = q[0] * W, y = q[1] * H;
-          ctx.fillStyle = `rgba(${col},.28)`; ctx.beginPath(); ctx.arc(x, y, 9 * dpr, 0, 7); ctx.fill();
-          ctx.fillStyle = '#fff'; ctx.strokeStyle = `rgb(${col})`; ctx.lineWidth = 2 * dpr;
-          ctx.beginPath(); ctx.arc(x, y, 4.5 * dpr, 0, 7); ctx.fill(); ctx.stroke();
-          ctx.font = `800 ${10 * dpr}px -apple-system,"Pretendard",sans-serif`;
-          const tw = ctx.measureText(text).width, pw = tw + 12 * dpr, ph = 17 * dpr;
-          let lx = x + 12 * dpr; if (lx + pw > W - 4 * dpr) lx = x - 12 * dpr - pw;
-          const ly = Math.max(2 * dpr, y - ph / 2);
-          ctx.fillStyle = 'rgba(10,12,14,.72)'; ctx.beginPath();
-          if (ctx.roundRect) ctx.roundRect(lx, ly, pw, ph, 8 * dpr); else ctx.rect(lx, ly, pw, ph);
-          ctx.fill();
-          ctx.fillStyle = '#fff'; ctx.textBaseline = 'middle'; ctx.fillText(text, lx + 6 * dpr, ly + ph / 2 + 0.5 * dpr);
-        };
+        const BACK = [[255, 236, 90], [255, 196, 0]], DOWN = [[255, 140, 26], [240, 36, 36]];
         if (ph) {
           runs(ph.idx.address, Math.min(fi, ph.idx.top)).forEach(P => ribbon(P, BACK[0], BACK[1]));
           if (fi > ph.idx.top) {
@@ -263,17 +265,14 @@
             const imp = ph.idx.impact;
             runs(ph.idx.top, Math.min(fi, imp)).forEach(P => ribbon(P, DOWN[0], DOWN[1]));
             // 팔로스루 뒤(피니시)는 클럽이 몸 뒤로 넘어가 인식이 흔들리므로 팔로스루까지만 그림
-            if (fi > imp) runs(imp, Math.min(fi, ph.idx.follow)).forEach(P => ribbon(P, DOWN[1], DOWN[1], 0.7, 0.1));
+            if (fi > imp) runs(imp, Math.min(fi, ph.idx.follow)).forEach(P => ribbon(P, DOWN[1], DOWN[1], 1, 0.6));
           }
-          if (fi >= ph.idx.top && path[ph.idx.top]) label(path[ph.idx.top], 'TOP', BACK[1].join(','));
-          if (fi >= ph.idx.impact && path[ph.idx.impact]) label(path[ph.idx.impact], 'IMPACT', DOWN[1].join(','));
         } else runs(0, fi).forEach(P => ribbon(P, DOWN[0], DOWN[1]));
         const p = at(fi);
         if (p) {
-          const x = p[0] * W, y = p[1] * H, g = ctx.createRadialGradient(x, y, 0, x, y, 14 * dpr);
-          g.addColorStop(0, 'rgba(255,255,255,.55)'); g.addColorStop(1, 'rgba(255,255,255,0)');
-          ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, 14 * dpr, 0, 7); ctx.fill();
-          ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x, y, 4.5 * dpr, 0, 7); ctx.fill();
+          const x = p[0] * W, y = p[1] * H;
+          ctx.fillStyle = '#fff'; ctx.strokeStyle = 'rgba(0,0,0,.35)'; ctx.lineWidth = 1.5 * dpr;
+          ctx.beginPath(); ctx.arc(x, y, 4 * dpr, 0, 7); ctx.fill(); ctx.stroke();
         }
         ctx.textBaseline = 'alphabetic';
       }
@@ -321,7 +320,7 @@
       raw.splice(0, raw.length, ...med);
       // 슬로모션은 프레임이 촘촘해 프레임당 떨림 비중이 커지므로 보정 폭을 배율에 맞춰 넓힘
       const dens = Math.sqrt(SL.clamp(this.rec.slow || 1, 1, 8));
-      const sigma = (src === 'club' ? 0.8 : 1.3) * dens, R = Math.ceil(sigma * 2.5);
+      const sigma = (src === 'club' ? 1.3 : 1.6) * dens, R = Math.ceil(sigma * 2.5);
       const out = raw.map((p, i) => {
         if (!p) return null;
         let sx = 0, sy = 0, sw = 0;

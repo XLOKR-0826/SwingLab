@@ -62,4 +62,10 @@
 
   // 저장된 레코드에서 재생용 URL 생성 (페이지 떠날 때 revoke)
   SL.blobUrl = (rec) => rec && rec.blob ? URL.createObjectURL(rec.blob) : null;
+  // Safari는 IndexedDB에서 꺼낸 Blob 주소로 영상을 재생하다 끊기는 일이 있어 메모리로 한 번 복사해서 씀
+  SL.blobUrlSafe = async (rec) => {
+    if (!rec || !rec.blob) return null;
+    try { return URL.createObjectURL(new Blob([await rec.blob.arrayBuffer()], { type: rec.blob.type || 'video/mp4' })); }
+    catch (_) { return URL.createObjectURL(rec.blob); }
+  };
 })(window.SL);
