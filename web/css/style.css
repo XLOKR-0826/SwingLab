@@ -839,3 +839,4 @@ table.t td{padding:9px 4px;border-bottom:1px solid var(--line);font-variant-nume
 .lv-pick button{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);color:inherit;font:inherit;text-align:left}
 .lv-pick b{font-size:15px}.lv-pick span{font-size:12px;color:var(--sub)}
 .schedule-results .wprize{display:block;font-size:12px;color:var(--muted,#999);margin-top:4px}
+.event-logo.mark{padding:0!important;background:transparent!important;border-radius:50%!important;object-fit:cover!important}
