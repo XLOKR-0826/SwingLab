@@ -238,7 +238,7 @@ SL.route('store', (view, params) => {
       <a class="ss-fit" href="#/store?c=fit"><small>FOR YOUR SWING</small><b>내 스윙에 맞춘 연습용품</b>
         <span>최근 분석에서 나온 문제를 고치는 데 도움이 되는 도구를 골라 드려요</span><em>보러 가기 →</em></a>
       <p class="ss-note"><span id="sssync" role="status">공식 카탈로그 불러오는 중…</span>
-        · SwingLab은 상품을 판매하지 않아요. 가격과 재고는 각 브랜드 공식 페이지에서 확인하세요.</p>
+        · SwingLab은 상품을 판매하지 않아요. 가격과 재고는 브랜드 공식 페이지나 다나와에서 확인하세요.</p>
     </section>`;
 
   const root = view.querySelector('.slshop');
@@ -247,7 +247,7 @@ SL.route('store', (view, params) => {
     `<button data-${key}="${esc(value)}" aria-pressed="${value === active}" class="${value === active ? 'active' : ''}">${esc(value)}</button>`
   ).join('');
   const image = (src, name, lazy = true) => src
-    ? `<img ${lazy ? 'loading="lazy"' : ''} decoding="async" src="${esc(src)}" alt="${esc(name)}">`
+    ? `<img ${lazy ? 'loading="lazy"' : ''} decoding="async" referrerpolicy="no-referrer" src="${esc(src)}" alt="${esc(name)}">`
     : '';
   const link = (url, label) => `<a class="btn" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${label}</a>`;
 
@@ -390,10 +390,10 @@ SL.route('store', (view, params) => {
         <p class="ss-meta-line">${esc(p.type)}${['남성', '여성', '공용'].includes(p.sex) ? ' · ' + esc(p.sex) : ''}${p.sku ? ' · ' + esc(p.sku) : ''}</p>
         <strong class="ss-detail-price ${p.price == null ? 'na' : ''}">${p.price == null ? '가격은 공식몰에서 확인' : money.format(p.price) + '원'}${p.priceRef ? '<small>참고가</small>' : ''}</strong>
         ${p.description ? `<p class="ss-desc">${esc(p.description)}</p>` : ''}
-        <a class="ss-cta" href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">공식 상품 페이지에서 보기</a>
+        <a class="ss-cta" href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">${p.shop === 'danawa' ? '다나와에서 가격 비교하기' : '공식 상품 페이지에서 보기'}</a>
         <div class="ss-detail-links">${p.source !== p.url ? `<a href="${esc(p.source)}" target="_blank" rel="noopener noreferrer">확인 출처</a>` : ''}
           <button id="ssshare">링크 복사</button><span id="ssshare-status" role="status"></span></div>
-        <p class="ss-note">${p.priceRef ? `참고가는 ${esc(p.priceRef)} 기준이에요. 공식 판매가는 매장·피팅에 따라 다를 수 있어요.` : `${p.price == null ? '' : '국내 공식 페이지 표시 가격 · '}${esc(p.checked || checked)}`}</p></div>`
+        <p class="ss-note">${p.shop === 'danawa' ? `상품 정보와 가격은 ${esc(p.priceRef || '다나와')} 기준이에요. 판매처마다 가격이 다를 수 있어요.` : p.priceRef ? `참고가는 ${esc(p.priceRef)} 기준이에요. 공식 판매가는 매장·피팅에 따라 다를 수 있어요.` : `${p.price == null ? '' : '국내 공식 페이지 표시 가격 · '}${esc(p.checked || checked)}`}</p></div>`
       : '<h2 id="ssdetail-title">상품 정보가 없습니다</h2><p>카탈로그에서 상품을 다시 선택해 주세요.</p>'}`;
     if (p && !detailAddress(key)) $('#ssshare').hidden = true;
     dialog.showModal();
