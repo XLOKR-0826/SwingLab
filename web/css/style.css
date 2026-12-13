@@ -786,6 +786,49 @@ table.t td{padding:9px 4px;border-bottom:1px solid var(--line);font-variant-nume
 .sd-notes{margin-top:10px;font-size:12px;color:#FF9F0A}
 .sd-notes p{margin:2px 0}
 .sd-line{font-size:12px;color:var(--accent)}
+/* 샷 데이터 — 런치 모니터 스타일 */
+.sd.tm{background:#0E1114;border:1px solid rgba(255,255,255,.07)}
+.tm-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.tm-head b{display:block;font-size:13px;font-weight:800;letter-spacing:.18em}
+.tm-head span{font-size:12px;color:var(--sub)}
+.tm-unit{font-size:11px;font-weight:700;padding:6px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.16);color:var(--text,#fff);background:transparent;white-space:nowrap}
+.tm-chart{margin-top:14px;background:linear-gradient(180deg,#141A20,#0F1418);border-radius:14px;padding:10px 10px 8px}
+.tm-ch-h{display:flex;justify-content:space-between;align-items:center;font-size:10.5px;color:var(--sub);margin-bottom:4px}
+.tm-ch-h b{letter-spacing:.16em;color:#fff;font-size:10.5px}
+.tm-ch-h span{display:flex;align-items:center;gap:6px}
+.tm-ch-h i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-left:6px}
+.tm-ch-h i.me{background:var(--accent)}.tm-ch-h i.ref{background:rgba(255,255,255,.35)}.tm-ch-h i.club{background:#FF9F0A}
+.tm-chart svg{width:100%;height:auto;display:block;overflow:visible}
+.tm-chart .g{stroke:rgba(255,255,255,.07)}
+.tm-chart .gnd{stroke:rgba(255,255,255,.25)}
+.tm-chart .gt{fill:rgba(255,255,255,.4);font-size:9px;text-anchor:middle}
+.tm-chart .gt.end{text-anchor:end}.tm-chart .gt.start,.tm-chart .lb.start{text-anchor:start}
+.tm-chart path.ref{fill:none;stroke:rgba(255,255,255,.32);stroke-width:1.5;stroke-dasharray:3 4}
+.tm-chart path.me{fill:none;stroke:var(--accent);stroke-width:3;stroke-linecap:round;filter:drop-shadow(0 0 4px rgba(198,244,50,.6));stroke-dasharray:1;stroke-dashoffset:1;animation:tmDraw 1.4s cubic-bezier(.3,.6,.3,1) .15s forwards}
+.tm-chart path.club{fill:none;stroke:#FF9F0A;stroke-width:2.5;stroke-linecap:round}
+.tm-chart .pt{fill:#fff;stroke:var(--accent);stroke-width:2}
+.tm-chart .lb{fill:#fff;font-size:10.5px;font-weight:700;text-anchor:middle}
+.tm-chart .lb.end{text-anchor:end}
+.tm-chart .fw{fill:rgba(95,174,71,.12);stroke:rgba(95,174,71,.25)}
+.tm-chart .tgt{stroke:rgba(255,255,255,.35);stroke-dasharray:4 4}
+.tm-chart .ball{fill:#fff}
+@keyframes tmDraw{to{stroke-dashoffset:0}}
+.tm-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-top:12px}
+@media (min-width:520px){.tm-grid{grid-template-columns:repeat(3,1fr)}}
+.tm-tile{background:#171C22;border-radius:12px;padding:10px 12px 11px;position:relative;overflow:hidden}
+.tm-tile::before{content:'';position:absolute;left:0;top:10px;bottom:10px;width:3px;border-radius:0 3px 3px 0;background:var(--accent)}
+.tm-tile.na::before{background:rgba(255,255,255,.15)}
+.tm-en{display:flex;align-items:center;gap:5px;font-size:9.5px;font-weight:800;letter-spacing:.12em;color:rgba(255,255,255,.55)}
+.tm-en em,.tm-estk{font-style:normal;font-size:8.5px;font-weight:800;letter-spacing:.06em;color:#0B0D10;background:#FFD60A;border-radius:4px;padding:1px 4px}
+.tm-ko{display:block;font-size:11px;color:var(--sub);margin-top:1px}
+.tm-tile b{display:block;font-size:26px;font-weight:800;letter-spacing:-.03em;margin-top:4px;font-variant-numeric:tabular-nums;line-height:1.1}
+.tm-tile b small{font-size:12px;font-weight:600;color:var(--sub);margin-left:3px;letter-spacing:0}
+.tm-tile.na b{color:rgba(255,255,255,.25)}
+.tm-ref{display:block;font-style:normal;font-size:10.5px;color:rgba(255,255,255,.4);margin-top:3px}
+.tm-body{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.tm-body span{font-size:12.5px;font-weight:700;background:rgba(64,200,224,.1);color:#7FDDEE;border-radius:999px;padding:5px 10px}
+.tm-body small{font-size:10.5px;font-weight:600;color:var(--sub);margin-right:5px}
+@media (prefers-reduced-motion:reduce){.tm-chart path.me{animation:none;stroke-dashoffset:0}}
 
 /* 실력 수준 */
 .lv-coach{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:10px;padding:12px 14px;border-radius:16px;background:rgba(198,244,50,.08);border:1px solid rgba(198,244,50,.25);color:inherit;text-decoration:none}
